@@ -1,0 +1,1062 @@
+{
+  "metadata": {
+    "company": "Tarangini Packaging Private Limited",
+    "analysisVersion": "1.0.0-m2",
+    "sourceFiles": {
+      "financialSummary": "src/data/processed/financial-summary.json",
+      "qualityReport": "reports/data-quality-report.json"
+    },
+    "currency": "INR",
+    "unit": "lakhs",
+    "coverage": {
+      "expectedYears": [
+        "2016-17",
+        "2017-18",
+        "2018-19",
+        "2019-20",
+        "2020-21",
+        "2021-22",
+        "2022-23",
+        "2023-24",
+        "2024-25"
+      ],
+      "presentYears": [
+        "2016-17",
+        "2017-18",
+        "2018-19",
+        "2019-20",
+        "2021-22",
+        "2022-23",
+        "2023-24",
+        "2024-25"
+      ],
+      "missingYears": [
+        "2020-21"
+      ],
+      "annualReturnPresentYears": [
+        "2016-17",
+        "2017-18",
+        "2022-23"
+      ],
+      "annualReturnMissingYears": [
+        "2018-19",
+        "2019-20",
+        "2020-21",
+        "2021-22",
+        "2023-24",
+        "2024-25"
+      ]
+    },
+    "thresholdsApplied": {
+      "marginThresholds": {
+        "lowUpperExclusive": 5,
+        "moderateUpperExclusive": 15
+      },
+      "stabilityTolerancePercent": 5,
+      "overallTrendThresholds": {
+        "strongGrowthPercent": 50,
+        "moderateGrowthPercent": 10,
+        "decliningPercent": -10,
+        "volatilityDirectionChangeRatio": 0.5
+      },
+      "anomalyThresholds": {
+        "revenueDeclinePercent": -30,
+        "revenueIncreasePercent": 150,
+        "profitDeclinePercent": -40,
+        "profitIncreasePercent": 150,
+        "marginShiftPercentagePoints": 10
+      }
+    }
+  },
+  "financialMetrics": [
+    {
+      "financialYear": "2016-17",
+      "revenueLakhs": 18.4,
+      "profitLakhs": -3.1,
+      "netProfitMarginPercent": -16.847826086956523,
+      "unit": "lakhs",
+      "currency": "INR",
+      "calculationStatus": "calculated",
+      "sourceFilingId": "S1014",
+      "isMissingPeriod": false,
+      "isLossYear": true,
+      "relatedIssueIds": [],
+      "reliabilityWarning": null
+    },
+    {
+      "financialYear": "2017-18",
+      "revenueLakhs": 96.4,
+      "profitLakhs": 4.1,
+      "netProfitMarginPercent": 4.25311203319502,
+      "unit": "lakhs",
+      "currency": "INR",
+      "calculationStatus": "calculated",
+      "sourceFilingId": "S1042",
+      "isMissingPeriod": false,
+      "isLossYear": false,
+      "relatedIssueIds": [],
+      "reliabilityWarning": null
+    },
+    {
+      "financialYear": "2018-19",
+      "revenueLakhs": 214.7,
+      "profitLakhs": 18.2,
+      "netProfitMarginPercent": 8.476944573823939,
+      "unit": "lakhs",
+      "currency": "INR",
+      "calculationStatus": "calculated",
+      "sourceFilingId": "S1081",
+      "isMissingPeriod": false,
+      "isLossYear": false,
+      "relatedIssueIds": [],
+      "reliabilityWarning": null
+    },
+    {
+      "financialYear": "2019-20",
+      "revenueLakhs": 198.3,
+      "profitLakhs": -22.6,
+      "netProfitMarginPercent": -11.396873424104893,
+      "unit": "lakhs",
+      "currency": "INR",
+      "calculationStatus": "calculated",
+      "sourceFilingId": "S1129",
+      "isMissingPeriod": false,
+      "isLossYear": true,
+      "relatedIssueIds": [],
+      "reliabilityWarning": null
+    },
+    {
+      "financialYear": "2020-21",
+      "revenueLakhs": null,
+      "profitLakhs": null,
+      "netProfitMarginPercent": null,
+      "unit": "lakhs",
+      "currency": "INR",
+      "calculationStatus": "not_available",
+      "sourceFilingId": null,
+      "isMissingPeriod": true,
+      "isLossYear": null,
+      "relatedIssueIds": [],
+      "reliabilityWarning": "Missing financial year 2020-21: no Accounts filing present; values are not zero."
+    },
+    {
+      "financialYear": "2021-22",
+      "revenueLakhs": 412.9,
+      "profitLakhs": 29.8,
+      "netProfitMarginPercent": 7.21724388471785,
+      "unit": "lakhs",
+      "currency": "INR",
+      "calculationStatus": "calculated",
+      "sourceFilingId": "S1171",
+      "isMissingPeriod": false,
+      "isLossYear": false,
+      "relatedIssueIds": [],
+      "reliabilityWarning": null
+    },
+    {
+      "financialYear": "2022-23",
+      "revenueLakhs": 638,
+      "profitLakhs": 54,
+      "netProfitMarginPercent": 8.463949843260188,
+      "unit": "lakhs",
+      "currency": "INR",
+      "calculationStatus": "calculated",
+      "sourceFilingId": "S1204",
+      "isMissingPeriod": false,
+      "isLossYear": false,
+      "relatedIssueIds": [],
+      "reliabilityWarning": null
+    },
+    {
+      "financialYear": "2023-24",
+      "revenueLakhs": 8.91,
+      "profitLakhs": 0.77,
+      "netProfitMarginPercent": 8.641975308641975,
+      "unit": "lakhs",
+      "currency": "INR",
+      "calculationStatus": "affected_by_data_quality_issue",
+      "sourceFilingId": "S1239",
+      "isMissingPeriod": false,
+      "isLossYear": false,
+      "relatedIssueIds": [
+        "CF-011"
+      ],
+      "reliabilityWarning": "CF-011 (unit_anomaly): Suspected unit mislabeling in S1239 (FY 2023-24): stated unit is \"lakhs\" with revenue 8.91 lakhs, which is <10% of both prior FY 2022-23 (638 lakhs) and following FY 2024-25 (1124.6 lakhs). If the underlying unit were crores, revenue would be 891 lakhs, fitting smoothly between adjacent years. Profit shows the same ~100× scale shift (0.77 lakhs stated vs 77 lakhs if denominated in crores, between 54 and 102.3 lakhs)."
+    },
+    {
+      "financialYear": "2024-25",
+      "revenueLakhs": 1124.6,
+      "profitLakhs": 102.3,
+      "netProfitMarginPercent": 9.096567668504358,
+      "unit": "lakhs",
+      "currency": "INR",
+      "calculationStatus": "calculated",
+      "sourceFilingId": "S1266",
+      "isMissingPeriod": false,
+      "isLossYear": false,
+      "relatedIssueIds": [],
+      "reliabilityWarning": null
+    }
+  ],
+  "revenueGrowth": [
+    {
+      "financialYear": "2016-17",
+      "previousFinancialYear": null,
+      "previousRevenueLakhs": null,
+      "currentRevenueLakhs": 18.4,
+      "absoluteChangeLakhs": null,
+      "growthPercentage": null,
+      "unit": "lakhs",
+      "classification": "not_comparable",
+      "previousFilingId": null,
+      "currentFilingId": "S1014",
+      "calculationStatus": "not_comparable",
+      "relatedIssueIds": [],
+      "reliabilityWarning": null,
+      "skipReason": "FY 2016-17 is the earliest available reporting period; no prior year exists."
+    },
+    {
+      "financialYear": "2017-18",
+      "previousFinancialYear": "2016-17",
+      "previousRevenueLakhs": 18.4,
+      "currentRevenueLakhs": 96.4,
+      "absoluteChangeLakhs": 78,
+      "growthPercentage": 423.91304347826093,
+      "unit": "lakhs",
+      "classification": "growth",
+      "previousFilingId": "S1014",
+      "currentFilingId": "S1042",
+      "calculationStatus": "calculated",
+      "relatedIssueIds": [],
+      "reliabilityWarning": null,
+      "skipReason": null
+    },
+    {
+      "financialYear": "2018-19",
+      "previousFinancialYear": "2017-18",
+      "previousRevenueLakhs": 96.4,
+      "currentRevenueLakhs": 214.7,
+      "absoluteChangeLakhs": 118.29999999999998,
+      "growthPercentage": 122.71784232365144,
+      "unit": "lakhs",
+      "classification": "growth",
+      "previousFilingId": "S1042",
+      "currentFilingId": "S1081",
+      "calculationStatus": "calculated",
+      "relatedIssueIds": [],
+      "reliabilityWarning": null,
+      "skipReason": null
+    },
+    {
+      "financialYear": "2019-20",
+      "previousFinancialYear": "2018-19",
+      "previousRevenueLakhs": 214.7,
+      "currentRevenueLakhs": 198.3,
+      "absoluteChangeLakhs": -16.399999999999977,
+      "growthPercentage": -7.638565440149035,
+      "unit": "lakhs",
+      "classification": "decline",
+      "previousFilingId": "S1081",
+      "currentFilingId": "S1129",
+      "calculationStatus": "calculated",
+      "relatedIssueIds": [],
+      "reliabilityWarning": null,
+      "skipReason": null
+    },
+    {
+      "financialYear": "2020-21",
+      "previousFinancialYear": "2019-20",
+      "previousRevenueLakhs": 198.3,
+      "currentRevenueLakhs": null,
+      "absoluteChangeLakhs": null,
+      "growthPercentage": null,
+      "unit": "lakhs",
+      "classification": "not_comparable",
+      "previousFilingId": "S1129",
+      "currentFilingId": null,
+      "calculationStatus": "not_available",
+      "relatedIssueIds": [],
+      "reliabilityWarning": null,
+      "skipReason": "No Accounts filing is available for FY 2020-21."
+    },
+    {
+      "financialYear": "2021-22",
+      "previousFinancialYear": "2020-21",
+      "previousRevenueLakhs": null,
+      "currentRevenueLakhs": 412.9,
+      "absoluteChangeLakhs": null,
+      "growthPercentage": null,
+      "unit": "lakhs",
+      "classification": "not_comparable",
+      "previousFilingId": null,
+      "currentFilingId": "S1171",
+      "calculationStatus": "not_available",
+      "relatedIssueIds": [],
+      "reliabilityWarning": null,
+      "skipReason": "Prior financial year 2020-21 is missing; ordinary YoY revenue growth cannot be calculated across a missing reporting period."
+    },
+    {
+      "financialYear": "2022-23",
+      "previousFinancialYear": "2021-22",
+      "previousRevenueLakhs": 412.9,
+      "currentRevenueLakhs": 638,
+      "absoluteChangeLakhs": 225.10000000000002,
+      "growthPercentage": 54.516832162751285,
+      "unit": "lakhs",
+      "classification": "growth",
+      "previousFilingId": "S1171",
+      "currentFilingId": "S1204",
+      "calculationStatus": "calculated",
+      "relatedIssueIds": [],
+      "reliabilityWarning": null,
+      "skipReason": null
+    },
+    {
+      "financialYear": "2023-24",
+      "previousFinancialYear": "2022-23",
+      "previousRevenueLakhs": 638,
+      "currentRevenueLakhs": 8.91,
+      "absoluteChangeLakhs": -629.09,
+      "growthPercentage": -98.60344827586206,
+      "unit": "lakhs",
+      "classification": "decline",
+      "previousFilingId": "S1204",
+      "currentFilingId": "S1239",
+      "calculationStatus": "affected_by_data_quality_issue",
+      "relatedIssueIds": [
+        "CF-011"
+      ],
+      "reliabilityWarning": "CF-011 (unit_anomaly): Suspected unit mislabeling in S1239 (FY 2023-24): stated unit is \"lakhs\" with revenue 8.91 lakhs, which is <10% of both prior FY 2022-23 (638 lakhs) and following FY 2024-25 (1124.6 lakhs). If the underlying unit were crores, revenue would be 891 lakhs, fitting smoothly between adjacent years. Profit shows the same ~100× scale shift (0.77 lakhs stated vs 77 lakhs if denominated in crores, between 54 and 102.3 lakhs).",
+      "skipReason": null
+    },
+    {
+      "financialYear": "2024-25",
+      "previousFinancialYear": "2023-24",
+      "previousRevenueLakhs": 8.91,
+      "currentRevenueLakhs": 1124.6,
+      "absoluteChangeLakhs": 1115.6899999999998,
+      "growthPercentage": 12521.773288439952,
+      "unit": "lakhs",
+      "classification": "growth",
+      "previousFilingId": "S1239",
+      "currentFilingId": "S1266",
+      "calculationStatus": "affected_by_data_quality_issue",
+      "relatedIssueIds": [
+        "CF-011"
+      ],
+      "reliabilityWarning": "CF-011 (unit_anomaly): Suspected unit mislabeling in S1239 (FY 2023-24): stated unit is \"lakhs\" with revenue 8.91 lakhs, which is <10% of both prior FY 2022-23 (638 lakhs) and following FY 2024-25 (1124.6 lakhs). If the underlying unit were crores, revenue would be 891 lakhs, fitting smoothly between adjacent years. Profit shows the same ~100× scale shift (0.77 lakhs stated vs 77 lakhs if denominated in crores, between 54 and 102.3 lakhs).",
+      "skipReason": null
+    }
+  ],
+  "profitGrowth": [
+    {
+      "financialYear": "2016-17",
+      "previousFinancialYear": null,
+      "previousProfitLakhs": null,
+      "currentProfitLakhs": -3.1,
+      "absoluteChangeLakhs": null,
+      "growthPercentage": null,
+      "unit": "lakhs",
+      "classification": "not_comparable",
+      "previousFilingId": null,
+      "currentFilingId": "S1014",
+      "calculationStatus": "not_comparable",
+      "relatedIssueIds": [],
+      "reliabilityWarning": null,
+      "skipReason": "FY 2016-17 is the earliest available reporting period; no prior year exists."
+    },
+    {
+      "financialYear": "2017-18",
+      "previousFinancialYear": "2016-17",
+      "previousProfitLakhs": -3.1,
+      "currentProfitLakhs": 4.1,
+      "absoluteChangeLakhs": 7.199999999999999,
+      "growthPercentage": null,
+      "unit": "lakhs",
+      "classification": "loss_to_profit_recovery",
+      "previousFilingId": "S1014",
+      "currentFilingId": "S1042",
+      "calculationStatus": "calculated",
+      "relatedIssueIds": [],
+      "reliabilityWarning": null,
+      "skipReason": "Percentage growth suppressed because FY 2016-17 profit is negative (-3.1 lakhs); see absoluteChangeLakhs and classification."
+    },
+    {
+      "financialYear": "2018-19",
+      "previousFinancialYear": "2017-18",
+      "previousProfitLakhs": 4.1,
+      "currentProfitLakhs": 18.2,
+      "absoluteChangeLakhs": 14.1,
+      "growthPercentage": 343.9024390243903,
+      "unit": "lakhs",
+      "classification": "profit_increased",
+      "previousFilingId": "S1042",
+      "currentFilingId": "S1081",
+      "calculationStatus": "calculated",
+      "relatedIssueIds": [],
+      "reliabilityWarning": null,
+      "skipReason": null
+    },
+    {
+      "financialYear": "2019-20",
+      "previousFinancialYear": "2018-19",
+      "previousProfitLakhs": 18.2,
+      "currentProfitLakhs": -22.6,
+      "absoluteChangeLakhs": -40.8,
+      "growthPercentage": -224.17582417582418,
+      "unit": "lakhs",
+      "classification": "profit_to_loss_transition",
+      "previousFilingId": "S1081",
+      "currentFilingId": "S1129",
+      "calculationStatus": "calculated",
+      "relatedIssueIds": [],
+      "reliabilityWarning": null,
+      "skipReason": null
+    },
+    {
+      "financialYear": "2020-21",
+      "previousFinancialYear": "2019-20",
+      "previousProfitLakhs": -22.6,
+      "currentProfitLakhs": null,
+      "absoluteChangeLakhs": null,
+      "growthPercentage": null,
+      "unit": "lakhs",
+      "classification": "not_comparable",
+      "previousFilingId": "S1129",
+      "currentFilingId": null,
+      "calculationStatus": "not_available",
+      "relatedIssueIds": [],
+      "reliabilityWarning": null,
+      "skipReason": "No Accounts filing is available for FY 2020-21."
+    },
+    {
+      "financialYear": "2021-22",
+      "previousFinancialYear": "2020-21",
+      "previousProfitLakhs": null,
+      "currentProfitLakhs": 29.8,
+      "absoluteChangeLakhs": null,
+      "growthPercentage": null,
+      "unit": "lakhs",
+      "classification": "not_comparable",
+      "previousFilingId": null,
+      "currentFilingId": "S1171",
+      "calculationStatus": "not_available",
+      "relatedIssueIds": [],
+      "reliabilityWarning": null,
+      "skipReason": "Prior financial year 2020-21 is missing; ordinary YoY profit growth cannot be calculated across a missing reporting period."
+    },
+    {
+      "financialYear": "2022-23",
+      "previousFinancialYear": "2021-22",
+      "previousProfitLakhs": 29.8,
+      "currentProfitLakhs": 54,
+      "absoluteChangeLakhs": 24.2,
+      "growthPercentage": 81.20805369127517,
+      "unit": "lakhs",
+      "classification": "profit_increased",
+      "previousFilingId": "S1171",
+      "currentFilingId": "S1204",
+      "calculationStatus": "calculated",
+      "relatedIssueIds": [],
+      "reliabilityWarning": null,
+      "skipReason": null
+    },
+    {
+      "financialYear": "2023-24",
+      "previousFinancialYear": "2022-23",
+      "previousProfitLakhs": 54,
+      "currentProfitLakhs": 0.77,
+      "absoluteChangeLakhs": -53.23,
+      "growthPercentage": -98.57407407407408,
+      "unit": "lakhs",
+      "classification": "profit_decreased",
+      "previousFilingId": "S1204",
+      "currentFilingId": "S1239",
+      "calculationStatus": "affected_by_data_quality_issue",
+      "relatedIssueIds": [
+        "CF-011"
+      ],
+      "reliabilityWarning": "CF-011 (unit_anomaly): Suspected unit mislabeling in S1239 (FY 2023-24): stated unit is \"lakhs\" with revenue 8.91 lakhs, which is <10% of both prior FY 2022-23 (638 lakhs) and following FY 2024-25 (1124.6 lakhs). If the underlying unit were crores, revenue would be 891 lakhs, fitting smoothly between adjacent years. Profit shows the same ~100× scale shift (0.77 lakhs stated vs 77 lakhs if denominated in crores, between 54 and 102.3 lakhs).",
+      "skipReason": null
+    },
+    {
+      "financialYear": "2024-25",
+      "previousFinancialYear": "2023-24",
+      "previousProfitLakhs": 0.77,
+      "currentProfitLakhs": 102.3,
+      "absoluteChangeLakhs": 101.53,
+      "growthPercentage": 13185.714285714286,
+      "unit": "lakhs",
+      "classification": "profit_increased",
+      "previousFilingId": "S1239",
+      "currentFilingId": "S1266",
+      "calculationStatus": "affected_by_data_quality_issue",
+      "relatedIssueIds": [
+        "CF-011"
+      ],
+      "reliabilityWarning": "CF-011 (unit_anomaly): Suspected unit mislabeling in S1239 (FY 2023-24): stated unit is \"lakhs\" with revenue 8.91 lakhs, which is <10% of both prior FY 2022-23 (638 lakhs) and following FY 2024-25 (1124.6 lakhs). If the underlying unit were crores, revenue would be 891 lakhs, fitting smoothly between adjacent years. Profit shows the same ~100× scale shift (0.77 lakhs stated vs 77 lakhs if denominated in crores, between 54 and 102.3 lakhs).",
+      "skipReason": null
+    }
+  ],
+  "profitMargins": [
+    {
+      "financialYear": "2016-17",
+      "revenueLakhs": 18.4,
+      "profitLakhs": -3.1,
+      "netProfitMarginPercent": -16.847826086956523,
+      "unit": "percent",
+      "classification": "negative_margin",
+      "sourceFilingId": "S1014",
+      "calculationStatus": "calculated",
+      "relatedIssueIds": [],
+      "reliabilityWarning": null,
+      "skipReason": null
+    },
+    {
+      "financialYear": "2017-18",
+      "revenueLakhs": 96.4,
+      "profitLakhs": 4.1,
+      "netProfitMarginPercent": 4.25311203319502,
+      "unit": "percent",
+      "classification": "low_margin",
+      "sourceFilingId": "S1042",
+      "calculationStatus": "calculated",
+      "relatedIssueIds": [],
+      "reliabilityWarning": null,
+      "skipReason": null
+    },
+    {
+      "financialYear": "2018-19",
+      "revenueLakhs": 214.7,
+      "profitLakhs": 18.2,
+      "netProfitMarginPercent": 8.476944573823939,
+      "unit": "percent",
+      "classification": "moderate_margin",
+      "sourceFilingId": "S1081",
+      "calculationStatus": "calculated",
+      "relatedIssueIds": [],
+      "reliabilityWarning": null,
+      "skipReason": null
+    },
+    {
+      "financialYear": "2019-20",
+      "revenueLakhs": 198.3,
+      "profitLakhs": -22.6,
+      "netProfitMarginPercent": -11.396873424104893,
+      "unit": "percent",
+      "classification": "negative_margin",
+      "sourceFilingId": "S1129",
+      "calculationStatus": "calculated",
+      "relatedIssueIds": [],
+      "reliabilityWarning": null,
+      "skipReason": null
+    },
+    {
+      "financialYear": "2020-21",
+      "revenueLakhs": null,
+      "profitLakhs": null,
+      "netProfitMarginPercent": null,
+      "unit": "percent",
+      "classification": "not_available",
+      "sourceFilingId": null,
+      "calculationStatus": "not_available",
+      "relatedIssueIds": [],
+      "reliabilityWarning": null,
+      "skipReason": "No Accounts filing is available for FY 2020-21; margin cannot be calculated."
+    },
+    {
+      "financialYear": "2021-22",
+      "revenueLakhs": 412.9,
+      "profitLakhs": 29.8,
+      "netProfitMarginPercent": 7.21724388471785,
+      "unit": "percent",
+      "classification": "moderate_margin",
+      "sourceFilingId": "S1171",
+      "calculationStatus": "calculated",
+      "relatedIssueIds": [],
+      "reliabilityWarning": null,
+      "skipReason": null
+    },
+    {
+      "financialYear": "2022-23",
+      "revenueLakhs": 638,
+      "profitLakhs": 54,
+      "netProfitMarginPercent": 8.463949843260188,
+      "unit": "percent",
+      "classification": "moderate_margin",
+      "sourceFilingId": "S1204",
+      "calculationStatus": "calculated",
+      "relatedIssueIds": [],
+      "reliabilityWarning": null,
+      "skipReason": null
+    },
+    {
+      "financialYear": "2023-24",
+      "revenueLakhs": 8.91,
+      "profitLakhs": 0.77,
+      "netProfitMarginPercent": 8.641975308641975,
+      "unit": "percent",
+      "classification": "moderate_margin",
+      "sourceFilingId": "S1239",
+      "calculationStatus": "affected_by_data_quality_issue",
+      "relatedIssueIds": [
+        "CF-011"
+      ],
+      "reliabilityWarning": "CF-011 (unit_anomaly): Suspected unit mislabeling in S1239 (FY 2023-24): stated unit is \"lakhs\" with revenue 8.91 lakhs, which is <10% of both prior FY 2022-23 (638 lakhs) and following FY 2024-25 (1124.6 lakhs). If the underlying unit were crores, revenue would be 891 lakhs, fitting smoothly between adjacent years. Profit shows the same ~100× scale shift (0.77 lakhs stated vs 77 lakhs if denominated in crores, between 54 and 102.3 lakhs).",
+      "skipReason": null
+    },
+    {
+      "financialYear": "2024-25",
+      "revenueLakhs": 1124.6,
+      "profitLakhs": 102.3,
+      "netProfitMarginPercent": 9.096567668504358,
+      "unit": "percent",
+      "classification": "moderate_margin",
+      "sourceFilingId": "S1266",
+      "calculationStatus": "calculated",
+      "relatedIssueIds": [],
+      "reliabilityWarning": null,
+      "skipReason": null
+    }
+  ],
+  "financialTrends": {
+    "overallClassification": "volatile",
+    "classificationBasis": "Classified as volatile because consecutive YoY movements change direction frequently (revenue direction: volatile, profit direction: volatile). Note: unresolved M1 data-quality warning(s) affect one or more periods and may exaggerate observed volatility.",
+    "revenueTrend": {
+      "direction": "volatile",
+      "overallAvailablePeriodDirection": "increasing",
+      "highestRevenueYear": {
+        "financialYear": "2024-25",
+        "value": 1124.6,
+        "sourceFilingId": "S1266",
+        "hasReliabilityWarning": false
+      },
+      "lowestRevenueYear": {
+        "financialYear": "2023-24",
+        "value": 8.91,
+        "sourceFilingId": "S1239",
+        "hasReliabilityWarning": true
+      },
+      "consecutiveGrowthStreaks": [
+        [
+          "2017-18",
+          "2018-19"
+        ]
+      ],
+      "consecutiveDeclineStreaks": [],
+      "note": "Consecutive revenue streaks are broken by missing financial year(s): 2020-21."
+    },
+    "profitTrend": {
+      "direction": "volatile",
+      "overallAvailablePeriodDirection": "increasing",
+      "highestProfitYear": {
+        "financialYear": "2024-25",
+        "value": 102.3,
+        "sourceFilingId": "S1266",
+        "hasReliabilityWarning": false
+      },
+      "lowestProfitYear": {
+        "financialYear": "2019-20",
+        "value": -22.6,
+        "sourceFilingId": "S1129",
+        "hasReliabilityWarning": false
+      },
+      "consecutiveLossStreaks": [],
+      "hasProfitRecovery": true,
+      "hasProfitDeterioration": true,
+      "note": "Consecutive profit and loss evaluations are broken by missing financial year(s): 2020-21."
+    },
+    "marginTrend": {
+      "direction": "fluctuating",
+      "highestMarginYear": {
+        "financialYear": "2024-25",
+        "value": 9.096567668504358,
+        "sourceFilingId": "S1266",
+        "hasReliabilityWarning": false
+      },
+      "lowestMarginYear": {
+        "financialYear": "2016-17",
+        "value": -16.847826086956523,
+        "sourceFilingId": "S1014",
+        "hasReliabilityWarning": false
+      },
+      "negativeMarginYears": [
+        "2016-17",
+        "2019-20"
+      ],
+      "significantFluctuationYears": [
+        "2017-18",
+        "2019-20"
+      ],
+      "note": "Significant margin fluctuation threshold is 10 percentage points across consecutive years."
+    },
+    "missingYearsBreakingSequences": [
+      "2020-21"
+    ],
+    "reliabilityAdjusted": true
+  },
+  "lossRecoveryEvents": [
+    {
+      "eventId": "LR-001",
+      "financialYear": "2016-17",
+      "previousFinancialYear": null,
+      "previousProfitLakhs": null,
+      "currentProfitLakhs": -3.1,
+      "eventType": "loss_year",
+      "isConsecutiveComparison": false,
+      "explanation": "FY 2016-17 recorded a valid net loss of -3.1 INR lakhs. Negative profit is valid financial data, not a validation error.",
+      "sourceFilingIds": [
+        "S1014"
+      ],
+      "reliabilityWarning": null
+    },
+    {
+      "eventId": "LR-002",
+      "financialYear": "2017-18",
+      "previousFinancialYear": "2016-17",
+      "previousProfitLakhs": -3.1,
+      "currentProfitLakhs": 4.1,
+      "eventType": "loss_to_profit_recovery",
+      "isConsecutiveComparison": true,
+      "explanation": "Moved from net loss (-3.1 lakhs in FY 2016-17) to net profit (4.1 lakhs in FY 2017-18). A single profitable year alone does not establish sustainable long-term recovery.",
+      "sourceFilingIds": [
+        "S1014",
+        "S1042"
+      ],
+      "reliabilityWarning": null
+    },
+    {
+      "eventId": "LR-003",
+      "financialYear": "2019-20",
+      "previousFinancialYear": "2018-19",
+      "previousProfitLakhs": 18.2,
+      "currentProfitLakhs": -22.6,
+      "eventType": "loss_year",
+      "isConsecutiveComparison": false,
+      "explanation": "FY 2019-20 recorded a valid net loss of -22.6 INR lakhs. Negative profit is valid financial data, not a validation error.",
+      "sourceFilingIds": [
+        "S1129"
+      ],
+      "reliabilityWarning": null
+    },
+    {
+      "eventId": "LR-004",
+      "financialYear": "2019-20",
+      "previousFinancialYear": "2018-19",
+      "previousProfitLakhs": 18.2,
+      "currentProfitLakhs": -22.6,
+      "eventType": "profit_to_loss_transition",
+      "isConsecutiveComparison": true,
+      "explanation": "Profitability shifted from net profit (18.2 lakhs in FY 2018-19) to net loss (-22.6 lakhs in FY 2019-20).",
+      "sourceFilingIds": [
+        "S1081",
+        "S1129"
+      ],
+      "reliabilityWarning": null
+    }
+  ],
+  "financialAnomalies": [
+    {
+      "anomalyId": "AN-001",
+      "anomalyType": "scale_consistency_anomaly",
+      "category": "potential_data_quality_issue",
+      "severity": "high",
+      "financialYear": "2023-24",
+      "affectedFilingIds": [
+        "S1239"
+      ],
+      "previousValue": null,
+      "currentValue": {
+        "unit": "lakhs",
+        "revenueLakhs": 8.91,
+        "profitLakhs": 0.77
+      },
+      "detectionRule": "Unresolved M1 issue propagation (unit_anomaly)",
+      "explanation": "Filing S1239 carries unresolved M1 issue CF-011: Suspected unit mislabeling in S1239 (FY 2023-24): stated unit is \"lakhs\" with revenue 8.91 lakhs, which is <10% of both prior FY 2022-23 (638 lakhs) and following FY 2024-25 (1124.6 lakhs). If the underlying unit were crores, revenue would be 891 lakhs, fitting smoothly between adjacent years. Profit shows the same ~100× scale shift (0.77 lakhs stated vs 77 lakhs if denominated in crores, between 54 and 102.3 lakhs). Values were retained as declared; verify the source filing before treating derived growth metrics as business performance.",
+      "relatedM1IssueId": "CF-011",
+      "reliabilityStatus": "requires_verification"
+    },
+    {
+      "anomalyId": "AN-002",
+      "anomalyType": "sudden_revenue_increase",
+      "category": "mathematical_anomaly",
+      "severity": "medium",
+      "financialYear": "2017-18",
+      "affectedFilingIds": [
+        "S1014",
+        "S1042"
+      ],
+      "previousValue": 18.4,
+      "currentValue": 96.4,
+      "detectionRule": "YoY revenue growth >= 150%",
+      "explanation": "Revenue increased by 423.91% from FY 2016-17 (18.4 lakhs) to FY 2017-18 (96.4 lakhs). Early-stage base effects or genuine expansion can cause large percentage jumps; verify context.",
+      "relatedM1IssueId": null,
+      "reliabilityStatus": "reliable"
+    },
+    {
+      "anomalyId": "AN-003",
+      "anomalyType": "sudden_revenue_decline",
+      "category": "potential_data_quality_issue",
+      "severity": "critical",
+      "financialYear": "2023-24",
+      "affectedFilingIds": [
+        "S1204",
+        "S1239"
+      ],
+      "previousValue": 638,
+      "currentValue": 8.91,
+      "detectionRule": "YoY revenue growth <= -30%",
+      "explanation": "Revenue changed by -98.60% from FY 2022-23 (638 lakhs) to FY 2023-24 (8.91 lakhs). Linked to unresolved M1 issue CF-011; this sharp decline may reflect a source-data issue rather than an actual business collapse.",
+      "relatedM1IssueId": "CF-011",
+      "reliabilityStatus": "suspect"
+    },
+    {
+      "anomalyId": "AN-004",
+      "anomalyType": "sudden_revenue_increase",
+      "category": "potential_data_quality_issue",
+      "severity": "critical",
+      "financialYear": "2024-25",
+      "affectedFilingIds": [
+        "S1239",
+        "S1266"
+      ],
+      "previousValue": 8.91,
+      "currentValue": 1124.6,
+      "detectionRule": "YoY revenue growth >= 150%",
+      "explanation": "Revenue increased by 12521.77% from FY 2023-24 (8.91 lakhs) to FY 2024-25 (1124.6 lakhs). Because prior FY 2023-24 carries unresolved M1 issue CF-011, this extreme rebound is likely distorted by the baseline value rather than purely reflecting operational growth.",
+      "relatedM1IssueId": "CF-011",
+      "reliabilityStatus": "suspect"
+    },
+    {
+      "anomalyId": "AN-005",
+      "anomalyType": "unusual_revenue_fluctuation",
+      "category": "potential_data_quality_issue",
+      "severity": "high",
+      "financialYear": "2023-24",
+      "affectedFilingIds": [
+        "S1204",
+        "S1239",
+        "S1266"
+      ],
+      "previousValue": {
+        "previousFy": "2022-23",
+        "previousRevenueLakhs": 638
+      },
+      "currentValue": {
+        "revenueLakhs": 8.91,
+        "nextFy": "2024-25",
+        "nextRevenueLakhs": 1124.6
+      },
+      "detectionRule": "Adjacent-year drop <= -30% followed by rebound >= 150%",
+      "explanation": "FY 2023-24 revenue (8.91 lakhs) sits sharply below both prior FY 2022-23 (638 lakhs, -98.60%) and following FY 2024-25 (1124.6 lakhs, +12521.77%). Matches unresolved M1 issue CF-011.",
+      "relatedM1IssueId": "CF-011",
+      "reliabilityStatus": "requires_verification"
+    },
+    {
+      "anomalyId": "AN-006",
+      "anomalyType": "sudden_profit_increase",
+      "category": "mathematical_anomaly",
+      "severity": "low",
+      "financialYear": "2018-19",
+      "affectedFilingIds": [
+        "S1042",
+        "S1081"
+      ],
+      "previousValue": 4.1,
+      "currentValue": 18.2,
+      "detectionRule": "YoY profit growth >= 150%",
+      "explanation": "Profit increased by 343.90% from FY 2017-18 (4.1 lakhs) to FY 2018-19 (18.2 lakhs). Review for small-base effect or operational expansion.",
+      "relatedM1IssueId": null,
+      "reliabilityStatus": "reliable"
+    },
+    {
+      "anomalyId": "AN-007",
+      "anomalyType": "unexpected_loss",
+      "category": "mathematical_anomaly",
+      "severity": "medium",
+      "financialYear": "2019-20",
+      "affectedFilingIds": [
+        "S1081",
+        "S1129"
+      ],
+      "previousValue": 18.2,
+      "currentValue": -22.6,
+      "detectionRule": "Consecutive-year transition from positive profit to negative profit (loss)",
+      "explanation": "Net profit swung from +18.2 lakhs in FY 2018-19 to -22.6 lakhs in FY 2019-20 (absolute change: -40.8 lakhs). Losses are valid financial outcomes and not data validation errors.",
+      "relatedM1IssueId": null,
+      "reliabilityStatus": "reliable"
+    },
+    {
+      "anomalyId": "AN-008",
+      "anomalyType": "sharp_profit_deterioration",
+      "category": "potential_data_quality_issue",
+      "severity": "high",
+      "financialYear": "2023-24",
+      "affectedFilingIds": [
+        "S1204",
+        "S1239"
+      ],
+      "previousValue": 54,
+      "currentValue": 0.77,
+      "detectionRule": "YoY profit growth <= -40%",
+      "explanation": "Profit declined by -98.57% from FY 2022-23 (54 lakhs) to FY 2023-24 (0.77 lakhs). Linked to unresolved M1 issue CF-011.",
+      "relatedM1IssueId": "CF-011",
+      "reliabilityStatus": "suspect"
+    },
+    {
+      "anomalyId": "AN-009",
+      "anomalyType": "sudden_profit_increase",
+      "category": "potential_data_quality_issue",
+      "severity": "high",
+      "financialYear": "2024-25",
+      "affectedFilingIds": [
+        "S1239",
+        "S1266"
+      ],
+      "previousValue": 0.77,
+      "currentValue": 102.3,
+      "detectionRule": "YoY profit growth >= 150%",
+      "explanation": "Profit increased by 13185.71% from FY 2023-24 (0.77 lakhs) to FY 2024-25 (102.3 lakhs). Baseline FY 2023-24 carries unresolved M1 issue CF-011; growth percentage may be distorted.",
+      "relatedM1IssueId": "CF-011",
+      "reliabilityStatus": "suspect"
+    },
+    {
+      "anomalyId": "AN-010",
+      "anomalyType": "unusual_margin_change",
+      "category": "mathematical_anomaly",
+      "severity": "high",
+      "financialYear": "2017-18",
+      "affectedFilingIds": [
+        "S1014",
+        "S1042"
+      ],
+      "previousValue": -16.847826086956523,
+      "currentValue": 4.25311203319502,
+      "detectionRule": "Absolute margin shift >= 10 percentage points",
+      "explanation": "Net profit margin shifted by +21.10 percentage points from FY 2016-17 (-16.85%) to FY 2017-18 (4.25%).",
+      "relatedM1IssueId": null,
+      "reliabilityStatus": "reliable"
+    },
+    {
+      "anomalyId": "AN-011",
+      "anomalyType": "unusual_margin_change",
+      "category": "mathematical_anomaly",
+      "severity": "medium",
+      "financialYear": "2019-20",
+      "affectedFilingIds": [
+        "S1081",
+        "S1129"
+      ],
+      "previousValue": 8.476944573823939,
+      "currentValue": -11.396873424104893,
+      "detectionRule": "Absolute margin shift >= 10 percentage points",
+      "explanation": "Net profit margin shifted by -19.87 percentage points from FY 2018-19 (8.48%) to FY 2019-20 (-11.40%).",
+      "relatedM1IssueId": null,
+      "reliabilityStatus": "reliable"
+    }
+  ],
+  "dataLimitations": [
+    {
+      "limitationId": "DL-001",
+      "type": "missing_financial_year",
+      "affectedYears": [
+        "2020-21"
+      ],
+      "affectedFilingIds": [],
+      "relatedM1IssueId": "CF-009",
+      "description": "Missing Accounts reporting period(s): 2020-21. Consecutive YoY growth and trend sequences are broken across missing years; no values were fabricated or treated as zero."
+    },
+    {
+      "limitationId": "DL-002",
+      "type": "unresolved_m1_issue",
+      "affectedYears": [
+        "2023-24"
+      ],
+      "affectedFilingIds": [
+        "S1239"
+      ],
+      "relatedM1IssueId": "CF-011",
+      "description": "Unresolved M1 issue CF-011 (unit_anomaly): Suspected unit mislabeling in S1239 (FY 2023-24): stated unit is \"lakhs\" with revenue 8.91 lakhs, which is <10% of both prior FY 2022-23 (638 lakhs) and following FY 2024-25 (1124.6 lakhs). If the underlying unit were crores, revenue would be 891 lakhs, fitting smoothly between adjacent years. Profit shows the same ~100× scale shift (0.77 lakhs stated vs 77 lakhs if denominated in crores, between 54 and 102.3 lakhs)."
+    },
+    {
+      "limitationId": "DL-003",
+      "type": "revised_filing_note",
+      "affectedYears": [
+        "2021-22"
+      ],
+      "affectedFilingIds": [
+        "S1171",
+        "S1166"
+      ],
+      "relatedM1IssueId": null,
+      "description": "FY 2021-22 uses revised primary filing S1171; superseded filing(s) (S1166) are excluded from all M2 calculations to prevent double-counting."
+    },
+    {
+      "limitationId": "DL-004",
+      "type": "non_consecutive_gap_note",
+      "affectedYears": [
+        "2019-20",
+        "2021-22"
+      ],
+      "affectedFilingIds": [
+        "S1129",
+        "S1171"
+      ],
+      "relatedM1IssueId": null,
+      "description": "FY 2019-20 recorded a net loss (-22.6 lakhs) and FY 2021-22 recorded a net profit (29.8 lakhs), separated by missing reporting year(s). Because intervening performance is unknown, this is not recorded as a consecutive YoY loss-to-profit recovery."
+    },
+    {
+      "limitationId": "DL-005",
+      "type": "analytical_threshold_default",
+      "affectedYears": [],
+      "affectedFilingIds": [],
+      "relatedM1IssueId": null,
+      "description": "Net profit margin bands (negative < 0%, low 0%–<5%, moderate 5%–<15%, high >= 15%) and anomaly thresholds are configurable analytical defaults, not statutory or universal standards."
+    }
+  ],
+  "summary": {
+    "overallFinancialDirection": "volatile",
+    "revenueObservations": [
+      "Overall available-period revenue direction is increasing; consecutive YoY direction is volatile.",
+      "Revenue growth periods: 2017-18 (+423.91%), 2018-19 (+122.72%), 2022-23 (+54.52%), 2024-25 (+12521.77%).",
+      "Revenue decline periods: 2019-20 (-7.64%), 2023-24 (-98.60%).",
+      "Largest calculated YoY revenue increase: FY 2024-25 (+12521.77%, 8.91 -> 1124.6 lakhs) [affected by unresolved data-quality warning].",
+      "Largest calculated YoY revenue decline: FY 2023-24 (-98.60%, 638 -> 8.91 lakhs) [affected by unresolved data-quality warning].",
+      "Highest reported revenue year: FY 2024-25 (1124.6 INR lakhs, filing S1266).",
+      "Lowest reported revenue year: FY 2023-24 (8.91 INR lakhs, filing S1239) [carries unresolved quality warning]."
+    ],
+    "profitObservations": [
+      "Profitable years (6): 2017-18, 2018-19, 2021-22, 2022-23, 2023-24, 2024-25. Loss-making years (2): 2016-17, 2019-20.",
+      "Consecutive-year loss-to-profit recovery observed in: 2017-18.",
+      "Profit deterioration periods: 2019-20 (profit_to_loss_transition), 2023-24 (profit_decreased).",
+      "Profitability was inconsistent across available periods, with 2 valid net-loss year(s)."
+    ],
+    "marginObservations": [
+      "Highest net profit margin: FY 2024-25 (9.10%, filing S1266).",
+      "Lowest net profit margin: FY 2016-17 (-16.85%, filing S1014).",
+      "Overall consecutive net profit margin direction: fluctuating. Negative margin years: 2016-17, 2019-20.",
+      "Margin classifications: 2016-17: negative_margin; 2017-18: low_margin; 2018-19: moderate_margin; 2019-20: negative_margin; 2021-22: moderate_margin; 2022-23: moderate_margin; 2023-24: moderate_margin; 2024-25: moderate_margin."
+    ],
+    "keyObservations": [
+      "Tarangini Packaging Private Limited overall financial trend classification: volatile. Classified as volatile because consecutive YoY movements change direction frequently (revenue direction: volatile, profit direction: volatile). Note: unresolved M1 data-quality warning(s) affect one or more periods and may exaggerate observed volatility.",
+      "Detected 4 loss/recovery event(s) across the available reporting timeline.",
+      "Detected 11 financial anomaly entry/entries (6 linked to potential data-quality issues, 5 mathematical anomalies)."
+    ],
+    "riskIndicators": [
+      "[HIGH] AN-001 (2023-24): scale_consistency_anomaly — potential_data_quality_issue.",
+      "[CRITICAL] AN-003 (2023-24): sudden_revenue_decline — potential_data_quality_issue.",
+      "[CRITICAL] AN-004 (2024-25): sudden_revenue_increase — potential_data_quality_issue.",
+      "[HIGH] AN-005 (2023-24): unusual_revenue_fluctuation — potential_data_quality_issue.",
+      "[HIGH] AN-008 (2023-24): sharp_profit_deterioration — potential_data_quality_issue.",
+      "[HIGH] AN-009 (2024-25): sudden_profit_increase — potential_data_quality_issue.",
+      "[HIGH] AN-010 (2017-18): unusual_margin_change — mathematical_anomaly.",
+      "Historical net loss year(s) present: 2016-17, 2019-20."
+    ],
+    "dataReliabilityNotes": [
+      "Missing financial year(s): 2020-21. YoY metrics across gaps are marked not_available and never treated as zero.",
+      "Unresolved M1 issue CF-009 (missing_financial_year) propagates reliability warnings to affected M2 metrics.",
+      "Unresolved M1 issue CF-011 (unit_anomaly) propagates reliability warnings to affected M2 metrics.",
+      "Anomalies represent mathematical outliers or potential data-quality issues requiring source verification; they do not prove fraud, credit risk, or financial misrepresentation."
+    ]
+  }
+}

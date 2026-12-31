@@ -1,0 +1,109 @@
+{
+  "milestone": "M5",
+  "apiVersion": "1.0.0-m5",
+  "httpFrameworkChoice": "Node.js built-in node:http (zero external runtime dependencies added; Node v24.16.0)",
+  "validationTimestamp": "2026-12-31T13:25:07.000Z",
+  "overallStatus": "passed",
+  "implementedEndpoints": [
+    "GET /api/v1/health",
+    "GET /api/v1/health/data",
+    "GET /api/v1/company",
+    "GET /api/v1/company/summary",
+    "GET /api/v1/financial/overview",
+    "GET /api/v1/financial/trends",
+    "GET /api/v1/financial/metrics/:financialYear",
+    "GET /api/v1/risk/assessment",
+    "GET /api/v1/risk/summary",
+    "GET /api/v1/risk/categories",
+    "GET /api/v1/filings",
+    "GET /api/v1/filings/:filingId",
+    "GET /api/v1/evidence",
+    "GET /api/v1/evidence/:evidenceId",
+    "GET /api/v1/report",
+    "GET /api/v1/report/sections/:sectionId",
+    "GET /api/docs",
+    "GET /api/docs/openapi.json"
+  ],
+  "testResults": {
+    "command": "npm test",
+    "exitCode": 0,
+    "testFilesPassed": 10,
+    "totalTestsPassed": 71,
+    "totalTestsFailed": 0,
+    "m5ApiTestFile": "src/tests/api.test.ts",
+    "m5ApiTestsPassed": 9
+  },
+  "typecheckResults": {
+    "command": "npm run typecheck",
+    "exitCode": 0,
+    "errors": 0
+  },
+  "dataSourceValidationResults": {
+    "allSourcesHealthy": true,
+    "milestones": { "M1": true, "M2": true, "M3": true, "M4": true },
+    "sourcesValidated": 6,
+    "missingFileBehavior": "Returns HTTP 503 DATA_SOURCE_UNAVAILABLE without leaking filesystem paths or stack traces",
+    "cachingPolicy": "In-memory cache in DataAccessService keyed by file mtimeMs and size; auto-refreshes when regenerated JSON files change on disk; supports explicit invalidateCache()."
+  },
+  "apiResponseValidation": {
+    "envelopeFormat": "Consistent { success, data | error, metadata: { timestamp } }",
+    "readOnlyEnforcement": "Non-GET/HEAD/OPTIONS methods rejected with HTTP 405 METHOD_NOT_ALLOWED",
+    "statusCodesVerified": [200, 400, 404, 405, 503],
+    "securityHeaders": ["X-Content-Type-Options: nosniff", "X-Frame-Options: DENY"],
+    "corsPolicy": "Explicit origin allow-list (GET, HEAD, OPTIONS), configurable via CORS_ORIGIN env var"
+  },
+  "searchAndPaginationValidation": {
+    "filingFilters": ["financialYear", "filingType", "recordType", "revisionStatus", "isPrimary", "page", "limit"],
+    "evidenceFilters": ["filingId", "financialYear", "metric", "evidenceRole", "valueOrigin", "isPrimaryRecord", "page", "limit"],
+    "maxPageSize": 100,
+    "deterministicOrdering": true,
+    "invalidParamsReturn400": true,
+    "preservedInvariants": {
+      "cf009MissingFy2020_21ReturnsNull": true,
+      "cf011S1239Preserves8_91And0_77QualityFlagged": true,
+      "cf012ChronologyPreservedWithoutFraudClaim": true,
+      "s1171PrimaryS1166SupersededSeparate": true,
+      "derivedFromM2MarginsNeverExposedAsReportedValue": true
+    }
+  },
+  "regressionHashComparison": {
+    "normalized-filings.json": {
+      "baseline": "7CECF2AD3A47B5350F32562B4E186E993E6337CA583662297CF6CD173F1BEA22",
+      "postM5": "7CECF2AD3A47B5350F32562B4E186E993E6337CA583662297CF6CD173F1BEA22",
+      "status": "unchanged"
+    },
+    "financial-summary.json": {
+      "baseline": "D5E4750436605CABAB405EA63E4BD8999CAE82A1AC7693257B59B6A619F29E3F",
+      "postM5": "D5E4750436605CABAB405EA63E4BD8999CAE82A1AC7693257B59B6A619F29E3F",
+      "status": "unchanged"
+    },
+    "data-quality-report.json": {
+      "baseline": "7FBF4931A72D0C7380A1A41A38822371024D414A5C41E929FC09410F2DB014A3",
+      "postM5": "7FBF4931A72D0C7380A1A41A38822371024D414A5C41E929FC09410F2DB014A3",
+      "status": "unchanged"
+    },
+    "financial-intelligence.json": {
+      "baseline": "9479E36D247627583C6BC4B310274E676EFDCA77E6746B5375AA29D71E1BFA7A",
+      "postM5": "9479E36D247627583C6BC4B310274E676EFDCA77E6746B5375AA29D71E1BFA7A",
+      "status": "unchanged"
+    },
+    "financial-risk-assessment.json": {
+      "postM5FileHash": "BAB9EBAB4E12F6E1A405F2350A7D5A6F4281E1D7ABD3E740F6EEC97E894F8274",
+      "contentHashExcludingTimestamp": "37F53C874615E8409F1CAAFFF4989F4A4AC19E5EB00680CD4CAB78D5B0D9CF19",
+      "substantiveContentMatch": true,
+      "status": "timestamp_only_change_on_rerun"
+    },
+    "company-intelligence-report.json": {
+      "postM5FileHash": "503395861600B05DE0B2BFCA7D957307E9DD7168CCA5A4369EEC81D78BC7F8E1",
+      "contentHashExcludingTimestamp": "9A09AB4E5EAC5EC522E5E372FDC5B1146012F05879A51E2AF14A2385BF0BBA7E",
+      "substantiveContentMatch": true,
+      "status": "timestamp_only_change_on_rerun"
+    }
+  },
+  "knownLimitations": [
+    "Read-only development API serving pre-generated local JSON outputs; no authentication, persistence, or write endpoints.",
+    "Single synthetic company dataset (Tarangini Packaging Private Limited).",
+    "Data limitations CF-009, CF-011, and CF-012 remain faithfully exposed without alteration.",
+    "Interactive HTML docs at /api/docs and OpenAPI 3.1 JSON at /api/docs/openapi.json (no external Swagger UI bundle installed)."
+  ]
+}

@@ -1,0 +1,847 @@
+{
+  "metadata": {
+    "company": "Tarangini Packaging Private Limited",
+    "sourceFile": "public/data/filings.json",
+    "sourceNote": "This company and every figure are made up.",
+    "pipelineVersion": "1.0.0-m1"
+  },
+  "statistics": {
+    "totalRawRecords": 19,
+    "uniqueFilingIds": 18,
+    "duplicateRecordsDetected": 1,
+    "exactDuplicateGroups": 1,
+    "conflictingDuplicateGroups": 0,
+    "revisedFilingGroups": 1,
+    "ambiguousRevisionGroups": 0,
+    "selectedPrimaryAccountsCount": 8,
+    "missingFinancialYearsCount": 1,
+    "invalidDatesCount": 0,
+    "missingFinancialValuesCount": 0,
+    "unitInconsistenciesCount": 1,
+    "chronologyAnomaliesCount": 1,
+    "validationErrorsCount": 0,
+    "warningsCount": 4,
+    "informationalCount": 8,
+    "resolvedIssuesCount": 5,
+    "unresolvedIssuesCount": 3,
+    "notedIssuesCount": 4
+  },
+  "duplicates": {
+    "exactDuplicates": [
+      {
+        "filingId": "S1081",
+        "classification": "exact_duplicate",
+        "rawRecordIndices": [
+          6,
+          7
+        ],
+        "canonicalRawRecordIndex": 7,
+        "duplicateRawRecordIndices": [
+          6
+        ],
+        "differingFields": [],
+        "reason": "All normalized comparable fields are identical across 2 records sharing ID \"S1081\". Original filed date formats differed (29/10/2019 vs 2019-10-29) but normalize to the same ISO date. Selected raw record index 7 as canonical and preserved all original records.",
+        "preservedAllRecords": true
+      }
+    ],
+    "conflictingDuplicateIds": []
+  },
+  "revisions": {
+    "groups": [
+      {
+        "financialYear": "2021-22",
+        "filingIds": [
+          "S1166",
+          "S1171"
+        ],
+        "primaryFilingId": "S1171",
+        "supersededFilingIds": [
+          "S1166"
+        ],
+        "isAmbiguous": false,
+        "reason": "Selected S1171 as primary for FY 2021-22 because it carries an explicit revision indicator (\"Revised\") and is filed on 2022-12-15, superseding S1166."
+      }
+    ],
+    "selectedPrimaryAccounts": [
+      {
+        "financialYear": "2016-17",
+        "filingId": "S1014",
+        "revenueLakhs": 18.4,
+        "profitLakhs": -3.1,
+        "revisionStatus": "single"
+      },
+      {
+        "financialYear": "2017-18",
+        "filingId": "S1042",
+        "revenueLakhs": 96.4,
+        "profitLakhs": 4.1,
+        "revisionStatus": "single"
+      },
+      {
+        "financialYear": "2018-19",
+        "filingId": "S1081",
+        "revenueLakhs": 214.7,
+        "profitLakhs": 18.2,
+        "revisionStatus": "single"
+      },
+      {
+        "financialYear": "2019-20",
+        "filingId": "S1129",
+        "revenueLakhs": 198.3,
+        "profitLakhs": -22.6,
+        "revisionStatus": "single"
+      },
+      {
+        "financialYear": "2021-22",
+        "filingId": "S1171",
+        "revenueLakhs": 412.9,
+        "profitLakhs": 29.8,
+        "revisionStatus": "revised_primary"
+      },
+      {
+        "financialYear": "2022-23",
+        "filingId": "S1204",
+        "revenueLakhs": 638,
+        "profitLakhs": 54,
+        "revisionStatus": "single"
+      },
+      {
+        "financialYear": "2023-24",
+        "filingId": "S1239",
+        "revenueLakhs": 8.91,
+        "profitLakhs": 0.77,
+        "revisionStatus": "single"
+      },
+      {
+        "financialYear": "2024-25",
+        "filingId": "S1266",
+        "revenueLakhs": 1124.6,
+        "profitLakhs": 102.3,
+        "revisionStatus": "single"
+      }
+    ]
+  },
+  "missingFinancialYears": [
+    "2020-21"
+  ],
+  "invalidDates": [],
+  "missingFinancialValues": [],
+  "unitInconsistencies": [
+    {
+      "filingId": "S1239",
+      "financialYear": "2023-24",
+      "originalUnit": "lakhs",
+      "reason": "Suspected unit mislabeling in S1239 (FY 2023-24): stated unit is \"lakhs\" with revenue 8.91 lakhs, which is <10% of both prior FY 2022-23 (638 lakhs) and following FY 2024-25 (1124.6 lakhs). If the underlying unit were crores, revenue would be 891 lakhs, fitting smoothly between adjacent years. Profit shows the same ~100× scale shift (0.77 lakhs stated vs 77 lakhs if denominated in crores, between 54 and 102.3 lakhs)."
+    }
+  ],
+  "chronologyAnomalies": [
+    {
+      "issueId": "CF-012",
+      "affectedFilingIds": [
+        "S1102",
+        "S1190"
+      ],
+      "description": "Loan repaid (S1190, filed 2019-06-30) precedes Loan registered (S1102, filed 2020-01-20) for lender \"Sample Bank\" and amount 12000000 INR. Notably, filing ID S1190 is numerically later than S1102, further suggesting the repayment date may be erroneous or back-dated in the source."
+    }
+  ],
+  "issues": {
+    "critical": [],
+    "warnings": [
+      {
+        "issueId": "CF-001",
+        "category": "duplicate_exact",
+        "severity": "Warning",
+        "resolutionStatus": "resolved",
+        "affectedFilingIds": [
+          "S1081"
+        ],
+        "financialYear": "2018-19",
+        "description": "All normalized comparable fields are identical across 2 records sharing ID \"S1081\". Original filed date formats differed (29/10/2019 vs 2019-10-29) but normalize to the same ISO date. Selected raw record index 7 as canonical and preserved all original records.",
+        "originalValue": [
+          {
+            "id": "S1081",
+            "form": "Accounts",
+            "filed": "29/10/2019",
+            "financial_year": "2018-19",
+            "unit": "lakhs",
+            "revenue": 214.7,
+            "profit": 18.2
+          },
+          {
+            "id": "S1081",
+            "form": "Accounts",
+            "filed": "2019-10-29",
+            "financial_year": "2018-19",
+            "unit": "lakhs",
+            "revenue": 214.7,
+            "profit": 18.2
+          }
+        ],
+        "handlingMethod": "Retained one canonical record in the active normalized stream and archived all other original duplicate record(s) with full source index traceability to prevent double-counting.",
+        "affectsFinancialCalculations": false
+      },
+      {
+        "issueId": "CF-009",
+        "category": "missing_financial_year",
+        "severity": "Warning",
+        "resolutionStatus": "unresolved",
+        "affectedFilingIds": [],
+        "financialYear": "2020-21",
+        "description": "No Accounts filing is present for financial year 2020-21 within the company's reporting range (2016-17 to 2024-25). A missing reporting year does not imply zero revenue or profit.",
+        "originalValue": null,
+        "handlingMethod": "Explicitly recorded in reporting coverage metadata as a missing period. No revenue or profit values were fabricated or interpolated.",
+        "affectsFinancialCalculations": true
+      },
+      {
+        "issueId": "CF-011",
+        "category": "unit_anomaly",
+        "severity": "Warning",
+        "resolutionStatus": "unresolved",
+        "affectedFilingIds": [
+          "S1239"
+        ],
+        "financialYear": "2023-24",
+        "description": "Suspected unit mislabeling in S1239 (FY 2023-24): stated unit is \"lakhs\" with revenue 8.91 lakhs, which is <10% of both prior FY 2022-23 (638 lakhs) and following FY 2024-25 (1124.6 lakhs). If the underlying unit were crores, revenue would be 891 lakhs, fitting smoothly between adjacent years. Profit shows the same ~100× scale shift (0.77 lakhs stated vs 77 lakhs if denominated in crores, between 54 and 102.3 lakhs).",
+        "originalValue": {
+          "unit": "lakhs",
+          "revenue": 8.91,
+          "profit": 0.77
+        },
+        "handlingMethod": "Normalized strictly using the declared source unit (\"lakhs\") with no silent correction. Flagged as a suspected unit anomaly requiring source verification.",
+        "affectsFinancialCalculations": true
+      },
+      {
+        "issueId": "CF-012",
+        "category": "chronology_anomaly",
+        "severity": "Warning",
+        "resolutionStatus": "unresolved",
+        "affectedFilingIds": [
+          "S1102",
+          "S1190"
+        ],
+        "financialYear": null,
+        "description": "Loan repaid (S1190, filed 2019-06-30) precedes Loan registered (S1102, filed 2020-01-20) for lender \"Sample Bank\" and amount 12000000 INR. Notably, filing ID S1190 is numerically later than S1102, further suggesting the repayment date may be erroneous or back-dated in the source.",
+        "originalValue": {
+          "loanRegistered": {
+            "id": "S1102",
+            "filed": "2020-01-20"
+          },
+          "loanRepaid": {
+            "id": "S1190",
+            "filed": "2019-06-30"
+          },
+          "lender": "Sample Bank",
+          "amount_inr": 12000000
+        },
+        "handlingMethod": "Preserved both original filing dates without modification. Flagged as a chronology anomaly for source document review.",
+        "affectsFinancialCalculations": false
+      }
+    ],
+    "informational": [
+      {
+        "issueId": "CF-002",
+        "category": "unit_normalized",
+        "severity": "Informational",
+        "resolutionStatus": "resolved",
+        "affectedFilingIds": [
+          "S1014"
+        ],
+        "financialYear": "2016-17",
+        "description": "Accounts filing S1014 (FY 2016-17) reported values in \"rupees\" and was normalized to INR lakhs (divided by 100,000) without intermediate rounding.",
+        "originalValue": {
+          "unit": "rupees",
+          "revenue": 1840000,
+          "profit": -310000
+        },
+        "handlingMethod": "Converted numeric revenue and profit into INR lakhs while preserving original values and unit.",
+        "affectsFinancialCalculations": true
+      },
+      {
+        "issueId": "CF-003",
+        "category": "negative_profit_loss",
+        "severity": "Informational",
+        "resolutionStatus": "noted",
+        "affectedFilingIds": [
+          "S1014"
+        ],
+        "financialYear": "2016-17",
+        "description": "Accounts filing S1014 (FY 2016-17) reports a net loss of -3.1 INR lakhs (original: -310000 rupees). Negative profit is valid financial data.",
+        "originalValue": -310000,
+        "handlingMethod": "Retained negative profit as a valid loss; not classified as an error.",
+        "affectsFinancialCalculations": false
+      },
+      {
+        "issueId": "CF-004",
+        "category": "date_format_normalized",
+        "severity": "Informational",
+        "resolutionStatus": "resolved",
+        "affectedFilingIds": [
+          "S1081"
+        ],
+        "financialYear": "2018-19",
+        "description": "Filing S1081 (raw index 6) used DD/MM/YYYY date format (\"29/10/2019\") and was normalized to ISO-8601 (\"2019-10-29\").",
+        "originalValue": "29/10/2019",
+        "handlingMethod": "Parsed DD/MM/YYYY with strict calendar validation and converted to YYYY-MM-DD while retaining original value.",
+        "affectsFinancialCalculations": false
+      },
+      {
+        "issueId": "CF-005",
+        "category": "negative_profit_loss",
+        "severity": "Informational",
+        "resolutionStatus": "noted",
+        "affectedFilingIds": [
+          "S1129"
+        ],
+        "financialYear": "2019-20",
+        "description": "Accounts filing S1129 (FY 2019-20) reports a net loss of -22.6 INR lakhs (original: -22.6 lakhs). Negative profit is valid financial data.",
+        "originalValue": -22.6,
+        "handlingMethod": "Retained negative profit as a valid loss; not classified as an error.",
+        "affectsFinancialCalculations": false
+      },
+      {
+        "issueId": "CF-006",
+        "category": "delayed_filing",
+        "severity": "Informational",
+        "resolutionStatus": "noted",
+        "affectedFilingIds": [
+          "S1129"
+        ],
+        "financialYear": "2019-20",
+        "description": "Accounts filing S1129 for FY 2019-20 was filed on 2021-01-12 (~10 months after FY end 2020-03-31, later than the typical Oct–Nov filing window).",
+        "originalValue": "2021-01-12",
+        "handlingMethod": "No change made; noted as a timeline observation.",
+        "affectsFinancialCalculations": false
+      },
+      {
+        "issueId": "CF-007",
+        "category": "unit_normalized",
+        "severity": "Informational",
+        "resolutionStatus": "resolved",
+        "affectedFilingIds": [
+          "S1204"
+        ],
+        "financialYear": "2022-23",
+        "description": "Accounts filing S1204 (FY 2022-23) reported values in \"crores\" and was normalized to INR lakhs (multiplied by 100) without intermediate rounding.",
+        "originalValue": {
+          "unit": "crores",
+          "revenue": 6.38,
+          "profit": 0.54
+        },
+        "handlingMethod": "Converted numeric revenue and profit into INR lakhs while preserving original values and unit.",
+        "affectsFinancialCalculations": true
+      },
+      {
+        "issueId": "CF-008",
+        "category": "revised_filing",
+        "severity": "Informational",
+        "resolutionStatus": "resolved",
+        "affectedFilingIds": [
+          "S1166",
+          "S1171"
+        ],
+        "financialYear": "2021-22",
+        "description": "Selected S1171 as primary for FY 2021-22 because it carries an explicit revision indicator (\"Revised\") and is filed on 2022-12-15, superseding S1166.",
+        "originalValue": [
+          {
+            "filingId": "S1166",
+            "revenueLakhs": 402.9,
+            "profitLakhs": 31.5
+          }
+        ],
+        "handlingMethod": "Selected the explicitly revised filing as the primary FY record in financial-summary.json while preserving original filing record(s) for auditability.",
+        "affectsFinancialCalculations": true
+      },
+      {
+        "issueId": "CF-010",
+        "category": "missing_annual_return",
+        "severity": "Informational",
+        "resolutionStatus": "noted",
+        "affectedFilingIds": [],
+        "financialYear": null,
+        "description": "Annual return filings are absent for 6 financial year(s) within 2016-17–2024-25: 2018-19, 2019-20, 2020-21, 2021-22, 2023-24, 2024-25.",
+        "originalValue": [
+          "2018-19",
+          "2019-20",
+          "2020-21",
+          "2021-22",
+          "2023-24",
+          "2024-25"
+        ],
+        "handlingMethod": "Documented in financial year coverage metadata without inventing records.",
+        "affectsFinancialCalculations": false
+      }
+    ],
+    "all": [
+      {
+        "issueId": "CF-001",
+        "category": "duplicate_exact",
+        "severity": "Warning",
+        "resolutionStatus": "resolved",
+        "affectedFilingIds": [
+          "S1081"
+        ],
+        "financialYear": "2018-19",
+        "description": "All normalized comparable fields are identical across 2 records sharing ID \"S1081\". Original filed date formats differed (29/10/2019 vs 2019-10-29) but normalize to the same ISO date. Selected raw record index 7 as canonical and preserved all original records.",
+        "originalValue": [
+          {
+            "id": "S1081",
+            "form": "Accounts",
+            "filed": "29/10/2019",
+            "financial_year": "2018-19",
+            "unit": "lakhs",
+            "revenue": 214.7,
+            "profit": 18.2
+          },
+          {
+            "id": "S1081",
+            "form": "Accounts",
+            "filed": "2019-10-29",
+            "financial_year": "2018-19",
+            "unit": "lakhs",
+            "revenue": 214.7,
+            "profit": 18.2
+          }
+        ],
+        "handlingMethod": "Retained one canonical record in the active normalized stream and archived all other original duplicate record(s) with full source index traceability to prevent double-counting.",
+        "affectsFinancialCalculations": false
+      },
+      {
+        "issueId": "CF-002",
+        "category": "unit_normalized",
+        "severity": "Informational",
+        "resolutionStatus": "resolved",
+        "affectedFilingIds": [
+          "S1014"
+        ],
+        "financialYear": "2016-17",
+        "description": "Accounts filing S1014 (FY 2016-17) reported values in \"rupees\" and was normalized to INR lakhs (divided by 100,000) without intermediate rounding.",
+        "originalValue": {
+          "unit": "rupees",
+          "revenue": 1840000,
+          "profit": -310000
+        },
+        "handlingMethod": "Converted numeric revenue and profit into INR lakhs while preserving original values and unit.",
+        "affectsFinancialCalculations": true
+      },
+      {
+        "issueId": "CF-003",
+        "category": "negative_profit_loss",
+        "severity": "Informational",
+        "resolutionStatus": "noted",
+        "affectedFilingIds": [
+          "S1014"
+        ],
+        "financialYear": "2016-17",
+        "description": "Accounts filing S1014 (FY 2016-17) reports a net loss of -3.1 INR lakhs (original: -310000 rupees). Negative profit is valid financial data.",
+        "originalValue": -310000,
+        "handlingMethod": "Retained negative profit as a valid loss; not classified as an error.",
+        "affectsFinancialCalculations": false
+      },
+      {
+        "issueId": "CF-004",
+        "category": "date_format_normalized",
+        "severity": "Informational",
+        "resolutionStatus": "resolved",
+        "affectedFilingIds": [
+          "S1081"
+        ],
+        "financialYear": "2018-19",
+        "description": "Filing S1081 (raw index 6) used DD/MM/YYYY date format (\"29/10/2019\") and was normalized to ISO-8601 (\"2019-10-29\").",
+        "originalValue": "29/10/2019",
+        "handlingMethod": "Parsed DD/MM/YYYY with strict calendar validation and converted to YYYY-MM-DD while retaining original value.",
+        "affectsFinancialCalculations": false
+      },
+      {
+        "issueId": "CF-005",
+        "category": "negative_profit_loss",
+        "severity": "Informational",
+        "resolutionStatus": "noted",
+        "affectedFilingIds": [
+          "S1129"
+        ],
+        "financialYear": "2019-20",
+        "description": "Accounts filing S1129 (FY 2019-20) reports a net loss of -22.6 INR lakhs (original: -22.6 lakhs). Negative profit is valid financial data.",
+        "originalValue": -22.6,
+        "handlingMethod": "Retained negative profit as a valid loss; not classified as an error.",
+        "affectsFinancialCalculations": false
+      },
+      {
+        "issueId": "CF-006",
+        "category": "delayed_filing",
+        "severity": "Informational",
+        "resolutionStatus": "noted",
+        "affectedFilingIds": [
+          "S1129"
+        ],
+        "financialYear": "2019-20",
+        "description": "Accounts filing S1129 for FY 2019-20 was filed on 2021-01-12 (~10 months after FY end 2020-03-31, later than the typical Oct–Nov filing window).",
+        "originalValue": "2021-01-12",
+        "handlingMethod": "No change made; noted as a timeline observation.",
+        "affectsFinancialCalculations": false
+      },
+      {
+        "issueId": "CF-007",
+        "category": "unit_normalized",
+        "severity": "Informational",
+        "resolutionStatus": "resolved",
+        "affectedFilingIds": [
+          "S1204"
+        ],
+        "financialYear": "2022-23",
+        "description": "Accounts filing S1204 (FY 2022-23) reported values in \"crores\" and was normalized to INR lakhs (multiplied by 100) without intermediate rounding.",
+        "originalValue": {
+          "unit": "crores",
+          "revenue": 6.38,
+          "profit": 0.54
+        },
+        "handlingMethod": "Converted numeric revenue and profit into INR lakhs while preserving original values and unit.",
+        "affectsFinancialCalculations": true
+      },
+      {
+        "issueId": "CF-008",
+        "category": "revised_filing",
+        "severity": "Informational",
+        "resolutionStatus": "resolved",
+        "affectedFilingIds": [
+          "S1166",
+          "S1171"
+        ],
+        "financialYear": "2021-22",
+        "description": "Selected S1171 as primary for FY 2021-22 because it carries an explicit revision indicator (\"Revised\") and is filed on 2022-12-15, superseding S1166.",
+        "originalValue": [
+          {
+            "filingId": "S1166",
+            "revenueLakhs": 402.9,
+            "profitLakhs": 31.5
+          }
+        ],
+        "handlingMethod": "Selected the explicitly revised filing as the primary FY record in financial-summary.json while preserving original filing record(s) for auditability.",
+        "affectsFinancialCalculations": true
+      },
+      {
+        "issueId": "CF-009",
+        "category": "missing_financial_year",
+        "severity": "Warning",
+        "resolutionStatus": "unresolved",
+        "affectedFilingIds": [],
+        "financialYear": "2020-21",
+        "description": "No Accounts filing is present for financial year 2020-21 within the company's reporting range (2016-17 to 2024-25). A missing reporting year does not imply zero revenue or profit.",
+        "originalValue": null,
+        "handlingMethod": "Explicitly recorded in reporting coverage metadata as a missing period. No revenue or profit values were fabricated or interpolated.",
+        "affectsFinancialCalculations": true
+      },
+      {
+        "issueId": "CF-010",
+        "category": "missing_annual_return",
+        "severity": "Informational",
+        "resolutionStatus": "noted",
+        "affectedFilingIds": [],
+        "financialYear": null,
+        "description": "Annual return filings are absent for 6 financial year(s) within 2016-17–2024-25: 2018-19, 2019-20, 2020-21, 2021-22, 2023-24, 2024-25.",
+        "originalValue": [
+          "2018-19",
+          "2019-20",
+          "2020-21",
+          "2021-22",
+          "2023-24",
+          "2024-25"
+        ],
+        "handlingMethod": "Documented in financial year coverage metadata without inventing records.",
+        "affectsFinancialCalculations": false
+      },
+      {
+        "issueId": "CF-011",
+        "category": "unit_anomaly",
+        "severity": "Warning",
+        "resolutionStatus": "unresolved",
+        "affectedFilingIds": [
+          "S1239"
+        ],
+        "financialYear": "2023-24",
+        "description": "Suspected unit mislabeling in S1239 (FY 2023-24): stated unit is \"lakhs\" with revenue 8.91 lakhs, which is <10% of both prior FY 2022-23 (638 lakhs) and following FY 2024-25 (1124.6 lakhs). If the underlying unit were crores, revenue would be 891 lakhs, fitting smoothly between adjacent years. Profit shows the same ~100× scale shift (0.77 lakhs stated vs 77 lakhs if denominated in crores, between 54 and 102.3 lakhs).",
+        "originalValue": {
+          "unit": "lakhs",
+          "revenue": 8.91,
+          "profit": 0.77
+        },
+        "handlingMethod": "Normalized strictly using the declared source unit (\"lakhs\") with no silent correction. Flagged as a suspected unit anomaly requiring source verification.",
+        "affectsFinancialCalculations": true
+      },
+      {
+        "issueId": "CF-012",
+        "category": "chronology_anomaly",
+        "severity": "Warning",
+        "resolutionStatus": "unresolved",
+        "affectedFilingIds": [
+          "S1102",
+          "S1190"
+        ],
+        "financialYear": null,
+        "description": "Loan repaid (S1190, filed 2019-06-30) precedes Loan registered (S1102, filed 2020-01-20) for lender \"Sample Bank\" and amount 12000000 INR. Notably, filing ID S1190 is numerically later than S1102, further suggesting the repayment date may be erroneous or back-dated in the source.",
+        "originalValue": {
+          "loanRegistered": {
+            "id": "S1102",
+            "filed": "2020-01-20"
+          },
+          "loanRepaid": {
+            "id": "S1190",
+            "filed": "2019-06-30"
+          },
+          "lender": "Sample Bank",
+          "amount_inr": 12000000
+        },
+        "handlingMethod": "Preserved both original filing dates without modification. Flagged as a chronology anomaly for source document review.",
+        "affectsFinancialCalculations": false
+      }
+    ]
+  },
+  "issueBreakdownByStatus": {
+    "resolved": [
+      {
+        "issueId": "CF-001",
+        "category": "duplicate_exact",
+        "severity": "Warning",
+        "resolutionStatus": "resolved",
+        "affectedFilingIds": [
+          "S1081"
+        ],
+        "financialYear": "2018-19",
+        "description": "All normalized comparable fields are identical across 2 records sharing ID \"S1081\". Original filed date formats differed (29/10/2019 vs 2019-10-29) but normalize to the same ISO date. Selected raw record index 7 as canonical and preserved all original records.",
+        "originalValue": [
+          {
+            "id": "S1081",
+            "form": "Accounts",
+            "filed": "29/10/2019",
+            "financial_year": "2018-19",
+            "unit": "lakhs",
+            "revenue": 214.7,
+            "profit": 18.2
+          },
+          {
+            "id": "S1081",
+            "form": "Accounts",
+            "filed": "2019-10-29",
+            "financial_year": "2018-19",
+            "unit": "lakhs",
+            "revenue": 214.7,
+            "profit": 18.2
+          }
+        ],
+        "handlingMethod": "Retained one canonical record in the active normalized stream and archived all other original duplicate record(s) with full source index traceability to prevent double-counting.",
+        "affectsFinancialCalculations": false
+      },
+      {
+        "issueId": "CF-002",
+        "category": "unit_normalized",
+        "severity": "Informational",
+        "resolutionStatus": "resolved",
+        "affectedFilingIds": [
+          "S1014"
+        ],
+        "financialYear": "2016-17",
+        "description": "Accounts filing S1014 (FY 2016-17) reported values in \"rupees\" and was normalized to INR lakhs (divided by 100,000) without intermediate rounding.",
+        "originalValue": {
+          "unit": "rupees",
+          "revenue": 1840000,
+          "profit": -310000
+        },
+        "handlingMethod": "Converted numeric revenue and profit into INR lakhs while preserving original values and unit.",
+        "affectsFinancialCalculations": true
+      },
+      {
+        "issueId": "CF-004",
+        "category": "date_format_normalized",
+        "severity": "Informational",
+        "resolutionStatus": "resolved",
+        "affectedFilingIds": [
+          "S1081"
+        ],
+        "financialYear": "2018-19",
+        "description": "Filing S1081 (raw index 6) used DD/MM/YYYY date format (\"29/10/2019\") and was normalized to ISO-8601 (\"2019-10-29\").",
+        "originalValue": "29/10/2019",
+        "handlingMethod": "Parsed DD/MM/YYYY with strict calendar validation and converted to YYYY-MM-DD while retaining original value.",
+        "affectsFinancialCalculations": false
+      },
+      {
+        "issueId": "CF-007",
+        "category": "unit_normalized",
+        "severity": "Informational",
+        "resolutionStatus": "resolved",
+        "affectedFilingIds": [
+          "S1204"
+        ],
+        "financialYear": "2022-23",
+        "description": "Accounts filing S1204 (FY 2022-23) reported values in \"crores\" and was normalized to INR lakhs (multiplied by 100) without intermediate rounding.",
+        "originalValue": {
+          "unit": "crores",
+          "revenue": 6.38,
+          "profit": 0.54
+        },
+        "handlingMethod": "Converted numeric revenue and profit into INR lakhs while preserving original values and unit.",
+        "affectsFinancialCalculations": true
+      },
+      {
+        "issueId": "CF-008",
+        "category": "revised_filing",
+        "severity": "Informational",
+        "resolutionStatus": "resolved",
+        "affectedFilingIds": [
+          "S1166",
+          "S1171"
+        ],
+        "financialYear": "2021-22",
+        "description": "Selected S1171 as primary for FY 2021-22 because it carries an explicit revision indicator (\"Revised\") and is filed on 2022-12-15, superseding S1166.",
+        "originalValue": [
+          {
+            "filingId": "S1166",
+            "revenueLakhs": 402.9,
+            "profitLakhs": 31.5
+          }
+        ],
+        "handlingMethod": "Selected the explicitly revised filing as the primary FY record in financial-summary.json while preserving original filing record(s) for auditability.",
+        "affectsFinancialCalculations": true
+      }
+    ],
+    "unresolved": [
+      {
+        "issueId": "CF-009",
+        "category": "missing_financial_year",
+        "severity": "Warning",
+        "resolutionStatus": "unresolved",
+        "affectedFilingIds": [],
+        "financialYear": "2020-21",
+        "description": "No Accounts filing is present for financial year 2020-21 within the company's reporting range (2016-17 to 2024-25). A missing reporting year does not imply zero revenue or profit.",
+        "originalValue": null,
+        "handlingMethod": "Explicitly recorded in reporting coverage metadata as a missing period. No revenue or profit values were fabricated or interpolated.",
+        "affectsFinancialCalculations": true
+      },
+      {
+        "issueId": "CF-011",
+        "category": "unit_anomaly",
+        "severity": "Warning",
+        "resolutionStatus": "unresolved",
+        "affectedFilingIds": [
+          "S1239"
+        ],
+        "financialYear": "2023-24",
+        "description": "Suspected unit mislabeling in S1239 (FY 2023-24): stated unit is \"lakhs\" with revenue 8.91 lakhs, which is <10% of both prior FY 2022-23 (638 lakhs) and following FY 2024-25 (1124.6 lakhs). If the underlying unit were crores, revenue would be 891 lakhs, fitting smoothly between adjacent years. Profit shows the same ~100× scale shift (0.77 lakhs stated vs 77 lakhs if denominated in crores, between 54 and 102.3 lakhs).",
+        "originalValue": {
+          "unit": "lakhs",
+          "revenue": 8.91,
+          "profit": 0.77
+        },
+        "handlingMethod": "Normalized strictly using the declared source unit (\"lakhs\") with no silent correction. Flagged as a suspected unit anomaly requiring source verification.",
+        "affectsFinancialCalculations": true
+      },
+      {
+        "issueId": "CF-012",
+        "category": "chronology_anomaly",
+        "severity": "Warning",
+        "resolutionStatus": "unresolved",
+        "affectedFilingIds": [
+          "S1102",
+          "S1190"
+        ],
+        "financialYear": null,
+        "description": "Loan repaid (S1190, filed 2019-06-30) precedes Loan registered (S1102, filed 2020-01-20) for lender \"Sample Bank\" and amount 12000000 INR. Notably, filing ID S1190 is numerically later than S1102, further suggesting the repayment date may be erroneous or back-dated in the source.",
+        "originalValue": {
+          "loanRegistered": {
+            "id": "S1102",
+            "filed": "2020-01-20"
+          },
+          "loanRepaid": {
+            "id": "S1190",
+            "filed": "2019-06-30"
+          },
+          "lender": "Sample Bank",
+          "amount_inr": 12000000
+        },
+        "handlingMethod": "Preserved both original filing dates without modification. Flagged as a chronology anomaly for source document review.",
+        "affectsFinancialCalculations": false
+      }
+    ],
+    "noted": [
+      {
+        "issueId": "CF-003",
+        "category": "negative_profit_loss",
+        "severity": "Informational",
+        "resolutionStatus": "noted",
+        "affectedFilingIds": [
+          "S1014"
+        ],
+        "financialYear": "2016-17",
+        "description": "Accounts filing S1014 (FY 2016-17) reports a net loss of -3.1 INR lakhs (original: -310000 rupees). Negative profit is valid financial data.",
+        "originalValue": -310000,
+        "handlingMethod": "Retained negative profit as a valid loss; not classified as an error.",
+        "affectsFinancialCalculations": false
+      },
+      {
+        "issueId": "CF-005",
+        "category": "negative_profit_loss",
+        "severity": "Informational",
+        "resolutionStatus": "noted",
+        "affectedFilingIds": [
+          "S1129"
+        ],
+        "financialYear": "2019-20",
+        "description": "Accounts filing S1129 (FY 2019-20) reports a net loss of -22.6 INR lakhs (original: -22.6 lakhs). Negative profit is valid financial data.",
+        "originalValue": -22.6,
+        "handlingMethod": "Retained negative profit as a valid loss; not classified as an error.",
+        "affectsFinancialCalculations": false
+      },
+      {
+        "issueId": "CF-006",
+        "category": "delayed_filing",
+        "severity": "Informational",
+        "resolutionStatus": "noted",
+        "affectedFilingIds": [
+          "S1129"
+        ],
+        "financialYear": "2019-20",
+        "description": "Accounts filing S1129 for FY 2019-20 was filed on 2021-01-12 (~10 months after FY end 2020-03-31, later than the typical Oct–Nov filing window).",
+        "originalValue": "2021-01-12",
+        "handlingMethod": "No change made; noted as a timeline observation.",
+        "affectsFinancialCalculations": false
+      },
+      {
+        "issueId": "CF-010",
+        "category": "missing_annual_return",
+        "severity": "Informational",
+        "resolutionStatus": "noted",
+        "affectedFilingIds": [],
+        "financialYear": null,
+        "description": "Annual return filings are absent for 6 financial year(s) within 2016-17–2024-25: 2018-19, 2019-20, 2020-21, 2021-22, 2023-24, 2024-25.",
+        "originalValue": [
+          "2018-19",
+          "2019-20",
+          "2020-21",
+          "2021-22",
+          "2023-24",
+          "2024-25"
+        ],
+        "handlingMethod": "Documented in financial year coverage metadata without inventing records.",
+        "affectsFinancialCalculations": false
+      }
+    ]
+  },
+  "processingSummary": {
+    "status": "completed_with_warnings",
+    "canonicalRecordsProduced": 18,
+    "financialYearsCovered": [
+      "2016-17",
+      "2017-18",
+      "2018-19",
+      "2019-20",
+      "2021-22",
+      "2022-23",
+      "2023-24",
+      "2024-25"
+    ],
+    "missingFinancialYears": [
+      "2020-21"
+    ],
+    "allOriginalRecordsPreserved": true,
+    "noValuesFabricated": true,
+    "noDatesSilentlyModified": true
+  }
+}

@@ -1,0 +1,1114 @@
+{
+  "metadata": {
+    "company": "Tarangini Packaging Private Limited",
+    "sourceNote": "This company and every figure are made up.",
+    "sourceFile": "public/data/filings.json",
+    "totalRawRecords": 19,
+    "uniqueFilingIds": 18,
+    "canonicalRecordCount": 18,
+    "duplicateRecordsRemovedFromCanonical": 1,
+    "archivedExactDuplicateCount": 1,
+    "financialRecordCount": 9,
+    "nonFinancialRecordCount": 9,
+    "normalizedUnit": "lakhs",
+    "dateFormat": "ISO-8601 (YYYY-MM-DD)"
+  },
+  "filings": [
+    {
+      "originalFilingId": "S1001",
+      "filingCategory": "Incorporation",
+      "originalFiledDate": "2016-07-11",
+      "normalizedFiledDate": "2016-07-11",
+      "dateValidation": {
+        "originalValue": "2016-07-11",
+        "normalizedIsoDate": "2016-07-11",
+        "detectedFormat": "YYYY-MM-DD",
+        "isValid": true,
+        "error": null
+      },
+      "financialYear": null,
+      "note": null,
+      "validationStatus": "valid",
+      "issueIds": [],
+      "traceability": {
+        "rawRecordIndex": 0,
+        "sourceFile": "public/data/filings.json",
+        "duplicateOfIndex": null,
+        "isCanonicalDuplicate": true,
+        "mergedSourceIndices": [
+          0
+        ],
+        "originalRecord": {
+          "id": "S1001",
+          "form": "Incorporation",
+          "filed": "2016-07-11",
+          "financial_year": null,
+          "directors": [
+            "Meera Joshi",
+            "Arvind Rao"
+          ],
+          "capital_inr": 100000
+        }
+      },
+      "recordType": "non_financial",
+      "eventDetails": {
+        "directors": [
+          "Meera Joshi",
+          "Arvind Rao"
+        ],
+        "capital_inr": 100000
+      }
+    },
+    {
+      "originalFilingId": "S1014",
+      "filingCategory": "Accounts",
+      "originalFiledDate": "2017-10-28",
+      "normalizedFiledDate": "2017-10-28",
+      "dateValidation": {
+        "originalValue": "2017-10-28",
+        "normalizedIsoDate": "2017-10-28",
+        "detectedFormat": "YYYY-MM-DD",
+        "isValid": true,
+        "error": null
+      },
+      "financialYear": "2016-17",
+      "note": null,
+      "validationStatus": "valid",
+      "issueIds": [
+        "CF-002",
+        "CF-003"
+      ],
+      "traceability": {
+        "rawRecordIndex": 1,
+        "sourceFile": "public/data/filings.json",
+        "duplicateOfIndex": null,
+        "isCanonicalDuplicate": true,
+        "mergedSourceIndices": [
+          1
+        ],
+        "originalRecord": {
+          "id": "S1014",
+          "form": "Accounts",
+          "filed": "2017-10-28",
+          "financial_year": "2016-17",
+          "unit": "rupees",
+          "revenue": 1840000,
+          "profit": -310000
+        }
+      },
+      "recordType": "financial",
+      "originalFinancialUnit": "rupees",
+      "parsedFinancialUnit": "rupees",
+      "originalFinancialValues": {
+        "revenue": 1840000,
+        "profit": -310000
+      },
+      "normalizedFinancials": {
+        "revenue": {
+          "originalValue": 1840000,
+          "originalUnit": "rupees",
+          "normalizedValue": 18.4,
+          "normalizedUnit": "lakhs",
+          "conversionFactor": 0.00001,
+          "isValid": true,
+          "error": null
+        },
+        "profit": {
+          "originalValue": -310000,
+          "originalUnit": "rupees",
+          "normalizedValue": -3.1,
+          "normalizedUnit": "lakhs",
+          "conversionFactor": 0.00001,
+          "isValid": true,
+          "error": null
+        },
+        "unit": "lakhs"
+      },
+      "revision": {
+        "status": "single",
+        "isPrimaryForYear": true,
+        "hasExplicitRevisionIndicator": false,
+        "revisionIndicatorText": null,
+        "supersededByFilingId": null,
+        "supersedesFilingIds": [],
+        "selectionReason": "Sole canonical Accounts filing for FY 2016-17."
+      }
+    },
+    {
+      "originalFilingId": "S1015",
+      "filingCategory": "Annual return",
+      "originalFiledDate": "2017-11-26",
+      "normalizedFiledDate": "2017-11-26",
+      "dateValidation": {
+        "originalValue": "2017-11-26",
+        "normalizedIsoDate": "2017-11-26",
+        "detectedFormat": "YYYY-MM-DD",
+        "isValid": true,
+        "error": null
+      },
+      "financialYear": "2016-17",
+      "note": null,
+      "validationStatus": "valid",
+      "issueIds": [],
+      "traceability": {
+        "rawRecordIndex": 2,
+        "sourceFile": "public/data/filings.json",
+        "duplicateOfIndex": null,
+        "isCanonicalDuplicate": true,
+        "mergedSourceIndices": [
+          2
+        ],
+        "originalRecord": {
+          "id": "S1015",
+          "form": "Annual return",
+          "filed": "2017-11-26",
+          "financial_year": "2016-17",
+          "shareholders": 2
+        }
+      },
+      "recordType": "non_financial",
+      "eventDetails": {
+        "shareholders": 2
+      }
+    },
+    {
+      "originalFilingId": "S1042",
+      "filingCategory": "Accounts",
+      "originalFiledDate": "2018-10-30",
+      "normalizedFiledDate": "2018-10-30",
+      "dateValidation": {
+        "originalValue": "2018-10-30",
+        "normalizedIsoDate": "2018-10-30",
+        "detectedFormat": "YYYY-MM-DD",
+        "isValid": true,
+        "error": null
+      },
+      "financialYear": "2017-18",
+      "note": null,
+      "validationStatus": "valid",
+      "issueIds": [],
+      "traceability": {
+        "rawRecordIndex": 3,
+        "sourceFile": "public/data/filings.json",
+        "duplicateOfIndex": null,
+        "isCanonicalDuplicate": true,
+        "mergedSourceIndices": [
+          3
+        ],
+        "originalRecord": {
+          "id": "S1042",
+          "form": "Accounts",
+          "filed": "2018-10-30",
+          "financial_year": "2017-18",
+          "unit": "lakhs",
+          "revenue": 96.4,
+          "profit": 4.1
+        }
+      },
+      "recordType": "financial",
+      "originalFinancialUnit": "lakhs",
+      "parsedFinancialUnit": "lakhs",
+      "originalFinancialValues": {
+        "revenue": 96.4,
+        "profit": 4.1
+      },
+      "normalizedFinancials": {
+        "revenue": {
+          "originalValue": 96.4,
+          "originalUnit": "lakhs",
+          "normalizedValue": 96.4,
+          "normalizedUnit": "lakhs",
+          "conversionFactor": 1,
+          "isValid": true,
+          "error": null
+        },
+        "profit": {
+          "originalValue": 4.1,
+          "originalUnit": "lakhs",
+          "normalizedValue": 4.1,
+          "normalizedUnit": "lakhs",
+          "conversionFactor": 1,
+          "isValid": true,
+          "error": null
+        },
+        "unit": "lakhs"
+      },
+      "revision": {
+        "status": "single",
+        "isPrimaryForYear": true,
+        "hasExplicitRevisionIndicator": false,
+        "revisionIndicatorText": null,
+        "supersededByFilingId": null,
+        "supersedesFilingIds": [],
+        "selectionReason": "Sole canonical Accounts filing for FY 2017-18."
+      }
+    },
+    {
+      "originalFilingId": "S1043",
+      "filingCategory": "Annual return",
+      "originalFiledDate": "2018-11-29",
+      "normalizedFiledDate": "2018-11-29",
+      "dateValidation": {
+        "originalValue": "2018-11-29",
+        "normalizedIsoDate": "2018-11-29",
+        "detectedFormat": "YYYY-MM-DD",
+        "isValid": true,
+        "error": null
+      },
+      "financialYear": "2017-18",
+      "note": null,
+      "validationStatus": "valid",
+      "issueIds": [],
+      "traceability": {
+        "rawRecordIndex": 4,
+        "sourceFile": "public/data/filings.json",
+        "duplicateOfIndex": null,
+        "isCanonicalDuplicate": true,
+        "mergedSourceIndices": [
+          4
+        ],
+        "originalRecord": {
+          "id": "S1043",
+          "form": "Annual return",
+          "filed": "2018-11-29",
+          "financial_year": "2017-18",
+          "shareholders": 2
+        }
+      },
+      "recordType": "non_financial",
+      "eventDetails": {
+        "shareholders": 2
+      }
+    },
+    {
+      "originalFilingId": "S1077",
+      "filingCategory": "Share allotment",
+      "originalFiledDate": "2019-02-15",
+      "normalizedFiledDate": "2019-02-15",
+      "dateValidation": {
+        "originalValue": "2019-02-15",
+        "normalizedIsoDate": "2019-02-15",
+        "detectedFormat": "YYYY-MM-DD",
+        "isValid": true,
+        "error": null
+      },
+      "financialYear": null,
+      "note": null,
+      "validationStatus": "valid",
+      "issueIds": [],
+      "traceability": {
+        "rawRecordIndex": 5,
+        "sourceFile": "public/data/filings.json",
+        "duplicateOfIndex": null,
+        "isCanonicalDuplicate": true,
+        "mergedSourceIndices": [
+          5
+        ],
+        "originalRecord": {
+          "id": "S1077",
+          "form": "Share allotment",
+          "filed": "2019-02-15",
+          "financial_year": null,
+          "shares": 15000,
+          "raised_inr": 4500000
+        }
+      },
+      "recordType": "non_financial",
+      "eventDetails": {
+        "shares": 15000,
+        "raised_inr": 4500000
+      }
+    },
+    {
+      "originalFilingId": "S1190",
+      "filingCategory": "Loan repaid",
+      "originalFiledDate": "2019-06-30",
+      "normalizedFiledDate": "2019-06-30",
+      "dateValidation": {
+        "originalValue": "2019-06-30",
+        "normalizedIsoDate": "2019-06-30",
+        "detectedFormat": "YYYY-MM-DD",
+        "isValid": true,
+        "error": null
+      },
+      "financialYear": null,
+      "note": null,
+      "validationStatus": "valid_with_warnings",
+      "issueIds": [
+        "CF-012"
+      ],
+      "traceability": {
+        "rawRecordIndex": 14,
+        "sourceFile": "public/data/filings.json",
+        "duplicateOfIndex": null,
+        "isCanonicalDuplicate": true,
+        "mergedSourceIndices": [
+          14
+        ],
+        "originalRecord": {
+          "id": "S1190",
+          "form": "Loan repaid",
+          "filed": "2019-06-30",
+          "financial_year": null,
+          "lender": "Sample Bank",
+          "amount_inr": 12000000
+        }
+      },
+      "recordType": "non_financial",
+      "eventDetails": {
+        "lender": "Sample Bank",
+        "amount_inr": 12000000
+      }
+    },
+    {
+      "originalFilingId": "S1081",
+      "filingCategory": "Accounts",
+      "originalFiledDate": "2019-10-29",
+      "normalizedFiledDate": "2019-10-29",
+      "dateValidation": {
+        "originalValue": "2019-10-29",
+        "normalizedIsoDate": "2019-10-29",
+        "detectedFormat": "YYYY-MM-DD",
+        "isValid": true,
+        "error": null
+      },
+      "financialYear": "2018-19",
+      "note": null,
+      "validationStatus": "valid_with_warnings",
+      "issueIds": [
+        "CF-001"
+      ],
+      "traceability": {
+        "rawRecordIndex": 7,
+        "sourceFile": "public/data/filings.json",
+        "duplicateOfIndex": null,
+        "isCanonicalDuplicate": true,
+        "mergedSourceIndices": [
+          6,
+          7
+        ],
+        "originalRecord": {
+          "id": "S1081",
+          "form": "Accounts",
+          "filed": "2019-10-29",
+          "financial_year": "2018-19",
+          "unit": "lakhs",
+          "revenue": 214.7,
+          "profit": 18.2
+        }
+      },
+      "recordType": "financial",
+      "originalFinancialUnit": "lakhs",
+      "parsedFinancialUnit": "lakhs",
+      "originalFinancialValues": {
+        "revenue": 214.7,
+        "profit": 18.2
+      },
+      "normalizedFinancials": {
+        "revenue": {
+          "originalValue": 214.7,
+          "originalUnit": "lakhs",
+          "normalizedValue": 214.7,
+          "normalizedUnit": "lakhs",
+          "conversionFactor": 1,
+          "isValid": true,
+          "error": null
+        },
+        "profit": {
+          "originalValue": 18.2,
+          "originalUnit": "lakhs",
+          "normalizedValue": 18.2,
+          "normalizedUnit": "lakhs",
+          "conversionFactor": 1,
+          "isValid": true,
+          "error": null
+        },
+        "unit": "lakhs"
+      },
+      "revision": {
+        "status": "single",
+        "isPrimaryForYear": true,
+        "hasExplicitRevisionIndicator": false,
+        "revisionIndicatorText": null,
+        "supersededByFilingId": null,
+        "supersedesFilingIds": [],
+        "selectionReason": "Sole canonical Accounts filing for FY 2018-19."
+      }
+    },
+    {
+      "originalFilingId": "S1102",
+      "filingCategory": "Loan registered",
+      "originalFiledDate": "2020-01-20",
+      "normalizedFiledDate": "2020-01-20",
+      "dateValidation": {
+        "originalValue": "2020-01-20",
+        "normalizedIsoDate": "2020-01-20",
+        "detectedFormat": "YYYY-MM-DD",
+        "isValid": true,
+        "error": null
+      },
+      "financialYear": null,
+      "note": null,
+      "validationStatus": "valid_with_warnings",
+      "issueIds": [
+        "CF-012"
+      ],
+      "traceability": {
+        "rawRecordIndex": 8,
+        "sourceFile": "public/data/filings.json",
+        "duplicateOfIndex": null,
+        "isCanonicalDuplicate": true,
+        "mergedSourceIndices": [
+          8
+        ],
+        "originalRecord": {
+          "id": "S1102",
+          "form": "Loan registered",
+          "filed": "2020-01-20",
+          "financial_year": null,
+          "lender": "Sample Bank",
+          "amount_inr": 12000000
+        }
+      },
+      "recordType": "non_financial",
+      "eventDetails": {
+        "lender": "Sample Bank",
+        "amount_inr": 12000000
+      }
+    },
+    {
+      "originalFilingId": "S1130",
+      "filingCategory": "Director left",
+      "originalFiledDate": "2020-12-02",
+      "normalizedFiledDate": "2020-12-02",
+      "dateValidation": {
+        "originalValue": "2020-12-02",
+        "normalizedIsoDate": "2020-12-02",
+        "detectedFormat": "YYYY-MM-DD",
+        "isValid": true,
+        "error": null
+      },
+      "financialYear": null,
+      "note": null,
+      "validationStatus": "valid",
+      "issueIds": [],
+      "traceability": {
+        "rawRecordIndex": 10,
+        "sourceFile": "public/data/filings.json",
+        "duplicateOfIndex": null,
+        "isCanonicalDuplicate": true,
+        "mergedSourceIndices": [
+          10
+        ],
+        "originalRecord": {
+          "id": "S1130",
+          "form": "Director left",
+          "filed": "2020-12-02",
+          "financial_year": null,
+          "name": "Arvind Rao"
+        }
+      },
+      "recordType": "non_financial",
+      "eventDetails": {
+        "name": "Arvind Rao"
+      }
+    },
+    {
+      "originalFilingId": "S1131",
+      "filingCategory": "Director joined",
+      "originalFiledDate": "2020-12-02",
+      "normalizedFiledDate": "2020-12-02",
+      "dateValidation": {
+        "originalValue": "2020-12-02",
+        "normalizedIsoDate": "2020-12-02",
+        "detectedFormat": "YYYY-MM-DD",
+        "isValid": true,
+        "error": null
+      },
+      "financialYear": null,
+      "note": null,
+      "validationStatus": "valid",
+      "issueIds": [],
+      "traceability": {
+        "rawRecordIndex": 11,
+        "sourceFile": "public/data/filings.json",
+        "duplicateOfIndex": null,
+        "isCanonicalDuplicate": true,
+        "mergedSourceIndices": [
+          11
+        ],
+        "originalRecord": {
+          "id": "S1131",
+          "form": "Director joined",
+          "filed": "2020-12-02",
+          "financial_year": null,
+          "name": "Farah Khan"
+        }
+      },
+      "recordType": "non_financial",
+      "eventDetails": {
+        "name": "Farah Khan"
+      }
+    },
+    {
+      "originalFilingId": "S1129",
+      "filingCategory": "Accounts",
+      "originalFiledDate": "2021-01-12",
+      "normalizedFiledDate": "2021-01-12",
+      "dateValidation": {
+        "originalValue": "2021-01-12",
+        "normalizedIsoDate": "2021-01-12",
+        "detectedFormat": "YYYY-MM-DD",
+        "isValid": true,
+        "error": null
+      },
+      "financialYear": "2019-20",
+      "note": null,
+      "validationStatus": "valid",
+      "issueIds": [
+        "CF-005",
+        "CF-006"
+      ],
+      "traceability": {
+        "rawRecordIndex": 9,
+        "sourceFile": "public/data/filings.json",
+        "duplicateOfIndex": null,
+        "isCanonicalDuplicate": true,
+        "mergedSourceIndices": [
+          9
+        ],
+        "originalRecord": {
+          "id": "S1129",
+          "form": "Accounts",
+          "filed": "2021-01-12",
+          "financial_year": "2019-20",
+          "unit": "lakhs",
+          "revenue": 198.3,
+          "profit": -22.6
+        }
+      },
+      "recordType": "financial",
+      "originalFinancialUnit": "lakhs",
+      "parsedFinancialUnit": "lakhs",
+      "originalFinancialValues": {
+        "revenue": 198.3,
+        "profit": -22.6
+      },
+      "normalizedFinancials": {
+        "revenue": {
+          "originalValue": 198.3,
+          "originalUnit": "lakhs",
+          "normalizedValue": 198.3,
+          "normalizedUnit": "lakhs",
+          "conversionFactor": 1,
+          "isValid": true,
+          "error": null
+        },
+        "profit": {
+          "originalValue": -22.6,
+          "originalUnit": "lakhs",
+          "normalizedValue": -22.6,
+          "normalizedUnit": "lakhs",
+          "conversionFactor": 1,
+          "isValid": true,
+          "error": null
+        },
+        "unit": "lakhs"
+      },
+      "revision": {
+        "status": "single",
+        "isPrimaryForYear": true,
+        "hasExplicitRevisionIndicator": false,
+        "revisionIndicatorText": null,
+        "supersededByFilingId": null,
+        "supersedesFilingIds": [],
+        "selectionReason": "Sole canonical Accounts filing for FY 2019-20."
+      }
+    },
+    {
+      "originalFilingId": "S1166",
+      "filingCategory": "Accounts",
+      "originalFiledDate": "2022-10-27",
+      "normalizedFiledDate": "2022-10-27",
+      "dateValidation": {
+        "originalValue": "2022-10-27",
+        "normalizedIsoDate": "2022-10-27",
+        "detectedFormat": "YYYY-MM-DD",
+        "isValid": true,
+        "error": null
+      },
+      "financialYear": "2021-22",
+      "note": null,
+      "validationStatus": "valid",
+      "issueIds": [
+        "CF-008"
+      ],
+      "traceability": {
+        "rawRecordIndex": 12,
+        "sourceFile": "public/data/filings.json",
+        "duplicateOfIndex": null,
+        "isCanonicalDuplicate": true,
+        "mergedSourceIndices": [
+          12
+        ],
+        "originalRecord": {
+          "id": "S1166",
+          "form": "Accounts",
+          "filed": "2022-10-27",
+          "financial_year": "2021-22",
+          "unit": "lakhs",
+          "revenue": 402.9,
+          "profit": 31.5
+        }
+      },
+      "recordType": "financial",
+      "originalFinancialUnit": "lakhs",
+      "parsedFinancialUnit": "lakhs",
+      "originalFinancialValues": {
+        "revenue": 402.9,
+        "profit": 31.5
+      },
+      "normalizedFinancials": {
+        "revenue": {
+          "originalValue": 402.9,
+          "originalUnit": "lakhs",
+          "normalizedValue": 402.9,
+          "normalizedUnit": "lakhs",
+          "conversionFactor": 1,
+          "isValid": true,
+          "error": null
+        },
+        "profit": {
+          "originalValue": 31.5,
+          "originalUnit": "lakhs",
+          "normalizedValue": 31.5,
+          "normalizedUnit": "lakhs",
+          "conversionFactor": 1,
+          "isValid": true,
+          "error": null
+        },
+        "unit": "lakhs"
+      },
+      "revision": {
+        "status": "superseded_by_revision",
+        "isPrimaryForYear": false,
+        "hasExplicitRevisionIndicator": false,
+        "revisionIndicatorText": null,
+        "supersededByFilingId": "S1171",
+        "supersedesFilingIds": [],
+        "selectionReason": "Preserved as historical original filing; superseded by revised filing S1171 for FY 2021-22."
+      }
+    },
+    {
+      "originalFilingId": "S1171",
+      "filingCategory": "Accounts",
+      "originalFiledDate": "2022-12-15",
+      "normalizedFiledDate": "2022-12-15",
+      "dateValidation": {
+        "originalValue": "2022-12-15",
+        "normalizedIsoDate": "2022-12-15",
+        "detectedFormat": "YYYY-MM-DD",
+        "isValid": true,
+        "error": null
+      },
+      "financialYear": "2021-22",
+      "note": "Revised",
+      "validationStatus": "valid",
+      "issueIds": [
+        "CF-008"
+      ],
+      "traceability": {
+        "rawRecordIndex": 13,
+        "sourceFile": "public/data/filings.json",
+        "duplicateOfIndex": null,
+        "isCanonicalDuplicate": true,
+        "mergedSourceIndices": [
+          13
+        ],
+        "originalRecord": {
+          "id": "S1171",
+          "form": "Accounts",
+          "filed": "2022-12-15",
+          "financial_year": "2021-22",
+          "unit": "lakhs",
+          "revenue": 412.9,
+          "profit": 29.8,
+          "note": "Revised"
+        }
+      },
+      "recordType": "financial",
+      "originalFinancialUnit": "lakhs",
+      "parsedFinancialUnit": "lakhs",
+      "originalFinancialValues": {
+        "revenue": 412.9,
+        "profit": 29.8
+      },
+      "normalizedFinancials": {
+        "revenue": {
+          "originalValue": 412.9,
+          "originalUnit": "lakhs",
+          "normalizedValue": 412.9,
+          "normalizedUnit": "lakhs",
+          "conversionFactor": 1,
+          "isValid": true,
+          "error": null
+        },
+        "profit": {
+          "originalValue": 29.8,
+          "originalUnit": "lakhs",
+          "normalizedValue": 29.8,
+          "normalizedUnit": "lakhs",
+          "conversionFactor": 1,
+          "isValid": true,
+          "error": null
+        },
+        "unit": "lakhs"
+      },
+      "revision": {
+        "status": "revised_primary",
+        "isPrimaryForYear": true,
+        "hasExplicitRevisionIndicator": true,
+        "revisionIndicatorText": "Revised",
+        "supersededByFilingId": null,
+        "supersedesFilingIds": [
+          "S1166"
+        ],
+        "selectionReason": "Selected S1171 as primary for FY 2021-22 because it carries an explicit revision indicator (\"Revised\") and is filed on 2022-12-15, superseding S1166."
+      }
+    },
+    {
+      "originalFilingId": "S1204",
+      "filingCategory": "Accounts",
+      "originalFiledDate": "2023-10-29",
+      "normalizedFiledDate": "2023-10-29",
+      "dateValidation": {
+        "originalValue": "2023-10-29",
+        "normalizedIsoDate": "2023-10-29",
+        "detectedFormat": "YYYY-MM-DD",
+        "isValid": true,
+        "error": null
+      },
+      "financialYear": "2022-23",
+      "note": null,
+      "validationStatus": "valid",
+      "issueIds": [
+        "CF-007"
+      ],
+      "traceability": {
+        "rawRecordIndex": 15,
+        "sourceFile": "public/data/filings.json",
+        "duplicateOfIndex": null,
+        "isCanonicalDuplicate": true,
+        "mergedSourceIndices": [
+          15
+        ],
+        "originalRecord": {
+          "id": "S1204",
+          "form": "Accounts",
+          "filed": "2023-10-29",
+          "financial_year": "2022-23",
+          "unit": "crores",
+          "revenue": 6.38,
+          "profit": 0.54
+        }
+      },
+      "recordType": "financial",
+      "originalFinancialUnit": "crores",
+      "parsedFinancialUnit": "crores",
+      "originalFinancialValues": {
+        "revenue": 6.38,
+        "profit": 0.54
+      },
+      "normalizedFinancials": {
+        "revenue": {
+          "originalValue": 6.38,
+          "originalUnit": "crores",
+          "normalizedValue": 638,
+          "normalizedUnit": "lakhs",
+          "conversionFactor": 100,
+          "isValid": true,
+          "error": null
+        },
+        "profit": {
+          "originalValue": 0.54,
+          "originalUnit": "crores",
+          "normalizedValue": 54,
+          "normalizedUnit": "lakhs",
+          "conversionFactor": 100,
+          "isValid": true,
+          "error": null
+        },
+        "unit": "lakhs"
+      },
+      "revision": {
+        "status": "single",
+        "isPrimaryForYear": true,
+        "hasExplicitRevisionIndicator": false,
+        "revisionIndicatorText": null,
+        "supersededByFilingId": null,
+        "supersedesFilingIds": [],
+        "selectionReason": "Sole canonical Accounts filing for FY 2022-23."
+      }
+    },
+    {
+      "originalFilingId": "S1205",
+      "filingCategory": "Annual return",
+      "originalFiledDate": "2023-11-28",
+      "normalizedFiledDate": "2023-11-28",
+      "dateValidation": {
+        "originalValue": "2023-11-28",
+        "normalizedIsoDate": "2023-11-28",
+        "detectedFormat": "YYYY-MM-DD",
+        "isValid": true,
+        "error": null
+      },
+      "financialYear": "2022-23",
+      "note": null,
+      "validationStatus": "valid",
+      "issueIds": [],
+      "traceability": {
+        "rawRecordIndex": 16,
+        "sourceFile": "public/data/filings.json",
+        "duplicateOfIndex": null,
+        "isCanonicalDuplicate": true,
+        "mergedSourceIndices": [
+          16
+        ],
+        "originalRecord": {
+          "id": "S1205",
+          "form": "Annual return",
+          "filed": "2023-11-28",
+          "financial_year": "2022-23",
+          "shareholders": 5
+        }
+      },
+      "recordType": "non_financial",
+      "eventDetails": {
+        "shareholders": 5
+      }
+    },
+    {
+      "originalFilingId": "S1239",
+      "filingCategory": "Accounts",
+      "originalFiledDate": "2024-10-30",
+      "normalizedFiledDate": "2024-10-30",
+      "dateValidation": {
+        "originalValue": "2024-10-30",
+        "normalizedIsoDate": "2024-10-30",
+        "detectedFormat": "YYYY-MM-DD",
+        "isValid": true,
+        "error": null
+      },
+      "financialYear": "2023-24",
+      "note": null,
+      "validationStatus": "valid_with_warnings",
+      "issueIds": [
+        "CF-011"
+      ],
+      "traceability": {
+        "rawRecordIndex": 17,
+        "sourceFile": "public/data/filings.json",
+        "duplicateOfIndex": null,
+        "isCanonicalDuplicate": true,
+        "mergedSourceIndices": [
+          17
+        ],
+        "originalRecord": {
+          "id": "S1239",
+          "form": "Accounts",
+          "filed": "2024-10-30",
+          "financial_year": "2023-24",
+          "unit": "lakhs",
+          "revenue": 8.91,
+          "profit": 0.77
+        }
+      },
+      "recordType": "financial",
+      "originalFinancialUnit": "lakhs",
+      "parsedFinancialUnit": "lakhs",
+      "originalFinancialValues": {
+        "revenue": 8.91,
+        "profit": 0.77
+      },
+      "normalizedFinancials": {
+        "revenue": {
+          "originalValue": 8.91,
+          "originalUnit": "lakhs",
+          "normalizedValue": 8.91,
+          "normalizedUnit": "lakhs",
+          "conversionFactor": 1,
+          "isValid": true,
+          "error": null
+        },
+        "profit": {
+          "originalValue": 0.77,
+          "originalUnit": "lakhs",
+          "normalizedValue": 0.77,
+          "normalizedUnit": "lakhs",
+          "conversionFactor": 1,
+          "isValid": true,
+          "error": null
+        },
+        "unit": "lakhs"
+      },
+      "revision": {
+        "status": "single",
+        "isPrimaryForYear": true,
+        "hasExplicitRevisionIndicator": false,
+        "revisionIndicatorText": null,
+        "supersededByFilingId": null,
+        "supersedesFilingIds": [],
+        "selectionReason": "Sole canonical Accounts filing for FY 2023-24."
+      }
+    },
+    {
+      "originalFilingId": "S1266",
+      "filingCategory": "Accounts",
+      "originalFiledDate": "2025-10-30",
+      "normalizedFiledDate": "2025-10-30",
+      "dateValidation": {
+        "originalValue": "2025-10-30",
+        "normalizedIsoDate": "2025-10-30",
+        "detectedFormat": "YYYY-MM-DD",
+        "isValid": true,
+        "error": null
+      },
+      "financialYear": "2024-25",
+      "note": null,
+      "validationStatus": "valid",
+      "issueIds": [],
+      "traceability": {
+        "rawRecordIndex": 18,
+        "sourceFile": "public/data/filings.json",
+        "duplicateOfIndex": null,
+        "isCanonicalDuplicate": true,
+        "mergedSourceIndices": [
+          18
+        ],
+        "originalRecord": {
+          "id": "S1266",
+          "form": "Accounts",
+          "filed": "2025-10-30",
+          "financial_year": "2024-25",
+          "unit": "lakhs",
+          "revenue": 1124.6,
+          "profit": 102.3
+        }
+      },
+      "recordType": "financial",
+      "originalFinancialUnit": "lakhs",
+      "parsedFinancialUnit": "lakhs",
+      "originalFinancialValues": {
+        "revenue": 1124.6,
+        "profit": 102.3
+      },
+      "normalizedFinancials": {
+        "revenue": {
+          "originalValue": 1124.6,
+          "originalUnit": "lakhs",
+          "normalizedValue": 1124.6,
+          "normalizedUnit": "lakhs",
+          "conversionFactor": 1,
+          "isValid": true,
+          "error": null
+        },
+        "profit": {
+          "originalValue": 102.3,
+          "originalUnit": "lakhs",
+          "normalizedValue": 102.3,
+          "normalizedUnit": "lakhs",
+          "conversionFactor": 1,
+          "isValid": true,
+          "error": null
+        },
+        "unit": "lakhs"
+      },
+      "revision": {
+        "status": "single",
+        "isPrimaryForYear": true,
+        "hasExplicitRevisionIndicator": false,
+        "revisionIndicatorText": null,
+        "supersededByFilingId": null,
+        "supersedesFilingIds": [],
+        "selectionReason": "Sole canonical Accounts filing for FY 2024-25."
+      }
+    }
+  ],
+  "archivedExactDuplicates": [
+    {
+      "originalFilingId": "S1081",
+      "filingCategory": "Accounts",
+      "originalFiledDate": "29/10/2019",
+      "normalizedFiledDate": "2019-10-29",
+      "dateValidation": {
+        "originalValue": "29/10/2019",
+        "normalizedIsoDate": "2019-10-29",
+        "detectedFormat": "DD/MM/YYYY",
+        "isValid": true,
+        "error": null
+      },
+      "financialYear": "2018-19",
+      "note": null,
+      "validationStatus": "valid_with_warnings",
+      "issueIds": [
+        "CF-001",
+        "CF-004"
+      ],
+      "traceability": {
+        "rawRecordIndex": 6,
+        "sourceFile": "public/data/filings.json",
+        "duplicateOfIndex": 7,
+        "isCanonicalDuplicate": false,
+        "mergedSourceIndices": [
+          6
+        ],
+        "originalRecord": {
+          "id": "S1081",
+          "form": "Accounts",
+          "filed": "29/10/2019",
+          "financial_year": "2018-19",
+          "unit": "lakhs",
+          "revenue": 214.7,
+          "profit": 18.2
+        }
+      },
+      "recordType": "financial",
+      "originalFinancialUnit": "lakhs",
+      "parsedFinancialUnit": "lakhs",
+      "originalFinancialValues": {
+        "revenue": 214.7,
+        "profit": 18.2
+      },
+      "normalizedFinancials": {
+        "revenue": {
+          "originalValue": 214.7,
+          "originalUnit": "lakhs",
+          "normalizedValue": 214.7,
+          "normalizedUnit": "lakhs",
+          "conversionFactor": 1,
+          "isValid": true,
+          "error": null
+        },
+        "profit": {
+          "originalValue": 18.2,
+          "originalUnit": "lakhs",
+          "normalizedValue": 18.2,
+          "normalizedUnit": "lakhs",
+          "conversionFactor": 1,
+          "isValid": true,
+          "error": null
+        },
+        "unit": "lakhs"
+      },
+      "revision": {
+        "status": "single",
+        "isPrimaryForYear": false,
+        "hasExplicitRevisionIndicator": false,
+        "revisionIndicatorText": null,
+        "supersededByFilingId": null,
+        "supersedesFilingIds": [],
+        "selectionReason": "Archived exact duplicate record; not eligible for primary year selection."
+      }
+    }
+  ]
+}

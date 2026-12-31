@@ -1,0 +1,108 @@
+{
+  "milestone": "M6",
+  "dashboardVersion": "1.0.0-m6",
+  "frontendArchitecture": "React 19 + TypeScript (strict) + Vite 6 SPA with custom enterprise CSS design system, hash-based routing, centralized fetch API client, and custom disjoint SVG charts (zero new npm dependencies added).",
+  "validationTimestamp": "2026-12-31T14:07:04.000Z",
+  "overallStatus": "passed",
+  "modulesImplemented": [
+    "Overview (#/overview)",
+    "Financial Performance (#/financial)",
+    "Risk Assessment (#/risk)",
+    "Filings Explorer (#/filings)",
+    "Evidence Explorer (#/evidence)",
+    "Company Intelligence Report (#/report)",
+    "System Health (#/health)"
+  ],
+  "integratedApiEndpoints": [
+    "GET /api/v1/health",
+    "GET /api/v1/health/data",
+    "GET /api/v1/company",
+    "GET /api/v1/company/summary",
+    "GET /api/v1/financial/overview",
+    "GET /api/v1/financial/trends",
+    "GET /api/v1/financial/metrics/:financialYear",
+    "GET /api/v1/risk/assessment",
+    "GET /api/v1/risk/summary",
+    "GET /api/v1/risk/categories",
+    "GET /api/v1/filings",
+    "GET /api/v1/filings/:filingId",
+    "GET /api/v1/evidence",
+    "GET /api/v1/evidence/:evidenceId",
+    "GET /api/v1/report",
+    "GET /api/v1/report/sections/:sectionId"
+  ],
+  "testResults": {
+    "command": "npm test",
+    "exitCode": 0,
+    "testFilesPassed": 11,
+    "totalTestsPassed": 80,
+    "totalTestsFailed": 0,
+    "m6FrontendTestFile": "src/tests/frontend.test.tsx",
+    "m6FrontendTestsPassed": 9
+  },
+  "typecheckResults": {
+    "command": "npm run typecheck",
+    "exitCode": 0,
+    "errors": 0
+  },
+  "productionBuildResults": {
+    "command": "npm run build",
+    "exitCode": 0,
+    "buildDuration": "1.13s",
+    "outputFiles": [
+      "dist/index.html (0.43 kB)",
+      "dist/assets/index-Dj467IQq.css (9.28 kB)",
+      "dist/assets/index-DMwC8DiH.js (273.24 kB)"
+    ]
+  },
+  "dataIntegrityVerification": {
+    "zeroFrontendFinancialRecalculation": true,
+    "zeroFrontendRiskRecalculation": true,
+    "missingFy2020_21NeverZeroAndLineBroken": true,
+    "cf011S1239PreservedQualityFlagged": true,
+    "cf012DescribedAsChronologyAnomalyNotFraud": true,
+    "s1171RevisedPrimaryS1166SupersededSeparate": true,
+    "derivedFromM2DistinguishedFromSourceReported": true,
+    "noFabricatedFallbackOnApiFailure": true
+  },
+  "regressionHashComparison": {
+    "normalized-filings.json": {
+      "preM6Hash": "7CECF2AD3A47B5350F32562B4E186E993E6337CA583662297CF6CD173F1BEA22",
+      "postM6Hash": "7CECF2AD3A47B5350F32562B4E186E993E6337CA583662297CF6CD173F1BEA22",
+      "status": "unchanged"
+    },
+    "financial-summary.json": {
+      "preM6Hash": "D5E4750436605CABAB405EA63E4BD8999CAE82A1AC7693257B59B6A619F29E3F",
+      "postM6Hash": "D5E4750436605CABAB405EA63E4BD8999CAE82A1AC7693257B59B6A619F29E3F",
+      "status": "unchanged"
+    },
+    "data-quality-report.json": {
+      "preM6Hash": "7FBF4931A72D0C7380A1A41A38822371024D414A5C41E929FC09410F2DB014A3",
+      "postM6Hash": "7FBF4931A72D0C7380A1A41A38822371024D414A5C41E929FC09410F2DB014A3",
+      "status": "unchanged"
+    },
+    "financial-intelligence.json": {
+      "preM6Hash": "9479E36D247627583C6BC4B310274E676EFDCA77E6746B5375AA29D71E1BFA7A",
+      "postM6Hash": "9479E36D247627583C6BC4B310274E676EFDCA77E6746B5375AA29D71E1BFA7A",
+      "status": "unchanged"
+    },
+    "financial-risk-assessment.json": {
+      "postM6FileHash": "DC105BAE92B013031D0BB001A8C6C61ADD5EB5B52CAEE196A8812E24351B64BE",
+      "contentHashExcludingTimestamp": "37F53C874615E8409F1CAAFFF4989F4A4AC19E5EB00680CD4CAB78D5B0D9CF19",
+      "substantiveContentMatch": true,
+      "status": "timestamp_only_change_on_rerun"
+    },
+    "company-intelligence-report.json": {
+      "postM6FileHash": "FB6DEA468C352B784CC127C61019C315D6395EA61CB5B7E90636A1E29826761C",
+      "contentHashExcludingTimestamp": "9A09AB4E5EAC5EC522E5E372FDC5B1146012F05879A51E2AF14A2385BF0BBA7E",
+      "substantiveContentMatch": true,
+      "status": "timestamp_only_change_on_rerun"
+    }
+  },
+  "knownLimitations": [
+    "Frontend tests validate API client behavior, gap-splitting math, and SSR component HTML via react-dom/server inside Vitest (no headless Playwright/jsdom dependency installed).",
+    "Interactive browser verification requires running npm run api and npm run dev locally outside the isolated sandbox.",
+    "Single synthetic company dataset (Tarangini Packaging Private Limited).",
+    "CF-009, CF-011, and CF-012 remain faithfully exposed without modification."
+  ]
+}

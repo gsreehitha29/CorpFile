@@ -1,0 +1,202 @@
+{
+  "metadata": {
+    "company": "Tarangini Packaging Private Limited",
+    "sourceFile": "public/data/filings.json",
+    "normalizedUnit": "lakhs",
+    "totalPrimaryYears": 8,
+    "totalMissingYears": 1
+  },
+  "coverage": {
+    "expectedYears": [
+      "2016-17",
+      "2017-18",
+      "2018-19",
+      "2019-20",
+      "2020-21",
+      "2021-22",
+      "2022-23",
+      "2023-24",
+      "2024-25"
+    ],
+    "presentYears": [
+      "2016-17",
+      "2017-18",
+      "2018-19",
+      "2019-20",
+      "2021-22",
+      "2022-23",
+      "2023-24",
+      "2024-25"
+    ],
+    "missingYears": [
+      "2020-21"
+    ],
+    "annualReturnPresentYears": [
+      "2016-17",
+      "2017-18",
+      "2022-23"
+    ],
+    "annualReturnMissingYears": [
+      "2018-19",
+      "2019-20",
+      "2020-21",
+      "2021-22",
+      "2023-24",
+      "2024-25"
+    ]
+  },
+  "summary": [
+    {
+      "financialYear": "2016-17",
+      "sourceFilingId": "S1014",
+      "filedDate": "2017-10-28",
+      "originalFiledDate": "2017-10-28",
+      "revenueLakhs": 18.4,
+      "profitLakhs": -3.1,
+      "normalizedUnit": "lakhs",
+      "originalFinancialUnit": "rupees",
+      "originalRevenue": 1840000,
+      "originalProfit": -310000,
+      "revisionStatus": "single",
+      "supersededFilingIds": [],
+      "validationStatus": "valid",
+      "issueIds": [
+        "CF-002",
+        "CF-003"
+      ],
+      "isLossYear": true
+    },
+    {
+      "financialYear": "2017-18",
+      "sourceFilingId": "S1042",
+      "filedDate": "2018-10-30",
+      "originalFiledDate": "2018-10-30",
+      "revenueLakhs": 96.4,
+      "profitLakhs": 4.1,
+      "normalizedUnit": "lakhs",
+      "originalFinancialUnit": "lakhs",
+      "originalRevenue": 96.4,
+      "originalProfit": 4.1,
+      "revisionStatus": "single",
+      "supersededFilingIds": [],
+      "validationStatus": "valid",
+      "issueIds": [],
+      "isLossYear": false
+    },
+    {
+      "financialYear": "2018-19",
+      "sourceFilingId": "S1081",
+      "filedDate": "2019-10-29",
+      "originalFiledDate": "2019-10-29",
+      "revenueLakhs": 214.7,
+      "profitLakhs": 18.2,
+      "normalizedUnit": "lakhs",
+      "originalFinancialUnit": "lakhs",
+      "originalRevenue": 214.7,
+      "originalProfit": 18.2,
+      "revisionStatus": "single",
+      "supersededFilingIds": [],
+      "validationStatus": "valid_with_warnings",
+      "issueIds": [
+        "CF-001"
+      ],
+      "isLossYear": false
+    },
+    {
+      "financialYear": "2019-20",
+      "sourceFilingId": "S1129",
+      "filedDate": "2021-01-12",
+      "originalFiledDate": "2021-01-12",
+      "revenueLakhs": 198.3,
+      "profitLakhs": -22.6,
+      "normalizedUnit": "lakhs",
+      "originalFinancialUnit": "lakhs",
+      "originalRevenue": 198.3,
+      "originalProfit": -22.6,
+      "revisionStatus": "single",
+      "supersededFilingIds": [],
+      "validationStatus": "valid",
+      "issueIds": [
+        "CF-005",
+        "CF-006"
+      ],
+      "isLossYear": true
+    },
+    {
+      "financialYear": "2021-22",
+      "sourceFilingId": "S1171",
+      "filedDate": "2022-12-15",
+      "originalFiledDate": "2022-12-15",
+      "revenueLakhs": 412.9,
+      "profitLakhs": 29.8,
+      "normalizedUnit": "lakhs",
+      "originalFinancialUnit": "lakhs",
+      "originalRevenue": 412.9,
+      "originalProfit": 29.8,
+      "revisionStatus": "revised_primary",
+      "supersededFilingIds": [
+        "S1166"
+      ],
+      "validationStatus": "valid",
+      "issueIds": [
+        "CF-008"
+      ],
+      "isLossYear": false
+    },
+    {
+      "financialYear": "2022-23",
+      "sourceFilingId": "S1204",
+      "filedDate": "2023-10-29",
+      "originalFiledDate": "2023-10-29",
+      "revenueLakhs": 638,
+      "profitLakhs": 54,
+      "normalizedUnit": "lakhs",
+      "originalFinancialUnit": "crores",
+      "originalRevenue": 6.38,
+      "originalProfit": 0.54,
+      "revisionStatus": "single",
+      "supersededFilingIds": [],
+      "validationStatus": "valid",
+      "issueIds": [
+        "CF-007"
+      ],
+      "isLossYear": false
+    },
+    {
+      "financialYear": "2023-24",
+      "sourceFilingId": "S1239",
+      "filedDate": "2024-10-30",
+      "originalFiledDate": "2024-10-30",
+      "revenueLakhs": 8.91,
+      "profitLakhs": 0.77,
+      "normalizedUnit": "lakhs",
+      "originalFinancialUnit": "lakhs",
+      "originalRevenue": 8.91,
+      "originalProfit": 0.77,
+      "revisionStatus": "single",
+      "supersededFilingIds": [],
+      "validationStatus": "valid_with_warnings",
+      "issueIds": [
+        "CF-011"
+      ],
+      "isLossYear": false
+    },
+    {
+      "financialYear": "2024-25",
+      "sourceFilingId": "S1266",
+      "filedDate": "2025-10-30",
+      "originalFiledDate": "2025-10-30",
+      "revenueLakhs": 1124.6,
+      "profitLakhs": 102.3,
+      "normalizedUnit": "lakhs",
+      "originalFinancialUnit": "lakhs",
+      "originalRevenue": 1124.6,
+      "originalProfit": 102.3,
+      "revisionStatus": "single",
+      "supersededFilingIds": [],
+      "validationStatus": "valid",
+      "issueIds": [],
+      "isLossYear": false
+    }
+  ]
+}

@@ -1,0 +1,1349 @@
+{
+  "metadata": {
+    "company": "Tarangini Packaging Private Limited",
+    "milestone": "M3",
+    "assessmentMethodologyVersion": "1.0.0-m3",
+    "generatedAt": "2026-12-31T14:07:02.339Z",
+    "sourceOutputs": {
+      "financialSummary": "src/data/processed/financial-summary.json",
+      "qualityReport": "reports/data-quality-report.json",
+      "financialIntelligence": "src/data/processed/financial-intelligence.json"
+    },
+    "currency": "INR",
+    "unit": "lakhs"
+  },
+  "riskAssessments": {
+    "profitability": {
+      "category": "profitability",
+      "riskLevel": "moderate",
+      "summary": "Moderate profitability risk: 6 of 8 available year(s) are profitable, but 2 valid loss year(s) and historical profitability swings indicate inconsistent earnings stability rather than persistent distress.",
+      "supportingEvidence": [
+        "Profitable years: 6/8 (2017-18, 2018-19, 2021-22, 2022-23, 2023-24, 2024-25).",
+        "Loss-making years (valid net losses): 2/8 (2016-17: -3.1 lakhs, 2019-20: -22.6 lakhs).",
+        "Negative net profit margin year(s): 2016-17 (-16.85%), 2019-20 (-11.40%).",
+        "No consecutive multi-year loss streaks were observed across contiguous reporting periods.",
+        "Observed consecutive-year recovery event(s): 2017-18 (loss_to_profit_recovery).",
+        "Reliable profit deterioration period(s): 2019-20 (profit_to_loss_transition).",
+        "Period(s) carrying unresolved data-quality warnings affecting profit interpretation: 2023-24 (S1239: CF-011)."
+      ],
+      "relatedFinancialYears": [
+        "2016-17",
+        "2017-18",
+        "2018-19",
+        "2019-20",
+        "2021-22",
+        "2022-23",
+        "2023-24",
+        "2024-25"
+      ],
+      "sourceFilingIds": [
+        "S1014",
+        "S1042",
+        "S1081",
+        "S1129",
+        "S1171",
+        "S1204",
+        "S1239",
+        "S1266"
+      ],
+      "anomalyReferences": [
+        "AN-006",
+        "AN-007",
+        "AN-008",
+        "AN-009",
+        "AN-010",
+        "AN-011"
+      ],
+      "m1IssueReferences": [
+        "CF-011"
+      ],
+      "limitations": [
+        "Missing reporting year(s) (2020-21) break consecutive profitability streaks and are not treated as zero or loss.",
+        "FY 2023-24 (S1239) carries unresolved M1 issue(s) (CF-011); profit level and YoY comparisons involving this year require source verification."
+      ]
+    },
+    "revenue_stability": {
+      "category": "revenue_stability",
+      "riskLevel": "moderately_volatile",
+      "summary": "Moderately volatile revenue based on reliable consecutive YoY comparisons (4 evaluated, 1 direction reversal, 1 mild decline). Extreme swings in 2023-24, 2024-25 are excluded from confirmed volatility because they are affected by unresolved M1 quality issue(s).",
+      "supportingEvidence": [
+        "Reliable consecutive YoY comparisons (4): 2017-18: +423.91%, 2018-19: +122.72%, 2019-20: -7.64%, 2022-23: +54.52%.",
+        "Reliable direction reversals: 1; reliable decline years: 1; reliable severe declines (<= -30%): 0.",
+        "Unreliable comparisons flagged separately (NOT treated as confirmed business contraction or recovery): 2023-24 (-98.60%, M1 issue: CF-011); 2024-25 (+12521.77%, M1 issue: CF-011).",
+        "Unavailable comparison periods due to missing reporting data: 2020-21, 2021-22."
+      ],
+      "relatedFinancialYears": [
+        "2017-18",
+        "2018-19",
+        "2019-20",
+        "2022-23",
+        "2023-24",
+        "2024-25"
+      ],
+      "sourceFilingIds": [
+        "S1014",
+        "S1042",
+        "S1081",
+        "S1129",
+        "S1171",
+        "S1204",
+        "S1239",
+        "S1266"
+      ],
+      "anomalyReferences": [
+        "AN-001",
+        "AN-002",
+        "AN-003",
+        "AN-004",
+        "AN-005"
+      ],
+      "m1IssueReferences": [
+        "CF-011"
+      ],
+      "limitations": [
+        "Missing FY 2020-21 prevents ordinary YoY comparison across the gap; no values were fabricated.",
+        "Unresolved M1 issue(s) (CF-011) affect 2023-24, 2024-25. Apparent sharp decline/rebound movements in those periods cannot be interpreted as confirmed operational deterioration or recovery."
+      ]
+    },
+    "performance_deterioration": {
+      "category": "performance_deterioration",
+      "riskLevel": "moderate",
+      "summary": "Moderate performance deterioration risk: 2 reliable deterioration cluster(s) observed (e.g., 2019-20 revenue_decline, 2019-20 profit_to_loss_transition, 2019-20 margin_deterioration), without consecutive multi-year losses.",
+      "supportingEvidence": [
+        "Reliable deterioration event clusters (deduplicated): 2 (rev_decline:2019-20, profit_swing:2019-20).",
+        "Low-reliability deterioration events excluded from escalation due to unresolved M1 data-quality warnings: 2023-24 (revenue_decline, CF-011); 2023-24 (profit_decline, CF-011).",
+        "Observed consecutive-year recovery event(s): 2017-18."
+      ],
+      "relatedFinancialYears": [
+        "2017-18",
+        "2019-20",
+        "2023-24"
+      ],
+      "sourceFilingIds": [
+        "S1081",
+        "S1129",
+        "S1204",
+        "S1239",
+        "S1014",
+        "S1042"
+      ],
+      "anomalyReferences": [
+        "AN-001",
+        "AN-003",
+        "AN-005",
+        "AN-007",
+        "AN-008",
+        "AN-011"
+      ],
+      "m1IssueReferences": [
+        "CF-011"
+      ],
+      "limitations": [
+        "Missing FY 2020-21 prevented deterioration evaluation across that gap.",
+        "Events tagged low evidence reliability are tied to unresolved M1 anomalies and must be verified against original filings."
+      ]
+    },
+    "financial_distress": {
+      "category": "financial_distress",
+      "riskLevel": "moderate",
+      "summary": "Moderate warning indicator profile: 3 reliable indicator(s) observed (historical non-consecutive losses and earnings instability). These are NOT proof of insolvency, default, or business failure.",
+      "supportingEvidence": [
+        "RI-001 (moderate): Repeated negative net profit — 2016-17, 2019-20",
+        "RI-002 (moderate): Profitability instability — 2019-20",
+        "RI-003 (moderate): Persistent low profitability — 2016-17, 2017-18",
+        "RI-004 (low): Unusual financial fluctuation (data-quality caveat) — 2023-24, 2024-25"
+      ],
+      "relatedFinancialYears": [
+        "2016-17",
+        "2017-18",
+        "2019-20",
+        "2023-24",
+        "2024-25"
+      ],
+      "sourceFilingIds": [
+        "S1014",
+        "S1129",
+        "S1081",
+        "S1042",
+        "S1239",
+        "S1204",
+        "S1266"
+      ],
+      "anomalyReferences": [
+        "AN-007",
+        "AN-001",
+        "AN-003",
+        "AN-004",
+        "AN-005",
+        "AN-008",
+        "AN-009"
+      ],
+      "m1IssueReferences": [
+        "CF-011"
+      ],
+      "limitations": [
+        "Warning indicators reflect only revenue, profit, and margin filings. Balance-sheet debt, liquidity, and cash-flow data are absent, so insolvency or default risk cannot be determined.",
+        "Unresolved M1 issue CF-011 does not automatically establish business failure."
+      ]
+    },
+    "data_reliability": {
+      "category": "data_reliability",
+      "riskLevel": "moderate_reliability",
+      "summary": "Moderate data reliability: core records are usable and free of critical errors, but 3 unresolved M1 issue(s) (missing FY 2020-21, unit anomalies: CF-011, chronology anomalies: CF-012) constrain certain period comparisons.",
+      "supportingEvidence": [
+        "Reporting coverage: 8/9 expected financial years present (missing: 2020-21).",
+        "M1 issue counts: Critical=0, Warnings=4, Informational=8 (Resolved=5, Unresolved=3).",
+        "Resolved exact duplicate group(s): S1081.",
+        "Revision group(s): FY 2021-22 (primary: S1171, superseded: S1166).",
+        "YoY comparisons impacted by unresolved M1 warnings: 2023-24 (CF-011), 2024-25 (CF-011)."
+      ],
+      "relatedFinancialYears": [
+        "2020-21",
+        "2023-24"
+      ],
+      "sourceFilingIds": [
+        "S1239",
+        "S1102",
+        "S1190",
+        "S1081",
+        "S1014",
+        "S1204",
+        "S1166",
+        "S1171"
+      ],
+      "anomalyReferences": [
+        "AN-001",
+        "AN-003",
+        "AN-004",
+        "AN-005",
+        "AN-008",
+        "AN-009"
+      ],
+      "m1IssueReferences": [
+        "CF-009",
+        "CF-011",
+        "CF-012",
+        "CF-001",
+        "CF-002",
+        "CF-004",
+        "CF-007",
+        "CF-008"
+      ],
+      "limitations": [
+        "CF-009 (missing_financial_year): No Accounts filing is present for financial year 2020-21 within the company's reporting range (2016-17 to 2024-25). A missing reporting year does not imply zero revenue or profit.",
+        "CF-011 (unit_anomaly): Suspected unit mislabeling in S1239 (FY 2023-24): stated unit is \"lakhs\" with revenue 8.91 lakhs, which is <10% of both prior FY 2022-23 (638 lakhs) and following FY 2024-25 (1124.6 lakhs). If the underlying unit were crores, revenue would be 891 lakhs, fitting smoothly between adjacent years. Profit shows the same ~100× scale shift (0.77 lakhs stated vs 77 lakhs if denominated in crores, between 54 and 102.3 lakhs).",
+        "CF-012 (chronology_anomaly): Loan repaid (S1190, filed 2019-06-30) precedes Loan registered (S1102, filed 2020-01-20) for lender \"Sample Bank\" and amount 12000000 INR. Notably, filing ID S1190 is numerically later than S1102, further suggesting the repayment date may be erroneous or back-dated in the source."
+      ]
+    },
+    "reporting_disclosure": {
+      "category": "reporting_disclosure",
+      "riskLevel": "moderate",
+      "summary": "Moderate reporting/disclosure risk: 3 unresolved dataset/filing concern(s) (CF-009, CF-011, CF-012). These observations represent data inconsistencies or potential reporting gaps, not proof of intentional concealment, regulatory breach, or fraud.",
+      "supportingEvidence": [
+        "[potential_reporting_concern] Accounts filing for FY 2020-21 is absent from the available dataset (CF-009). Absence in this dataset does not confirm non-filing with a regulator.",
+        "[observed_data_inconsistency] Suspected unit mismatch on S1239 (CF-011, FY 2023-24). Declared values remain unmodified pending source verification.",
+        "[observed_data_inconsistency] Unusual loan filing chronology (CF-012: S1102, S1190). Filing dates may differ from actual transaction dates; this does not prove misconduct or fraud.",
+        "[potential_reporting_concern] Annual return filings are absent for 6 financial year(s) within 2016-17–2024-25: 2018-19, 2019-20, 2020-21, 2021-22, 2023-24, 2024-25. (CF-010). Dataset completeness may vary from statutory archives.",
+        "[confirmed_fact] Revised Accounts filing resolved cleanly for FY 2021-22 (CF-008: S1166, S1171) with original preserved.",
+        "[confirmed_fact] Exact duplicate filing ID resolved cleanly (CF-001: S1081) with original records archived."
+      ],
+      "relatedFinancialYears": [
+        "2020-21",
+        "2021-22",
+        "2023-24"
+      ],
+      "sourceFilingIds": [
+        "S1239",
+        "S1102",
+        "S1190",
+        "S1166",
+        "S1171",
+        "S1081"
+      ],
+      "anomalyReferences": [
+        "AN-001",
+        "AN-003",
+        "AN-004",
+        "AN-005",
+        "AN-008",
+        "AN-009"
+      ],
+      "m1IssueReferences": [
+        "CF-009",
+        "CF-010",
+        "CF-011",
+        "CF-012",
+        "CF-008",
+        "CF-001"
+      ],
+      "limitations": [
+        "Assessment reflects only the provided synthetic filings dataset. Filing dates may not match actual transaction or approval dates.",
+        "No claims of fraud, concealment, or statutory non-compliance are made."
+      ],
+      "distinctions": [
+        {
+          "nature": "potential_reporting_concern",
+          "statement": "Accounts filing for FY 2020-21 is absent from the available dataset (CF-009). Absence in this dataset does not confirm non-filing with a regulator.",
+          "m1IssueIds": [
+            "CF-009"
+          ],
+          "filingIds": []
+        },
+        {
+          "nature": "observed_data_inconsistency",
+          "statement": "Suspected unit mismatch on S1239 (CF-011, FY 2023-24). Declared values remain unmodified pending source verification.",
+          "m1IssueIds": [
+            "CF-011"
+          ],
+          "filingIds": [
+            "S1239"
+          ]
+        },
+        {
+          "nature": "observed_data_inconsistency",
+          "statement": "Unusual loan filing chronology (CF-012: S1102, S1190). Filing dates may differ from actual transaction dates; this does not prove misconduct or fraud.",
+          "m1IssueIds": [
+            "CF-012"
+          ],
+          "filingIds": [
+            "S1102",
+            "S1190"
+          ]
+        },
+        {
+          "nature": "potential_reporting_concern",
+          "statement": "Annual return filings are absent for 6 financial year(s) within 2016-17–2024-25: 2018-19, 2019-20, 2020-21, 2021-22, 2023-24, 2024-25. (CF-010). Dataset completeness may vary from statutory archives.",
+          "m1IssueIds": [
+            "CF-010"
+          ],
+          "filingIds": []
+        },
+        {
+          "nature": "confirmed_fact",
+          "statement": "Revised Accounts filing resolved cleanly for FY 2021-22 (CF-008: S1166, S1171) with original preserved.",
+          "m1IssueIds": [
+            "CF-008"
+          ],
+          "filingIds": [
+            "S1166",
+            "S1171"
+          ]
+        },
+        {
+          "nature": "confirmed_fact",
+          "statement": "Exact duplicate filing ID resolved cleanly (CF-001: S1081) with original records archived.",
+          "m1IssueIds": [
+            "CF-001"
+          ],
+          "filingIds": [
+            "S1081"
+          ]
+        }
+      ]
+    }
+  },
+  "riskIndicators": [
+    {
+      "indicatorId": "RI-001",
+      "indicatorName": "Repeated negative net profit",
+      "description": "Company recorded valid net losses in 2 distinct reporting years across the available history. This is an observable warning indicator, not evidence of insolvency or default.",
+      "financialYear": "2019-20",
+      "relatedFinancialYears": [
+        "2016-17",
+        "2019-20"
+      ],
+      "severity": "moderate",
+      "evidence": "FY 2016-17: -3.1 INR lakhs (S1014); FY 2019-20: -22.6 INR lakhs (S1129)",
+      "sourceFilingIds": [
+        "S1014",
+        "S1129"
+      ],
+      "relatedAnomalyIds": [
+        "AN-007"
+      ],
+      "relatedM1IssueIds": [],
+      "dataLimitations": [
+        "Missing FY 2020-21 interrupts assessment of intervening profitability."
+      ],
+      "dedupKey": "repeated_losses"
+    },
+    {
+      "indicatorId": "RI-002",
+      "indicatorName": "Profitability instability",
+      "description": "Observed transition from positive net profit to a net loss across consecutive reporting periods indicates earnings volatility.",
+      "financialYear": "2019-20",
+      "relatedFinancialYears": [
+        "2019-20"
+      ],
+      "severity": "moderate",
+      "evidence": "Profitability shifted from net profit (18.2 lakhs in FY 2018-19) to net loss (-22.6 lakhs in FY 2019-20).",
+      "sourceFilingIds": [
+        "S1081",
+        "S1129"
+      ],
+      "relatedAnomalyIds": [
+        "AN-007"
+      ],
+      "relatedM1IssueIds": [],
+      "dataLimitations": [],
+      "dedupKey": "profit_swing:2019-20"
+    },
+    {
+      "indicatorId": "RI-003",
+      "indicatorName": "Persistent low profitability",
+      "description": "Two or more consecutive reporting years recorded low (<5%) or negative net profit margins: 2016-17, 2017-18.",
+      "financialYear": "2017-18",
+      "relatedFinancialYears": [
+        "2016-17",
+        "2017-18"
+      ],
+      "severity": "moderate",
+      "evidence": "FY 2016-17: -16.85% (negative_margin); FY 2017-18: 4.25% (low_margin)",
+      "sourceFilingIds": [
+        "S1014",
+        "S1042"
+      ],
+      "relatedAnomalyIds": [],
+      "relatedM1IssueIds": [],
+      "dataLimitations": [],
+      "dedupKey": "persistent_low_margin"
+    },
+    {
+      "indicatorId": "RI-004",
+      "indicatorName": "Unusual financial fluctuation (data-quality caveat)",
+      "description": "Extreme calculated revenue/profit swings linked to unresolved M1 issue CF-011. These movements are NOT proof of business failure or financial distress until source units/figures are verified.",
+      "financialYear": "2023-24",
+      "relatedFinancialYears": [
+        "2023-24",
+        "2024-25"
+      ],
+      "severity": "low",
+      "evidence": "6 M2 anomaly entries trace to CF-011 (AN-001, AN-003, AN-004, AN-005, AN-008, AN-009).",
+      "sourceFilingIds": [
+        "S1239",
+        "S1204",
+        "S1266"
+      ],
+      "relatedAnomalyIds": [
+        "AN-001",
+        "AN-003",
+        "AN-004",
+        "AN-005",
+        "AN-008",
+        "AN-009"
+      ],
+      "relatedM1IssueIds": [
+        "CF-011"
+      ],
+      "dataLimitations": [
+        "Cannot treat movements tied to unresolved issue CF-011 as confirmed distress indicators."
+      ],
+      "dedupKey": "m1:CF-011"
+    }
+  ],
+  "deteriorationEvents": [
+    {
+      "eventId": "DE-001",
+      "financialYear": "2019-20",
+      "eventType": "revenue_decline",
+      "severity": "low",
+      "description": "Revenue declined by -7.64% from FY 2018-19 (214.7 lakhs) to FY 2019-20 (198.3 lakhs).",
+      "supportingFinancialMetrics": {
+        "previousFinancialYear": "2018-19",
+        "previousRevenueLakhs": 214.7,
+        "currentRevenueLakhs": 198.3,
+        "growthPercentage": -7.638565440149035
+      },
+      "sourceFilingIds": [
+        "S1081",
+        "S1129"
+      ],
+      "relatedAnomalyIds": [],
+      "relatedM1IssueIds": [],
+      "evidenceReliability": "high",
+      "dedupKey": "rev_decline:2019-20"
+    },
+    {
+      "eventId": "DE-002",
+      "financialYear": "2023-24",
+      "eventType": "revenue_decline",
+      "severity": "moderate",
+      "description": "Revenue declined by -98.60% from FY 2022-23 (638 lakhs) to FY 2023-24 (8.91 lakhs). Evidence reliability is low due to unresolved M1 issue(s): CF-011.",
+      "supportingFinancialMetrics": {
+        "previousFinancialYear": "2022-23",
+        "previousRevenueLakhs": 638,
+        "currentRevenueLakhs": 8.91,
+        "growthPercentage": -98.60344827586206
+      },
+      "sourceFilingIds": [
+        "S1204",
+        "S1239"
+      ],
+      "relatedAnomalyIds": [
+        "AN-001",
+        "AN-003",
+        "AN-005"
+      ],
+      "relatedM1IssueIds": [
+        "CF-011"
+      ],
+      "evidenceReliability": "low",
+      "dedupKey": "m1:CF-011"
+    },
+    {
+      "eventId": "DE-003",
+      "financialYear": "2017-18",
+      "eventType": "loss_to_profit_recovery",
+      "severity": "low",
+      "description": "Consecutive-year recovery from net loss (-3.1 lakhs in FY 2016-17) to net profit (4.1 lakhs in FY 2017-18). Single-year recovery does not by itself confirm permanent stability.",
+      "supportingFinancialMetrics": {
+        "previousFinancialYear": "2016-17",
+        "previousProfitLakhs": -3.1,
+        "currentProfitLakhs": 4.1,
+        "absoluteChangeLakhs": 7.199999999999999
+      },
+      "sourceFilingIds": [
+        "S1014",
+        "S1042"
+      ],
+      "relatedAnomalyIds": [],
+      "relatedM1IssueIds": [],
+      "evidenceReliability": "high",
+      "dedupKey": "recovery:2017-18"
+    },
+    {
+      "eventId": "DE-004",
+      "financialYear": "2019-20",
+      "eventType": "profit_to_loss_transition",
+      "severity": "high",
+      "description": "Profitability shifted from net profit (18.2 lakhs in FY 2018-19) to net loss (-22.6 lakhs in FY 2019-20).",
+      "supportingFinancialMetrics": {
+        "previousFinancialYear": "2018-19",
+        "previousProfitLakhs": 18.2,
+        "currentProfitLakhs": -22.6,
+        "absoluteChangeLakhs": -40.8
+      },
+      "sourceFilingIds": [
+        "S1081",
+        "S1129"
+      ],
+      "relatedAnomalyIds": [
+        "AN-007"
+      ],
+      "relatedM1IssueIds": [],
+      "evidenceReliability": "high",
+      "dedupKey": "profit_swing:2019-20"
+    },
+    {
+      "eventId": "DE-005",
+      "financialYear": "2023-24",
+      "eventType": "profit_decline",
+      "severity": "moderate",
+      "description": "Profit moved unfavorably (profit_decreased) from 54 lakhs in FY 2022-23 to 0.77 lakhs in FY 2023-24 (change: -53.23 lakhs). Evidence reliability is low due to unresolved M1 issue(s): CF-011.",
+      "supportingFinancialMetrics": {
+        "previousFinancialYear": "2022-23",
+        "previousProfitLakhs": 54,
+        "currentProfitLakhs": 0.77,
+        "absoluteChangeLakhs": -53.23,
+        "growthPercentage": -98.57407407407408
+      },
+      "sourceFilingIds": [
+        "S1204",
+        "S1239"
+      ],
+      "relatedAnomalyIds": [
+        "AN-008"
+      ],
+      "relatedM1IssueIds": [
+        "CF-011"
+      ],
+      "evidenceReliability": "low",
+      "dedupKey": "m1:CF-011"
+    },
+    {
+      "eventId": "DE-006",
+      "financialYear": "2019-20",
+      "eventType": "margin_deterioration",
+      "severity": "high",
+      "description": "Net profit margin shifted by -19.87 percentage points from FY 2018-19 (8.48%) to FY 2019-20 (-11.40%).",
+      "supportingFinancialMetrics": {
+        "previousMarginPercent": 8.476944573823939,
+        "currentMarginPercent": -11.396873424104893,
+        "shiftPercentagePoints": -19.873817997928832
+      },
+      "sourceFilingIds": [
+        "S1081",
+        "S1129"
+      ],
+      "relatedAnomalyIds": [
+        "AN-011"
+      ],
+      "relatedM1IssueIds": [],
+      "evidenceReliability": "high",
+      "dedupKey": "profit_swing:2019-20"
+    }
+  ],
+  "financialStrengths": [
+    {
+      "pointId": "ST-001",
+      "title": "Consistent profitability across majority of reliable years",
+      "description": "Company reported positive net profit in 6 of 8 available financial years (5 free of unresolved data-quality warnings).",
+      "financialYears": [
+        "2017-18",
+        "2018-19",
+        "2021-22",
+        "2022-23",
+        "2024-25"
+      ],
+      "sourceFilingIds": [
+        "S1042",
+        "S1081",
+        "S1171",
+        "S1204",
+        "S1266"
+      ],
+      "m1IssueIds": [],
+      "m2MetricRefs": [
+        "financialMetrics[2017-18].profitLakhs",
+        "financialMetrics[2018-19].profitLakhs",
+        "financialMetrics[2021-22].profitLakhs",
+        "financialMetrics[2022-23].profitLakhs",
+        "financialMetrics[2024-25].profitLakhs"
+      ],
+      "evidenceReliability": "high"
+    },
+    {
+      "pointId": "ST-002",
+      "title": "Positive revenue expansion in reliable consecutive comparisons",
+      "description": "Reliable YoY revenue growth occurred in 3 period(s): FY 2017-18 (+423.91%), FY 2018-19 (+122.72%), FY 2022-23 (+54.52%).",
+      "financialYears": [
+        "2017-18",
+        "2018-19",
+        "2022-23"
+      ],
+      "sourceFilingIds": [
+        "S1014",
+        "S1042",
+        "S1081",
+        "S1171",
+        "S1204"
+      ],
+      "m1IssueIds": [],
+      "m2MetricRefs": [
+        "revenueGrowth[2017-18]",
+        "revenueGrowth[2018-19]",
+        "revenueGrowth[2022-23]"
+      ],
+      "evidenceReliability": "high"
+    },
+    {
+      "pointId": "ST-003",
+      "title": "Recurring moderate net profit margins (reliable periods)",
+      "description": "Recorded moderate (5%–<15%) or higher net profit margins in 4 reliable year(s): FY 2018-19 (8.48%), FY 2021-22 (7.22%), FY 2022-23 (8.46%), FY 2024-25 (9.10%).",
+      "financialYears": [
+        "2018-19",
+        "2021-22",
+        "2022-23",
+        "2024-25"
+      ],
+      "sourceFilingIds": [
+        "S1081",
+        "S1171",
+        "S1204",
+        "S1266"
+      ],
+      "m1IssueIds": [],
+      "m2MetricRefs": [
+        "profitMargins[2018-19]",
+        "profitMargins[2021-22]",
+        "profitMargins[2022-23]",
+        "profitMargins[2024-25]"
+      ],
+      "evidenceReliability": "high"
+    },
+    {
+      "pointId": "ST-004",
+      "title": "Evidence of prior consecutive-year recovery after loss",
+      "description": "Recovered to positive profit immediately after a loss year in: FY 2017-18. Note that a single-year recovery does not alone establish permanent stability.",
+      "financialYears": [
+        "2017-18"
+      ],
+      "sourceFilingIds": [
+        "S1014",
+        "S1042"
+      ],
+      "m1IssueIds": [],
+      "m2MetricRefs": [
+        "profitGrowth[2017-18]"
+      ],
+      "evidenceReliability": "high"
+    }
+  ],
+  "financialWeaknesses": [
+    {
+      "pointId": "WK-001",
+      "title": "Historical net loss years",
+      "description": "Recorded valid net losses in 2 financial year(s): FY 2016-17 (-3.1 lakhs), FY 2019-20 (-22.6 lakhs).",
+      "financialYears": [
+        "2016-17",
+        "2019-20"
+      ],
+      "sourceFilingIds": [
+        "S1014",
+        "S1129"
+      ],
+      "m1IssueIds": [],
+      "m2MetricRefs": [
+        "financialMetrics[2016-17].profitLakhs",
+        "financialMetrics[2019-20].profitLakhs"
+      ],
+      "evidenceReliability": "high"
+    },
+    {
+      "pointId": "WK-002",
+      "title": "Historical profitability and revenue deterioration episodes",
+      "description": "Observed reliable deterioration events across 2019-20 (revenue_decline, profit_to_loss_transition, margin_deterioration).",
+      "financialYears": [
+        "2019-20"
+      ],
+      "sourceFilingIds": [
+        "S1081",
+        "S1129"
+      ],
+      "m1IssueIds": [],
+      "m2MetricRefs": [
+        "deteriorationEvents[DE-001]",
+        "deteriorationEvents[DE-004]",
+        "deteriorationEvents[DE-006]"
+      ],
+      "evidenceReliability": "high"
+    },
+    {
+      "pointId": "WK-003",
+      "title": "Incomplete reporting period coverage",
+      "description": "No Accounts filing is present for FY 2020-21, creating a gap in consecutive multi-year visibility.",
+      "financialYears": [
+        "2020-21"
+      ],
+      "sourceFilingIds": [],
+      "m1IssueIds": [
+        "CF-009"
+      ],
+      "m2MetricRefs": [
+        "financialMetrics[2020-21]"
+      ],
+      "evidenceReliability": "high"
+    },
+    {
+      "pointId": "WK-004",
+      "title": "Unresolved financial unit anomaly (CF-011)",
+      "description": "Filing S1239 (FY 2023-24) carries unresolved unit anomaly CF-011, reducing reliability of YoY growth comparisons involving that period.",
+      "financialYears": [
+        "2023-24"
+      ],
+      "sourceFilingIds": [
+        "S1239"
+      ],
+      "m1IssueIds": [
+        "CF-011"
+      ],
+      "m2MetricRefs": [
+        "revenueGrowth[2023-24]",
+        "profitGrowth[2023-24]"
+      ],
+      "evidenceReliability": "low"
+    }
+  ],
+  "overallRiskAssessment": {
+    "overallRiskClassification": "moderate",
+    "compositeScore": 45,
+    "scoreScale": "0-100 (higher indicates greater observed risk; heuristic analytical scale, not a probability of default)",
+    "aggregationMethodology": "Category-level weighted ordinal aggregation across 6 categories (profitability 25%, revenue_stability 20%, performance_deterioration 15%, financial_distress 15%, data_reliability 15%, reporting_disclosure 10%). Ordinal scores: low/stable/high_reliability=15, moderate/moderately_volatile/moderate_reliability=45, high/highly_volatile/declining/low_reliability=75, critical=95. Unavailable (insufficient_data) categories are excluded and remaining weights re-normalized. Indicator/event overlap metadata (uniqueEvidenceKeysCounted, overlappingIndicatorsExcluded) is diagnostic only and does not directly alter the composite score.",
+    "uniqueEvidenceKeysCounted": 5,
+    "overlappingIndicatorsExcluded": 4,
+    "contributingCategories": [
+      {
+        "category": "profitability",
+        "rawLevel": "moderate",
+        "ordinalScore": 45,
+        "configuredWeight": 0.25,
+        "effectiveWeight": 0.25,
+        "weightedContribution": 11.25,
+        "includedInScore": true,
+        "rationale": "Level \"moderate\" maps to ordinal score 45 with normalized weight 25.0%."
+      },
+      {
+        "category": "revenue_stability",
+        "rawLevel": "moderately_volatile",
+        "ordinalScore": 45,
+        "configuredWeight": 0.2,
+        "effectiveWeight": 0.2,
+        "weightedContribution": 9,
+        "includedInScore": true,
+        "rationale": "Level \"moderately_volatile\" maps to ordinal score 45 with normalized weight 20.0%."
+      },
+      {
+        "category": "performance_deterioration",
+        "rawLevel": "moderate",
+        "ordinalScore": 45,
+        "configuredWeight": 0.15,
+        "effectiveWeight": 0.15,
+        "weightedContribution": 6.75,
+        "includedInScore": true,
+        "rationale": "Level \"moderate\" maps to ordinal score 45 with normalized weight 15.0%."
+      },
+      {
+        "category": "financial_distress",
+        "rawLevel": "moderate",
+        "ordinalScore": 45,
+        "configuredWeight": 0.15,
+        "effectiveWeight": 0.15,
+        "weightedContribution": 6.75,
+        "includedInScore": true,
+        "rationale": "Level \"moderate\" maps to ordinal score 45 with normalized weight 15.0%."
+      },
+      {
+        "category": "data_reliability",
+        "rawLevel": "moderate_reliability",
+        "ordinalScore": 45,
+        "configuredWeight": 0.15,
+        "effectiveWeight": 0.15,
+        "weightedContribution": 6.75,
+        "includedInScore": true,
+        "rationale": "Level \"moderate_reliability\" maps to ordinal score 45 with normalized weight 15.0%."
+      },
+      {
+        "category": "reporting_disclosure",
+        "rawLevel": "moderate",
+        "ordinalScore": 45,
+        "configuredWeight": 0.1,
+        "effectiveWeight": 0.1,
+        "weightedContribution": 4.5,
+        "includedInScore": true,
+        "rationale": "Level \"moderate\" maps to ordinal score 45 with normalized weight 10.0%."
+      }
+    ],
+    "explanation": "Composite score is 45.00/100, calculated strictly as the weighted sum of the six category-level ordinal scores (profitability=45×25.0%=11.25 + revenue_stability=45×20.0%=9.00 + performance_deterioration=45×15.0%=6.75 + financial_distress=45×15.0%=6.75 + data_reliability=45×15.0%=6.75 + reporting_disclosure=45×10.0%=4.50), mapping to overall risk classification \"moderate\" (low < 30, moderate 30–<55, high 55–<75, critical >= 75). Diagnostic overlap metadata reports 5 unique evidence key(s) and 4 overlapping indicator/event key(s); these counts are informational only and do not directly modify the composite score. Overlap deduplication within individual category assessments (e.g., performance_deterioration and financial_distress) prevents repeated escalation inside those categories.",
+    "limitations": [
+      "Deterministic heuristic aggregation only; NOT a statistically validated credit-risk model or probability of default.",
+      "Does not incorporate balance-sheet leverage, liquidity, working capital, or cash-flow filings.",
+      "Diagnostic overlap counts (uniqueEvidenceKeysCounted, overlappingIndicatorsExcluded) do not directly modify the category-weighted composite score."
+    ]
+  },
+  "companyFinancialHealth": {
+    "financialHealthClassification": "mixed_with_concerns",
+    "summary": "Based strictly on available historical Accounts filings (8/9 expected years), Tarangini Packaging Private Limited exhibits a \"mixed_with_concerns\" financial health profile with overall risk classification \"moderate\". Observed strengths include profitability in 6 of 8 reported years and positive revenue growth in reliable consecutive periods, balanced against historical non-consecutive losses and unresolved data-quality/reporting limitations.",
+    "strengths": [
+      {
+        "pointId": "ST-001",
+        "title": "Consistent profitability across majority of reliable years",
+        "description": "Company reported positive net profit in 6 of 8 available financial years (5 free of unresolved data-quality warnings).",
+        "financialYears": [
+          "2017-18",
+          "2018-19",
+          "2021-22",
+          "2022-23",
+          "2024-25"
+        ],
+        "sourceFilingIds": [
+          "S1042",
+          "S1081",
+          "S1171",
+          "S1204",
+          "S1266"
+        ],
+        "m1IssueIds": [],
+        "m2MetricRefs": [
+          "financialMetrics[2017-18].profitLakhs",
+          "financialMetrics[2018-19].profitLakhs",
+          "financialMetrics[2021-22].profitLakhs",
+          "financialMetrics[2022-23].profitLakhs",
+          "financialMetrics[2024-25].profitLakhs"
+        ],
+        "evidenceReliability": "high"
+      },
+      {
+        "pointId": "ST-002",
+        "title": "Positive revenue expansion in reliable consecutive comparisons",
+        "description": "Reliable YoY revenue growth occurred in 3 period(s): FY 2017-18 (+423.91%), FY 2018-19 (+122.72%), FY 2022-23 (+54.52%).",
+        "financialYears": [
+          "2017-18",
+          "2018-19",
+          "2022-23"
+        ],
+        "sourceFilingIds": [
+          "S1014",
+          "S1042",
+          "S1081",
+          "S1171",
+          "S1204"
+        ],
+        "m1IssueIds": [],
+        "m2MetricRefs": [
+          "revenueGrowth[2017-18]",
+          "revenueGrowth[2018-19]",
+          "revenueGrowth[2022-23]"
+        ],
+        "evidenceReliability": "high"
+      },
+      {
+        "pointId": "ST-003",
+        "title": "Recurring moderate net profit margins (reliable periods)",
+        "description": "Recorded moderate (5%–<15%) or higher net profit margins in 4 reliable year(s): FY 2018-19 (8.48%), FY 2021-22 (7.22%), FY 2022-23 (8.46%), FY 2024-25 (9.10%).",
+        "financialYears": [
+          "2018-19",
+          "2021-22",
+          "2022-23",
+          "2024-25"
+        ],
+        "sourceFilingIds": [
+          "S1081",
+          "S1171",
+          "S1204",
+          "S1266"
+        ],
+        "m1IssueIds": [],
+        "m2MetricRefs": [
+          "profitMargins[2018-19]",
+          "profitMargins[2021-22]",
+          "profitMargins[2022-23]",
+          "profitMargins[2024-25]"
+        ],
+        "evidenceReliability": "high"
+      },
+      {
+        "pointId": "ST-004",
+        "title": "Evidence of prior consecutive-year recovery after loss",
+        "description": "Recovered to positive profit immediately after a loss year in: FY 2017-18. Note that a single-year recovery does not alone establish permanent stability.",
+        "financialYears": [
+          "2017-18"
+        ],
+        "sourceFilingIds": [
+          "S1014",
+          "S1042"
+        ],
+        "m1IssueIds": [],
+        "m2MetricRefs": [
+          "profitGrowth[2017-18]"
+        ],
+        "evidenceReliability": "high"
+      }
+    ],
+    "weaknesses": [
+      {
+        "pointId": "WK-001",
+        "title": "Historical net loss years",
+        "description": "Recorded valid net losses in 2 financial year(s): FY 2016-17 (-3.1 lakhs), FY 2019-20 (-22.6 lakhs).",
+        "financialYears": [
+          "2016-17",
+          "2019-20"
+        ],
+        "sourceFilingIds": [
+          "S1014",
+          "S1129"
+        ],
+        "m1IssueIds": [],
+        "m2MetricRefs": [
+          "financialMetrics[2016-17].profitLakhs",
+          "financialMetrics[2019-20].profitLakhs"
+        ],
+        "evidenceReliability": "high"
+      },
+      {
+        "pointId": "WK-002",
+        "title": "Historical profitability and revenue deterioration episodes",
+        "description": "Observed reliable deterioration events across 2019-20 (revenue_decline, profit_to_loss_transition, margin_deterioration).",
+        "financialYears": [
+          "2019-20"
+        ],
+        "sourceFilingIds": [
+          "S1081",
+          "S1129"
+        ],
+        "m1IssueIds": [],
+        "m2MetricRefs": [
+          "deteriorationEvents[DE-001]",
+          "deteriorationEvents[DE-004]",
+          "deteriorationEvents[DE-006]"
+        ],
+        "evidenceReliability": "high"
+      },
+      {
+        "pointId": "WK-003",
+        "title": "Incomplete reporting period coverage",
+        "description": "No Accounts filing is present for FY 2020-21, creating a gap in consecutive multi-year visibility.",
+        "financialYears": [
+          "2020-21"
+        ],
+        "sourceFilingIds": [],
+        "m1IssueIds": [
+          "CF-009"
+        ],
+        "m2MetricRefs": [
+          "financialMetrics[2020-21]"
+        ],
+        "evidenceReliability": "high"
+      },
+      {
+        "pointId": "WK-004",
+        "title": "Unresolved financial unit anomaly (CF-011)",
+        "description": "Filing S1239 (FY 2023-24) carries unresolved unit anomaly CF-011, reducing reliability of YoY growth comparisons involving that period.",
+        "financialYears": [
+          "2023-24"
+        ],
+        "sourceFilingIds": [
+          "S1239"
+        ],
+        "m1IssueIds": [
+          "CF-011"
+        ],
+        "m2MetricRefs": [
+          "revenueGrowth[2023-24]",
+          "profitGrowth[2023-24]"
+        ],
+        "evidenceReliability": "low"
+      }
+    ],
+    "majorConcerns": [
+      "Historical valid net losses occurred in FY 2016-17, 2019-20.",
+      "Missing Accounts filing for FY 2020-21 limits full historical continuity.",
+      "Unresolved unit anomaly CF-011 (S1239, FY 2023-24) prevents treating FY 2023-24 and subsequent YoY swings as confirmed business performance.",
+      "Loan chronology inconsistency CF-012 (S1102, S1190) requires source-date clarification (not evidence of misconduct)."
+    ],
+    "supportingEvidence": [
+      "EV-001: Consistent profitability across majority of reliable years (FY: 2017-18, 2018-19, 2021-22, 2022-23, 2024-25; filings: S1042, S1081, S1171, S1204, S1266; M1 issues: none).",
+      "EV-002: Positive revenue expansion in reliable consecutive comparisons (FY: 2017-18, 2018-19, 2022-23; filings: S1014, S1042, S1081, S1171, S1204; M1 issues: none).",
+      "EV-003: Recurring moderate net profit margins (reliable periods) (FY: 2018-19, 2021-22, 2022-23, 2024-25; filings: S1081, S1171, S1204, S1266; M1 issues: none).",
+      "EV-004: Evidence of prior consecutive-year recovery after loss (FY: 2017-18; filings: S1014, S1042; M1 issues: none).",
+      "EV-005: Historical net loss years (FY: 2016-17, 2019-20; filings: S1014, S1129; M1 issues: none).",
+      "EV-006: Historical profitability and revenue deterioration episodes (FY: 2019-20; filings: S1081, S1129; M1 issues: none).",
+      "EV-007: Incomplete reporting period coverage (FY: 2020-21; filings: N/A; M1 issues: CF-009).",
+      "EV-008: Unresolved financial unit anomaly (CF-011) (FY: 2023-24; filings: S1239; M1 issues: CF-011).",
+      "EV-009: Repeated negative net profit (FY: 2016-17, 2019-20; filings: S1014, S1129; M1 issues: none).",
+      "EV-010: Profitability instability (FY: 2019-20; filings: S1081, S1129; M1 issues: none).",
+      "EV-011: Persistent low profitability (FY: 2016-17, 2017-18; filings: S1014, S1042; M1 issues: none).",
+      "EV-012: Unusual financial fluctuation (data-quality caveat) (FY: 2023-24, 2024-25; filings: S1239, S1204, S1266; M1 issues: CF-011)."
+    ],
+    "disclaimer": "Evidence-based analytical assessment derived solely from historical synthetic filings. It is not an investment, lending, credit, or legal opinion, and makes no claims regarding probability of default, insolvency, or fraud."
+  },
+  "evidenceReferences": [
+    {
+      "referenceId": "EV-001",
+      "statement": "Consistent profitability across majority of reliable years",
+      "financialYears": [
+        "2017-18",
+        "2018-19",
+        "2021-22",
+        "2022-23",
+        "2024-25"
+      ],
+      "filingIds": [
+        "S1042",
+        "S1081",
+        "S1171",
+        "S1204",
+        "S1266"
+      ],
+      "m2MetricRefs": [
+        "financialMetrics[2017-18].profitLakhs",
+        "financialMetrics[2018-19].profitLakhs",
+        "financialMetrics[2021-22].profitLakhs",
+        "financialMetrics[2022-23].profitLakhs",
+        "financialMetrics[2024-25].profitLakhs"
+      ],
+      "m1IssueIds": [],
+      "anomalyIds": [],
+      "reliability": "high"
+    },
+    {
+      "referenceId": "EV-002",
+      "statement": "Positive revenue expansion in reliable consecutive comparisons",
+      "financialYears": [
+        "2017-18",
+        "2018-19",
+        "2022-23"
+      ],
+      "filingIds": [
+        "S1014",
+        "S1042",
+        "S1081",
+        "S1171",
+        "S1204"
+      ],
+      "m2MetricRefs": [
+        "revenueGrowth[2017-18]",
+        "revenueGrowth[2018-19]",
+        "revenueGrowth[2022-23]"
+      ],
+      "m1IssueIds": [],
+      "anomalyIds": [],
+      "reliability": "high"
+    },
+    {
+      "referenceId": "EV-003",
+      "statement": "Recurring moderate net profit margins (reliable periods)",
+      "financialYears": [
+        "2018-19",
+        "2021-22",
+        "2022-23",
+        "2024-25"
+      ],
+      "filingIds": [
+        "S1081",
+        "S1171",
+        "S1204",
+        "S1266"
+      ],
+      "m2MetricRefs": [
+        "profitMargins[2018-19]",
+        "profitMargins[2021-22]",
+        "profitMargins[2022-23]",
+        "profitMargins[2024-25]"
+      ],
+      "m1IssueIds": [],
+      "anomalyIds": [],
+      "reliability": "high"
+    },
+    {
+      "referenceId": "EV-004",
+      "statement": "Evidence of prior consecutive-year recovery after loss",
+      "financialYears": [
+        "2017-18"
+      ],
+      "filingIds": [
+        "S1014",
+        "S1042"
+      ],
+      "m2MetricRefs": [
+        "profitGrowth[2017-18]"
+      ],
+      "m1IssueIds": [],
+      "anomalyIds": [],
+      "reliability": "high"
+    },
+    {
+      "referenceId": "EV-005",
+      "statement": "Historical net loss years",
+      "financialYears": [
+        "2016-17",
+        "2019-20"
+      ],
+      "filingIds": [
+        "S1014",
+        "S1129"
+      ],
+      "m2MetricRefs": [
+        "financialMetrics[2016-17].profitLakhs",
+        "financialMetrics[2019-20].profitLakhs"
+      ],
+      "m1IssueIds": [],
+      "anomalyIds": [],
+      "reliability": "high"
+    },
+    {
+      "referenceId": "EV-006",
+      "statement": "Historical profitability and revenue deterioration episodes",
+      "financialYears": [
+        "2019-20"
+      ],
+      "filingIds": [
+        "S1081",
+        "S1129"
+      ],
+      "m2MetricRefs": [
+        "deteriorationEvents[DE-001]",
+        "deteriorationEvents[DE-004]",
+        "deteriorationEvents[DE-006]"
+      ],
+      "m1IssueIds": [],
+      "anomalyIds": [],
+      "reliability": "high"
+    },
+    {
+      "referenceId": "EV-007",
+      "statement": "Incomplete reporting period coverage",
+      "financialYears": [
+        "2020-21"
+      ],
+      "filingIds": [],
+      "m2MetricRefs": [
+        "financialMetrics[2020-21]"
+      ],
+      "m1IssueIds": [
+        "CF-009"
+      ],
+      "anomalyIds": [],
+      "reliability": "high"
+    },
+    {
+      "referenceId": "EV-008",
+      "statement": "Unresolved financial unit anomaly (CF-011)",
+      "financialYears": [
+        "2023-24"
+      ],
+      "filingIds": [
+        "S1239"
+      ],
+      "m2MetricRefs": [
+        "revenueGrowth[2023-24]",
+        "profitGrowth[2023-24]"
+      ],
+      "m1IssueIds": [
+        "CF-011"
+      ],
+      "anomalyIds": [],
+      "reliability": "low"
+    },
+    {
+      "referenceId": "EV-009",
+      "statement": "Repeated negative net profit",
+      "financialYears": [
+        "2016-17",
+        "2019-20"
+      ],
+      "filingIds": [
+        "S1014",
+        "S1129"
+      ],
+      "m2MetricRefs": [],
+      "m1IssueIds": [],
+      "anomalyIds": [
+        "AN-007"
+      ],
+      "reliability": "high"
+    },
+    {
+      "referenceId": "EV-010",
+      "statement": "Profitability instability",
+      "financialYears": [
+        "2019-20"
+      ],
+      "filingIds": [
+        "S1081",
+        "S1129"
+      ],
+      "m2MetricRefs": [],
+      "m1IssueIds": [],
+      "anomalyIds": [
+        "AN-007"
+      ],
+      "reliability": "high"
+    },
+    {
+      "referenceId": "EV-011",
+      "statement": "Persistent low profitability",
+      "financialYears": [
+        "2016-17",
+        "2017-18"
+      ],
+      "filingIds": [
+        "S1014",
+        "S1042"
+      ],
+      "m2MetricRefs": [],
+      "m1IssueIds": [],
+      "anomalyIds": [],
+      "reliability": "high"
+    },
+    {
+      "referenceId": "EV-012",
+      "statement": "Unusual financial fluctuation (data-quality caveat)",
+      "financialYears": [
+        "2023-24",
+        "2024-25"
+      ],
+      "filingIds": [
+        "S1239",
+        "S1204",
+        "S1266"
+      ],
+      "m2MetricRefs": [],
+      "m1IssueIds": [
+        "CF-011"
+      ],
+      "anomalyIds": [
+        "AN-001",
+        "AN-003",
+        "AN-004",
+        "AN-005",
+        "AN-008",
+        "AN-009"
+      ],
+      "reliability": "low"
+    }
+  ],
+  "limitations": [
+    {
+      "limitationId": "LM-001",
+      "category": "missing_financial_year",
+      "affectedFinancialYears": [
+        "2020-21"
+      ],
+      "affectedFilingIds": [],
+      "relatedM1IssueId": "CF-009",
+      "description": "No Accounts filing is present for FY 2020-21. Never treated as zero; values were not fabricated or interpolated.",
+      "impactOnAssessment": "Breaks consecutive-year YoY growth, profit-recovery, and loss-streak evaluations spanning this gap."
+    },
+    {
+      "limitationId": "LM-002",
+      "category": "unit_anomaly",
+      "affectedFinancialYears": [
+        "2023-24"
+      ],
+      "affectedFilingIds": [
+        "S1239"
+      ],
+      "relatedM1IssueId": "CF-011",
+      "description": "CF-011 (unit_anomaly): Suspected unit mislabeling in S1239 (FY 2023-24): stated unit is \"lakhs\" with revenue 8.91 lakhs, which is <10% of both prior FY 2022-23 (638 lakhs) and following FY 2024-25 (1124.6 lakhs). If the underlying unit were crores, revenue would be 891 lakhs, fitting smoothly between adjacent years. Profit shows the same ~100× scale shift (0.77 lakhs stated vs 77 lakhs if denominated in crores, between 54 and 102.3 lakhs).",
+      "impactOnAssessment": "Causes extreme mathematical YoY swings in the affected period and following period; those movements cannot be interpreted as confirmed operational performance."
+    },
+    {
+      "limitationId": "LM-003",
+      "category": "chronology_anomaly",
+      "affectedFinancialYears": [],
+      "affectedFilingIds": [
+        "S1102",
+        "S1190"
+      ],
+      "relatedM1IssueId": "CF-012",
+      "description": "CF-012 (chronology_anomaly): Loan repaid (S1190, filed 2019-06-30) precedes Loan registered (S1102, filed 2020-01-20) for lender \"Sample Bank\" and amount 12000000 INR. Notably, filing ID S1190 is numerically later than S1102, further suggesting the repayment date may be erroneous or back-dated in the source.",
+      "impactOnAssessment": "Indicates an observed filing-date inconsistency on loan records; filing dates may not reflect actual transaction dates and do not prove wrongdoing."
+    },
+    {
+      "limitationId": "LM-004",
+      "category": "revised_filing",
+      "affectedFinancialYears": [
+        "2021-22"
+      ],
+      "affectedFilingIds": [
+        "S1166",
+        "S1171"
+      ],
+      "relatedM1IssueId": "CF-008",
+      "description": "Selected S1171 as primary for FY 2021-22 because it carries an explicit revision indicator (\"Revised\") and is filed on 2022-12-15, superseding S1166.",
+      "impactOnAssessment": "Only primary filing S1171 is used in M2/M3 calculations; superseded filing(s) (S1166) are never double-counted."
+    },
+    {
+      "limitationId": "LM-005",
+      "category": "duplicate_filing",
+      "affectedFinancialYears": [
+        "2018-19"
+      ],
+      "affectedFilingIds": [
+        "S1081"
+      ],
+      "relatedM1IssueId": "CF-001",
+      "description": "Exact duplicate filing ID S1081 was resolved in M1; only one canonical record enters M2/M3.",
+      "impactOnAssessment": "No double-counting impact on financial calculations."
+    },
+    {
+      "limitationId": "LM-006",
+      "category": "methodology_scope",
+      "affectedFinancialYears": [],
+      "affectedFilingIds": [],
+      "relatedM1IssueId": null,
+      "description": "Assessment relies solely on historical Accounts revenue/profit and corporate filing metadata. Balance-sheet debt, liquidity, cash-flow, tax, and industry peer data are unavailable.",
+      "impactOnAssessment": "Prevents evaluation of solvency, default probability, creditworthiness, or investment attractiveness."
+    }
+  ]
+}

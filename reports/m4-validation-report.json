@@ -1,0 +1,114 @@
+{
+  "milestone": "M4",
+  "reportVersion": "1.0.0-m4",
+  "company": "Tarangini Packaging Private Limited",
+  "validationTimestamp": "2026-12-31T12:56:22.814Z",
+  "testResults": {
+    "command": "npm test",
+    "exitCode": 0,
+    "testFilesPassed": 9,
+    "totalTestsPassed": 62,
+    "totalTestsFailed": 0,
+    "m4TestFile": "src/tests/companyIntelligence.test.ts",
+    "m4TestsPassed": 6
+  },
+  "typecheckResults": {
+    "command": "npm run typecheck",
+    "exitCode": 0,
+    "errors": 0
+  },
+  "pipelineExecutionStatus": {
+    "processM1": { "command": "npm run process", "exitCode": 0, "status": "passed" },
+    "analyzeM2": { "command": "npm run analyze", "exitCode": 0, "status": "passed" },
+    "assessM3": { "command": "npm run assess", "exitCode": 0, "status": "passed" },
+    "reportM4": { "command": "npm run report", "exitCode": 0, "status": "passed" }
+  },
+  "inputFileValidation": {
+    "normalizedFilings": "src/data/processed/normalized-filings.json",
+    "financialSummary": "src/data/processed/financial-summary.json",
+    "qualityReport": "reports/data-quality-report.json",
+    "financialIntelligence": "src/data/processed/financial-intelligence.json",
+    "riskAssessment": "src/data/processed/financial-risk-assessment.json",
+    "allInputsValidAndLoaded": true
+  },
+  "evidenceTraceabilityChecks": {
+    "totalEvidenceReferences": 29,
+    "uniqueEvidenceIds": 29,
+    "invalidFilingReferences": 0,
+    "danglingObservationEvidenceReferences": 0,
+    "danglingReportSectionEvidenceReferences": 0,
+    "supersededS1166MarkedPrimaryCount": 0,
+    "fabricatedPageLevelCitations": 0,
+    "roleBreakdown": {
+      "quality_flagged": 3,
+      "contradicting": 0
+    },
+    "valueOriginBreakdown": {
+      "source_reported": 20,
+      "derived_from_m2": 8,
+      "missing": 1
+    },
+    "s1239Verification": {
+      "EVD-020": { "metric": "revenue", "role": "quality_flagged", "valueOrigin": "source_reported", "reportedValue": 8.91, "derivedValue": null, "unit": "lakhs", "isPrimaryRecord": true },
+      "EVD-021": { "metric": "profit", "role": "quality_flagged", "valueOrigin": "source_reported", "reportedValue": 0.77, "derivedValue": null, "unit": "lakhs", "isPrimaryRecord": true },
+      "EVD-022": { "metric": "netProfitMarginPercent", "role": "quality_flagged", "valueOrigin": "derived_from_m2", "reportedValue": null, "derivedValue": 8.641975308641975, "unit": "percent", "isPrimaryRecord": true }
+    },
+    "status": "passed"
+  },
+  "determinismChecks": {
+    "usesLlm": false,
+    "deterministicEngine": true,
+    "contentHashRun1ExcludingTimestamp": "9A09AB4E5EAC5EC522E5E372FDC5B1146012F05879A51E2AF14A2385BF0BBA7E",
+    "contentHashRun2ExcludingTimestamp": "9A09AB4E5EAC5EC522E5E372FDC5B1146012F05879A51E2AF14A2385BF0BBA7E",
+    "deterministicContentMatch": true
+  },
+  "previousMilestoneHashComparison": {
+    "normalized-filings.json": {
+      "baselineHash": "7CECF2AD3A47B5350F32562B4E186E993E6337CA583662297CF6CD173F1BEA22",
+      "postCorrectionHash": "7CECF2AD3A47B5350F32562B4E186E993E6337CA583662297CF6CD173F1BEA22",
+      "status": "unchanged"
+    },
+    "financial-summary.json": {
+      "baselineHash": "D5E4750436605CABAB405EA63E4BD8999CAE82A1AC7693257B59B6A619F29E3F",
+      "postCorrectionHash": "D5E4750436605CABAB405EA63E4BD8999CAE82A1AC7693257B59B6A619F29E3F",
+      "status": "unchanged"
+    },
+    "data-quality-report.json": {
+      "baselineHash": "7FBF4931A72D0C7380A1A41A38822371024D414A5C41E929FC09410F2DB014A3",
+      "postCorrectionHash": "7FBF4931A72D0C7380A1A41A38822371024D414A5C41E929FC09410F2DB014A3",
+      "status": "unchanged"
+    },
+    "financial-intelligence.json": {
+      "baselineHash": "9479E36D247627583C6BC4B310274E676EFDCA77E6746B5375AA29D71E1BFA7A",
+      "postCorrectionHash": "9479E36D247627583C6BC4B310274E676EFDCA77E6746B5375AA29D71E1BFA7A",
+      "status": "unchanged"
+    },
+    "financial-risk-assessment.json": {
+      "postCorrectionFileHash": "D5429F40430FF17F8CBB203A7E64E304E3FB3CFA6194449A001A5B8D55636643",
+      "contentHashExcludingTimestamp": "37F53C874615E8409F1CAAFFF4989F4A4AC19E5EB00680CD4CAB78D5B0D9CF19",
+      "previousContentHashExcludingTimestamp": "37F53C874615E8409F1CAAFFF4989F4A4AC19E5EB00680CD4CAB78D5B0D9CF19",
+      "substantiveContentUnchanged": true,
+      "status": "timestamp_only_change_on_rerun"
+    }
+  },
+  "outputGenerationStatus": {
+    "primaryOutput": "src/data/processed/company-intelligence-report.json",
+    "primaryOutputFileSha256": "C6120F64270B9F1022E146E06C7F594E548D9D1CCA2B69E349A795CADF4930B6",
+    "primaryOutputContentSha256ExcludingTimestamp": "9A09AB4E5EAC5EC522E5E372FDC5B1146012F05879A51E2AF14A2385BF0BBA7E",
+    "totalObservations": 26,
+    "totalEvidenceReferences": 29,
+    "totalReportSections": 10,
+    "status": "passed"
+  },
+  "correctionsApplied": [
+    "Introduced EvidenceRole 'quality_flagged' and assigned it to S1239 evidence (EVD-020, EVD-021, EVD-022) instead of 'contradicting', preserving primary status and source-verification caveats.",
+    "Introduced EvidenceValueOrigin ('source_reported' | 'derived_from_m2' | 'missing') and derivedValue field so M2-calculated netProfitMarginPercent is stored under derivedValue (reportedValue: null) instead of reportedValue.",
+    "Updated Section 8 evidence filter to include 'quality_flagged' and Section 9 formatting to display [role | valueOrigin] and distinguish source_reported vs derived_from_m2 vs missing values."
+  ],
+  "knownLimitations": [
+    "Missing FY 2020-21 Accounts filing (CF-009): never treated as zero; YoY comparisons across the gap remain unavailable.",
+    "Unresolved unit anomaly CF-011 on S1239 (FY 2023-24): declared values (8.91 revenue, 0.77 profit in lakhs) retained verbatim and labeled quality_flagged pending source verification.",
+    "Chronology anomaly CF-012 (S1102, S1190): unusual loan filing-date ordering documented as a data-quality inconsistency; does not prove fraud or establish transaction dates.",
+    "Evidence references cite normalized M1/M2 JSON filing records; no page numbers, filing sections, or verbatim document excerpts exist in the source dataset."
+  ]
+}
