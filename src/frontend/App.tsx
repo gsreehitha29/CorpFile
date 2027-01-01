@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { DashboardLayout } from './layouts/DashboardLayout.tsx';
+import { ThemeProvider } from './context/ThemeContext.tsx';
+import { ApplicationLayout } from './layouts/ApplicationLayout.tsx';
 import { EvidencePage } from './pages/EvidencePage.tsx';
 import { FilingsPage } from './pages/FilingsPage.tsx';
 import { FinancialPerformancePage } from './pages/FinancialPerformancePage.tsx';
@@ -27,7 +28,10 @@ function readRouteFromHash(): DashboardRoute {
 
 export function App() {
   const [route, setRoute] = useState<DashboardRoute>(() => readRouteFromHash());
-  const [companyName, setCompanyName] = useState<string | undefined>(undefined);
+  const [companyMeta, setCompanyMeta] = useState<{
+    companyName?: string;
+    reportingPeriod?: string;
+  }>({});
 
   useEffect(() => {
     const onHashChange = () => setRoute(readRouteFromHash());
@@ -40,10 +44,15 @@ export function App() {
     apiClient
       .getCompany()
       .then((info) => {
-        if (active) setCompanyName(info.companyName);
+        if (active) {
+          setCompanyMeta({
+            companyName: info.companyName,
+            reportingPeriod: info.reportingPeriod,
+          });
+        }
       })
       .catch(() => {
-        // Error banners are handled directly by each page module.
+        // Error states are surfaced directly inside each module page.
       });
     return () => {
       active = false;
@@ -56,14 +65,21 @@ export function App() {
   };
 
   return (
-    <DashboardLayout activeRoute={route} onNavigate={navigate} companyName={companyName}>
-      {route === 'overview' && <OverviewPage onNavigate={navigate} />}
-      {route === 'financial' && <FinancialPerformancePage />}
-      {route === 'risk' && <RiskAssessmentPage />}
-      {route === 'filings' && <FilingsPage />}
-      {route === 'evidence' && <EvidencePage />}
-      {route === 'report' && <ReportPage />}
-      {route === 'health' && <SystemHealthPage />}
-    </DashboardLayout>
+    <ThemeProvider>
+      <ApplicationLayout
+        activeRoute={route}
+        onNavigate={navigate}
+        companyName={companyMeta.companyName}
+        reportingPeriod={companyMeta.reportingPeriod}
+      >
+        {route === 'overview' && <OverviewPage onNavigate={navigate} />}
+        {route === 'financial' && <FinancialPerformancePage />}
+        {route === 'risk' && <RiskAssessmentPage />}
+        {route === 'filings' && <FilingsPage />}
+        {route === 'evidence' && <EvidencePage />}
+        {route === 'report' && <ReportPage />}
+        {route === 'health' && <SystemHealthPage />}
+      </ApplicationLayout>
+    </ThemeProvider>
   );
 }

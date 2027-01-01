@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ExpandableDetails } from '../components/ExpandableDetails.tsx';
 import { PaginationControls } from '../components/PaginationControls.tsx';
 import { EmptyState, ErrorState, LoadingState } from '../components/StatePanels.tsx';
 import { StatusBadge } from '../components/StatusBadge.tsx';
@@ -111,7 +112,7 @@ export function FilingsTableView({
                       <span>
                         Rev: {formatLakhs(rec.normalizedFinancials.revenue.normalizedValue)} · Prof:{' '}
                         {formatLakhs(rec.normalizedFinancials.profit.normalizedValue)}
-                        <div style={{ color: 'var(--text-muted)', fontSize: '0.74rem' }}>
+                        <div style={{ color: 'var(--text-muted)', fontSize: '0.73rem' }}>
                           Orig: {String(rec.originalFinancialValues.revenue)} /{' '}
                           {String(rec.originalFinancialValues.profit)} {rec.originalFinancialUnit}
                         </div>
@@ -175,20 +176,11 @@ export function FilingsTableView({
               <strong>Revision note:</strong> {selectedFiling.revision.selectionReason}
             </p>
           ) : null}
-          <pre
-            className="mono"
-            style={{
-              marginTop: '0.75rem',
-              padding: '0.75rem',
-              background: '#ffffff',
-              border: '1px solid var(--border)',
-              borderRadius: 'var(--radius-sm)',
-              overflowX: 'auto',
-              fontSize: '0.78rem',
-            }}
-          >
-            {JSON.stringify(selectedFiling.traceability.originalRecord, null, 2)}
-          </pre>
+          <ExpandableDetails label="View raw source JSON record">
+            <pre className="code-block mono">
+              {JSON.stringify(selectedFiling.traceability.originalRecord, null, 2)}
+            </pre>
+          </ExpandableDetails>
         </div>
       ) : null}
     </>

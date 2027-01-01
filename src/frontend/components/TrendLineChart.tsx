@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   splitIntoContiguousSegments,
   type ChartPoint,
@@ -10,27 +11,36 @@ interface TrendLineChartProps {
   points: readonly ChartPoint[];
   strokeColor?: string;
   showZeroLine?: boolean;
+  showValueLabels?: boolean;
+  highlightLosses?: boolean;
   valueFormatter: (val: number) => string;
+  compactFormatter?: (val: number) => string;
 }
 
 /**
- * Responsive SVG line chart that strictly breaks lines across missing periods
- * (e.g. FY 2020-21) and visually highlights quality-flagged points (e.g. CF-011).
+ * Theme-aware interactive SVG line chart that strictly breaks lines across missing
+ * periods (e.g. FY 2020-21), highlights quality-flagged points (CF-011), optionally
+ * shows year-wise inline value labels, and exposes hover tooltips.
  */
 export function TrendLineChart({
   title,
   subtitle,
   unitLabel,
   points,
-  strokeColor = '#2563eb',
+  strokeColor = 'var(--chart-rev)',
   showZeroLine = false,
+  showValueLabels = true,
+  highlightLosses = false,
   valueFormatter,
+  compactFormatter,
 }: TrendLineChartProps) {
+  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+
   const width = 760;
-  const height = 270;
+  const height = 278;
   const padLeft = 72;
   const padRight = 28;
-  const padTop = 26;
+  const padTop = 30;
   const padBottom = 46;
 
   const numericValues = points
@@ -53,8 +63,8 @@ export function TrendLineChart({
     maxVal = Math.max(maxVal, 0);
   }
   const span = maxVal - minVal || 1;
-  const yMin = minVal - span * 0.12;
-  const yMax = maxVal + span * 0.12;
+  const yMin = minVal - span * 0.16;
+  const yMax = maxVal + span * 0.18;
   const ySpan = yMax - yMin || 1;
 
   const innerW = width - padLeft - padRight;
@@ -73,8 +83,10 @@ export function TrendLineChart({
     return { val, y: yFor(val) };
   });
 
+  const hovered = hoverIdx !== null ? points[hoverIdx] : null;
+
   return (
-    <div className="card">
+    <div className="card" style={{ position: 'relative' }}>
       <div className="card-header" style={{ marginBottom: '0.5rem' }}>
         <div>
           <h3 className="card-title">{title}</h3>
@@ -83,10 +95,10 @@ export function TrendLineChart({
         <span className="badge badge-neutral">{unitLabel}</span>
       </div>
 
-      <div className="chart-container">
+      <div className="chart-container" style={{ position: 'relative' }}>
         <svg
           viewBox={`0 0 ${width} ${height}`}
-          style={{ width: '100%', minWidth: '520px', height: 'auto', display: 'block' }}
+          style={{ width: '100%', minWidth: '320px', height: 'auto', display: 'block' }}
           role="img"
           aria-label={title}
         >
@@ -98,7 +110,7 @@ export function TrendLineChart({
                 x2={width - padRight}
                 y1={t.y}
                 y2={t.y}
-                stroke="#e2e8f0"
+                stroke="var(--chart-grid)"
                 strokeWidth="1"
               />
               <text
@@ -106,7 +118,7 @@ export function TrendLineChart({
                 y={t.y + 4}
                 textAnchor="end"
                 fontSize="11"
-                fill="#64748b"
+                fill="var(--chart-axis)"
               >
                 {t.val.toFixed(0)}
               </text>
@@ -120,8 +132,8 @@ export function TrendLineChart({
               x2={width - padRight}
               y1={yFor(0)}
               y2={yFor(0)}
-              stroke="#64748b"
-              strokeWidth="1.25"
+              stroke="var(--chart-zero)"
+              strokeWidth="1.4"
               strokeDasharray="4 4"
             />
           ) : null}
@@ -129,13 +141,17 @@ export function TrendLineChart({
           {/* Missing-year bands (never filled with zero!) */}
           {points.map((p, idx) =>
             p.value === null ? (
-              <g key={`missing-${p.label}`}>
+              <g
+                key={`missing-${p.label}`}
+                onMouseEnter={() => setHoverIdx(idx)}
+                onMouseLeave={() => setHoverIdx(null)}
+              >
                 <line
                   x1={xFor(idx)}
                   x2={xFor(idx)}
                   y1={padTop}
                   y2={height - padBottom}
-                  stroke="#94a3b8"
+                  stroke="var(--chart-missing)"
                   strokeWidth="1.5"
                   strokeDasharray="5 5"
                 />
@@ -144,8 +160,8 @@ export function TrendLineChart({
                   y={padTop + 14}
                   textAnchor="middle"
                   fontSize="10"
-                  fill="#64748b"
-                  fontWeight="600"
+                  fill="var(--chart-axis)"
+                  fontWeight="700"
                 >
                   MISSING
                 </text>
@@ -168,14 +184,14 @@ export function TrendLineChart({
                 d={d}
                 fill="none"
                 stroke={strokeColor}
-                strokeWidth="2.5"
+                strokeWidth="2.6"
                 strokeLinejoin="round"
                 strokeLinecap="round"
               />
             );
           })}
 
-          {/* Data points with native SVG tooltips */}
+          {/* Data points with inline value labels & hover tooltip trigger */}
           {points.map((p, idx) => {
             const x = xFor(idx);
             if (p.value === null) {
@@ -186,7 +202,7 @@ export function TrendLineChart({
                   y={height - 16}
                   textAnchor="middle"
                   fontSize="11"
-                  fill="#94a3b8"
+                  fill="var(--chart-axis)"
                   fontStyle="italic"
                 >
                   {p.label}
@@ -194,36 +210,72 @@ export function TrendLineChart({
               );
             }
             const y = yFor(p.value);
+            const isLoss = highlightLosses && p.value < 0;
+            const dotColor = p.hasWarning
+              ? 'var(--warning-solid)'
+              : isLoss
+                ? 'var(--negative-solid)'
+                : strokeColor;
+            const shortVal = compactFormatter
+              ? compactFormatter(p.value)
+              : p.value.toFixed(Math.abs(p.value) < 20 ? 1 : 0);
+            const labelY = p.value < 0 ? y + 18 : y - 12;
+
             return (
-              <g key={`pt-${p.label}`}>
+              <g
+                key={`pt-${p.label}`}
+                style={{ cursor: 'pointer' }}
+                onMouseEnter={() => setHoverIdx(idx)}
+                onMouseLeave={() => setHoverIdx(null)}
+              >
                 {p.hasWarning ? (
                   <circle
                     cx={x}
                     cy={y}
-                    r={9}
-                    fill="#fef3c7"
-                    stroke="#d97706"
+                    r={10}
+                    fill="var(--warning-bg)"
+                    stroke="var(--warning-solid)"
                     strokeWidth="2"
                   />
                 ) : null}
                 <circle
                   cx={x}
                   cy={y}
-                  r={4.5}
-                  fill={p.hasWarning ? '#d97706' : strokeColor}
-                  stroke="#ffffff"
-                  strokeWidth="1.5"
+                  r={hoverIdx === idx ? 6.5 : 4.8}
+                  fill={dotColor}
+                  stroke="var(--chart-node-stroke)"
+                  strokeWidth="1.7"
                 >
                   <title>
                     {`FY ${p.label}: ${valueFormatter(p.value)} (${p.filingId ?? 'N/A'})${p.hasWarning ? ' — Quality warning (CF-011)' : ''}`}
                   </title>
                 </circle>
+
+                {showValueLabels ? (
+                  <text
+                    x={x}
+                    y={Math.max(13, Math.min(height - padBottom - 4, labelY))}
+                    textAnchor="middle"
+                    fontSize="10"
+                    fontWeight="700"
+                    fill={
+                      p.hasWarning
+                        ? 'var(--warning-fg)'
+                        : isLoss
+                          ? 'var(--negative-fg)'
+                          : 'var(--text-secondary)'
+                    }
+                  >
+                    {shortVal}
+                  </text>
+                ) : null}
+
                 <text
                   x={x}
                   y={height - 16}
                   textAnchor="middle"
                   fontSize="11"
-                  fill={p.hasWarning ? '#b45309' : '#475569'}
+                  fill={p.hasWarning ? 'var(--warning-fg)' : 'var(--chart-axis)'}
                   fontWeight={p.hasWarning ? '700' : '500'}
                 >
                   {p.label}
@@ -232,6 +284,27 @@ export function TrendLineChart({
             );
           })}
         </svg>
+
+        {hovered ? (
+          <div className="chart-tooltip" role="status">
+            <strong>FY {hovered.label}</strong>
+            <div>
+              {hovered.value !== null
+                ? valueFormatter(hovered.value)
+                : 'Missing (no filing)'}
+            </div>
+            {hovered.filingId ? (
+              <div className="mono" style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>
+                Filing: {hovered.filingId}
+              </div>
+            ) : null}
+            {hovered.hasWarning ? (
+              <div style={{ fontSize: '0.73rem', color: 'var(--warning-fg)' }}>
+                CF-011 quality-flagged — verify source
+              </div>
+            ) : null}
+          </div>
+        ) : null}
       </div>
 
       <div className="chart-legend">
@@ -239,8 +312,14 @@ export function TrendLineChart({
           <span className="legend-swatch" style={{ background: strokeColor }} />
           Verified primary filing
         </span>
+        {highlightLosses ? (
+          <span className="legend-item">
+            <span className="legend-swatch" style={{ background: 'var(--negative-solid)' }} />
+            Negative / loss period
+          </span>
+        ) : null}
         <span className="legend-item">
-          <span className="legend-swatch" style={{ background: '#d97706' }} />
+          <span className="legend-swatch" style={{ background: 'var(--warning-solid)' }} />
           Quality-flagged (CF-011 — verify source)
         </span>
         <span className="legend-item">
@@ -248,7 +327,7 @@ export function TrendLineChart({
             style={{
               display: 'inline-block',
               width: '14px',
-              borderTop: '2px dashed #94a3b8',
+              borderTop: '2px dashed var(--chart-missing)',
             }}
           />
           Missing period (line intentionally broken)

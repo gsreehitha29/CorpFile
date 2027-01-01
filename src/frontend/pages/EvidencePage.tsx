@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { DataQualityWarning } from '../components/DataQualityWarning.tsx';
+import { ExpandableDetails } from '../components/ExpandableDetails.tsx';
 import { PaginationControls } from '../components/PaginationControls.tsx';
 import { EmptyState, ErrorState, LoadingState } from '../components/StatePanels.tsx';
 import { StatusBadge } from '../components/StatusBadge.tsx';
@@ -74,8 +76,8 @@ export function EvidenceTableView({
                       <span className="mono">{ref.evidenceId}</span>
                     )}
                   </td>
-                  <td className="mono">{ref.filingId ?? 'Missing'}</td>
-                  <td className="mono">{ref.financialYear ?? '—'}</td>
+                  <td className="mono nowrap">{ref.filingId ?? 'Missing'}</td>
+                  <td className="mono nowrap">{ref.financialYear ?? '—'}</td>
                   <td className="mono">{ref.metricOrFieldName}</td>
                   <td className="mono">
                     {ref.valueOrigin === 'source_reported' && ref.reportedValue !== null
@@ -125,33 +127,38 @@ export function EvidenceTableView({
       {selectedEvidence ? (
         <div className="detail-panel">
           <strong>Evidence Reference — {selectedEvidence.evidenceId}</strong>
-          <div className="detail-grid">
-            <div className="detail-kv">
-              <div className="k">Source Reference</div>
-              <div className="mono">{selectedEvidence.sourceRecordReference}</div>
-            </div>
-            <div className="detail-kv">
-              <div className="k">Citation Precision</div>
-              <div>{formatLabel(selectedEvidence.citationPrecision)}</div>
-            </div>
-            <div className="detail-kv">
-              <div className="k">Normalized Value (Lakhs)</div>
-              <div className="mono">
-                {selectedEvidence.normalizedValueLakhs ?? 'N/A'}
+          <ExpandableDetails
+            label="View full source reference & explanation"
+            defaultExpanded
+          >
+            <div className="detail-grid" style={{ marginTop: 0 }}>
+              <div className="detail-kv">
+                <div className="k">Source Reference</div>
+                <div className="mono">{selectedEvidence.sourceRecordReference}</div>
+              </div>
+              <div className="detail-kv">
+                <div className="k">Citation Precision</div>
+                <div>{formatLabel(selectedEvidence.citationPrecision)}</div>
+              </div>
+              <div className="detail-kv">
+                <div className="k">Normalized Value (Lakhs)</div>
+                <div className="mono">
+                  {selectedEvidence.normalizedValueLakhs ?? 'N/A'}
+                </div>
+              </div>
+              <div className="detail-kv">
+                <div className="k">Related Observations</div>
+                <div className="mono">
+                  {selectedEvidence.relatedObservationIds.join(', ') || 'None'}
+                </div>
               </div>
             </div>
-            <div className="detail-kv">
-              <div className="k">Related Observations</div>
-              <div className="mono">
-                {selectedEvidence.relatedObservationIds.join(', ') || 'None'}
-              </div>
-            </div>
-          </div>
-          {selectedEvidence.note ? (
-            <p style={{ margin: '0.65rem 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-              {selectedEvidence.note}
-            </p>
-          ) : null}
+            {selectedEvidence.note ? (
+              <p style={{ margin: '0.7rem 0 0', color: 'var(--text-secondary)' }}>
+                {selectedEvidence.note}
+              </p>
+            ) : null}
+          </ExpandableDetails>
         </div>
       ) : null}
     </>
@@ -204,14 +211,13 @@ export function EvidencePage() {
 
   return (
     <>
-      <div className="callout callout-info">
-        <strong>Evidence Semantics:</strong>{' '}
-        <strong>Source Reported</strong> values come directly from normalized filing records.{' '}
+      <DataQualityWarning title="Evidence Semantics" tone="info">
+        <strong>Source Reported</strong> values originate directly from normalized filing records.{' '}
         <strong>Derived From M2</strong> metrics (net profit margin) are calculated by M2 and are
         never presented as source-reported values. <strong>Quality Flagged</strong> entries (such as{' '}
         <span className="mono">S1239</span> / <span className="mono">CF-011</span>) remain primary
         records pending source verification.
-      </div>
+      </DataQualityWarning>
 
       <section className="card">
         <div className="filters-bar">

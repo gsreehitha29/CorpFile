@@ -1,6 +1,14 @@
-import { KpiCard } from '../components/KpiCard.tsx';
+import { DataQualityWarning } from '../components/DataQualityWarning.tsx';
+import { ExpandableDetails } from '../components/ExpandableDetails.tsx';
+import { KeyFindingsList } from '../components/KeyFindingsList.tsx';
+import { MetricCard } from '../components/MetricCard.tsx';
+import { RiskScoreDisplay } from '../components/RiskScoreDisplay.tsx';
+import { SectionCard } from '../components/SectionCard.tsx';
 import { ErrorState, LoadingState } from '../components/StatePanels.tsx';
 import { StatusBadge } from '../components/StatusBadge.tsx';
+import { DonutChart } from '../components/charts/DonutChart.tsx';
+import { HorizontalRiskBarChart } from '../components/charts/HorizontalRiskBarChart.tsx';
+import { extractRiskDistribution } from '../components/charts/chartUtils.ts';
 import { useApiResource } from '../hooks/useApiResource.ts';
 import { apiClient } from '../services/apiClient.ts';
 import type {
@@ -21,33 +29,69 @@ export function RiskAssessmentView({
   categories,
   assessment,
 }: RiskAssessmentViewProps) {
+  const distribution = extractRiskDistribution(categories.categories);
+
   return (
     <>
-      <div className="kpi-grid">
-        <KpiCard
+      <section className="hero-card">
+        <div>
+          <div className="hero-eyebrow">Deterministic M3 Risk Framework</div>
+          <h2 className="hero-company">
+            {formatLabel(summary.overallRiskClassification)} Overall Risk
+          </h2>
+          <p className="hero-meta">
+            Company Financial Health:{' '}
+            <strong>{formatLabel(summary.financialHealthClassification)}</strong> · 6 risk categories
+            aggregated via weighted ordinal scoring
+          </p>
+          <KeyFindingsList items={summary.mainRiskObservations.slice(0, 3)} />
+          <ExpandableDetails label="View detailed explanation">
+            <p style={{ margin: '0 0 0.55rem' }}>{summary.explanation}</p>
+            <p style={{ margin: '0 0 0.55rem', color: 'var(--text-muted)' }}>
+              {assessment.overallRiskAssessment.aggregationMethodology}
+            </p>
+            <KeyFindingsList items={summary.mainRiskObservations} />
+          </ExpandableDetails>
+        </div>
+
+        <RiskScoreDisplay
+          classification={summary.overallRiskClassification}
+          score={summary.compositeScore}
+          caption="Composite Score (M3)"
+        />
+      </section>
+
+      {/* Primary Risk Visualizations */}
+      <div className="grid-2">
+        <HorizontalRiskBarChart categories={categories.categories} />
+        <DonutChart
+          title="Risk Category Distribution"
+          subtitle="Count of the 6 M3 categories by actual classification level."
+          centerLabel="Categories"
+          slices={distribution}
+        />
+      </div>
+
+      <div className="kpi-grid-4">
+        <MetricCard
           label="Overall Risk Classification"
           value={formatLabel(summary.overallRiskClassification)}
-          subtext="Weighted ordinal summary of the 6 categories below."
-          badge={
-            <StatusBadge
-              label="M3"
-              tone={getRiskTone(summary.overallRiskClassification)}
-            />
-          }
+          subtext="6-category heuristic summary"
+          badge={<StatusBadge label="M3" tone={getRiskTone(summary.overallRiskClassification)} />}
         />
-        <KpiCard
-          label="Composite Score"
+        <MetricCard
+          label="Composite Risk Score"
           value={
             summary.compositeScore !== null
               ? `${summary.compositeScore.toFixed(2)} / 100`
               : 'Insufficient Data'
           }
-          subtext="Heuristic analytical scale — NOT a probability of default or credit score."
+          subtext="NOT a probability of default"
         />
-        <KpiCard
+        <MetricCard
           label="Company Financial Health"
           value={formatLabel(summary.financialHealthClassification)}
-          subtext="Balances historical strengths against losses & data gaps."
+          subtext="Strengths vs losses & gaps"
           badge={
             <StatusBadge
               label="Health"
@@ -55,44 +99,27 @@ export function RiskAssessmentView({
             />
           }
         />
-        <KpiCard
+        <MetricCard
           label="Warning Indicators"
           value={assessment.riskIndicators.length}
-          subtext="Observable signals only; not proof of insolvency or default."
+          subtext="Observable signals only"
         />
       </div>
 
-      <section className="card">
-        <div className="card-header">
-          <h3 className="card-title">Risk Aggregation Explanation</h3>
-        </div>
-        <p style={{ margin: 0, fontSize: '0.89rem', color: 'var(--text-secondary)' }}>
-          {summary.explanation}
-        </p>
-        <p style={{ margin: '0.6rem 0 0', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-          {assessment.overallRiskAssessment.aggregationMethodology}
-        </p>
-      </section>
-
+      {/* Six Risk Category Cards */}
       <div className="grid-2">
         {categories.categories.map((cat) => (
-          <section className="card" key={cat.category}>
-            <div className="card-header">
-              <div>
-                <h3 className="card-title">{formatLabel(cat.category)}</h3>
-                <p className="card-subtitle">{cat.categoryDefinition}</p>
-              </div>
+          <SectionCard
+            key={cat.category}
+            title={formatLabel(cat.category)}
+            right={
               <StatusBadge
                 label={formatLabel(cat.classification)}
                 tone={getRiskTone(cat.classification)}
               />
-            </div>
-
-            <p style={{ margin: '0 0 0.75rem', fontSize: '0.87rem', color: 'var(--text-secondary)' }}>
-              {cat.explanation}
-            </p>
-
-            <div className="detail-grid" style={{ marginBottom: '0.75rem' }}>
+            }
+          >
+            <div className="detail-grid" style={{ marginTop: 0, marginBottom: '0.7rem' }}>
               <div className="detail-kv">
                 <div className="k">Ordinal Score</div>
                 <div className="mono">{cat.ordinalScore ?? 'N/A'}</div>
@@ -121,21 +148,30 @@ export function RiskAssessmentView({
               </div>
             ) : null}
 
-            {cat.supportingEvidenceIds.length > 0 ? (
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                Evidence IDs:{' '}
-                <span className="mono">{cat.supportingEvidenceIds.join(', ')}</span>
-              </div>
-            ) : null}
-          </section>
+            <ExpandableDetails label="View detailed explanation">
+              <p style={{ margin: '0 0 0.55rem' }}>{cat.explanation}</p>
+              <p style={{ margin: '0 0 0.55rem', color: 'var(--text-muted)' }}>
+                <strong>Scope:</strong> {cat.categoryDefinition}
+              </p>
+              {cat.supportingEvidenceIds.length > 0 ? (
+                <div style={{ fontSize: '0.78rem', marginBottom: '0.45rem' }}>
+                  <strong>Evidence IDs:</strong>{' '}
+                  <span className="mono">{cat.supportingEvidenceIds.join(', ')}</span>
+                </div>
+              ) : null}
+              {cat.limitations.length > 0 ? (
+                <KeyFindingsList items={cat.limitations} />
+              ) : null}
+            </ExpandableDetails>
+          </SectionCard>
         ))}
       </div>
 
-      <section className="card">
-        <div className="card-header">
-          <h3 className="card-title">Observable Distress Warning Indicators</h3>
-          <StatusBadge label="Non-predictive" tone="info" />
-        </div>
+      <SectionCard
+        title="Observable Distress Warning Indicators"
+        subtitle="Non-predictive signals derived from available revenue, profit, and margin filings."
+        right={<StatusBadge label="Non-predictive" tone="info" />}
+      >
         <div className="table-wrap">
           <table>
             <thead>
@@ -150,7 +186,7 @@ export function RiskAssessmentView({
             <tbody>
               {assessment.riskIndicators.map((ind) => (
                 <tr key={ind.indicatorId}>
-                  <td className="mono">{ind.indicatorId}</td>
+                  <td className="mono nowrap">{ind.indicatorId}</td>
                   <td>
                     <strong>{ind.indicatorName}</strong>
                   </td>
@@ -160,12 +196,13 @@ export function RiskAssessmentView({
                       tone={getRiskTone(ind.severity)}
                     />
                   </td>
-                  <td className="mono">{ind.relatedFinancialYears.join(', ')}</td>
+                  <td className="mono nowrap">{ind.relatedFinancialYears.join(', ')}</td>
                   <td style={{ fontSize: '0.84rem' }}>
                     <div>{ind.evidence}</div>
                     {ind.relatedM1IssueIds.length > 0 ? (
-                      <div style={{ marginTop: '0.25rem', color: '#92400e' }}>
-                        Caveat: Tied to {ind.relatedM1IssueIds.join(', ')} — not proof of business failure.
+                      <div style={{ marginTop: '0.25rem', color: 'var(--warning-fg)' }}>
+                        Caveat: Tied to {ind.relatedM1IssueIds.join(', ')} — not proof of business
+                        failure.
                       </div>
                     ) : null}
                   </td>
@@ -174,19 +211,20 @@ export function RiskAssessmentView({
             </tbody>
           </table>
         </div>
-      </section>
+      </SectionCard>
 
-      <div className="callout callout-info">
-        <strong>Important Scope Limitations</strong>
-        <ul className="bullet-list" style={{ marginTop: '0.45rem' }}>
-          {summary.importantLimitations.map((lim) => (
-            <li key={lim.limitationId}>
-              <strong>{lim.relatedM1IssueId ?? formatLabel(lim.category)}:</strong>{' '}
-              {lim.description}
-            </li>
-          ))}
-        </ul>
-      </div>
+      <DataQualityWarning title="Important Scope Limitations" tone="info">
+        <ExpandableDetails label={`View all scope limitations (${summary.importantLimitations.length})`}>
+          <KeyFindingsList
+            items={summary.importantLimitations.map((lim) => (
+              <span>
+                <strong>{lim.relatedM1IssueId ?? formatLabel(lim.category)}:</strong>{' '}
+                {lim.description}
+              </span>
+            ))}
+          />
+        </ExpandableDetails>
+      </DataQualityWarning>
     </>
   );
 }

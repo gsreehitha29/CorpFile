@@ -3,7 +3,22 @@ import type { AddressInfo } from 'node:net';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createCorpFileApp } from '../api/app.ts';
+import { ComparisonBarChart } from '../frontend/components/charts/ComparisonBarChart.tsx';
+import { DivergingBarChart } from '../frontend/components/charts/DivergingBarChart.tsx';
+import { DonutChart } from '../frontend/components/charts/DonutChart.tsx';
+import { HorizontalRiskBarChart } from '../frontend/components/charts/HorizontalRiskBarChart.tsx';
+import {
+  extractEvidenceOriginDistribution,
+  extractEvidenceRoleDistribution,
+  extractRevenueGrowthSeries,
+  extractRiskDistribution,
+} from '../frontend/components/charts/chartUtils.ts';
+import { ExpandableDetails } from '../frontend/components/ExpandableDetails.tsx';
+import { RiskScoreDisplay } from '../frontend/components/RiskScoreDisplay.tsx';
 import { EmptyState, ErrorState } from '../frontend/components/StatePanels.tsx';
+import { ThemeToggle } from '../frontend/components/ThemeToggle.tsx';
+import { ThemeProvider } from '../frontend/context/ThemeContext.tsx';
+import { TopHeader } from '../frontend/layouts/TopHeader.tsx';
 import { EvidenceTableView } from '../frontend/pages/EvidencePage.tsx';
 import { FilingsTableView } from '../frontend/pages/FilingsPage.tsx';
 import { FinancialPerformanceView } from '../frontend/pages/FinancialPerformancePage.tsx';
@@ -95,7 +110,7 @@ describe('M6 Frontend — API client, chart gaps, and dashboard module rendering
     expect(html).toContain('Tarangini Packaging Private Limited');
     expect(html).toContain('Mixed With Concerns');
     expect(html).toContain('Moderate');
-    expect(html).toContain('45.0/100');
+    expect(html).toContain('45 / 100');
     expect(html).toContain('NOT a credit score or probability of default');
     expect(html).toContain('2020-21');
     expect(html).toContain('CF-011');
@@ -179,15 +194,204 @@ describe('M6 Frontend — API client, chart gaps, and dashboard module rendering
     expect(emptyHtml).toContain('No matching evidence references');
   });
 
-  it('renders Report viewer with all 10 M4 sections and evidence references', async () => {
+  it('renders Report viewer with concise findings by default and full original content expandable', async () => {
     const report = await client.getReport();
-    const html = renderToStaticMarkup(
-      <ReportViewer report={report} activeSection={report.reportSections[0]} />,
+    const section = report.reportSections[0];
+
+    const collapsedHtml = renderToStaticMarkup(
+      <ReportViewer report={report} activeSection={section} />,
     );
-    expect(html).toContain('M4 Report Sections (10)');
-    expect(html).toContain('Executive Summary');
-    expect(html).toContain('Filing-Level Evidence References');
-    expect(html).toContain('EVD-001');
+    expect(collapsedHtml).toContain('M4 Report Sections (10)');
+    expect(collapsedHtml).toContain('Executive Summary');
+    expect(collapsedHtml).toContain('Key Findings');
+    expect(collapsedHtml).toContain('Positive: Consistent profitability across majority of reliable years');
+    expect(collapsedHtml).toContain('aria-expanded="false"');
+    expect(collapsedHtml).toContain('View detailed explanation');
+
+    const expandedHtml = renderToStaticMarkup(
+      <ReportViewer
+        report={report}
+        activeSection={section}
+        defaultDetailsExpanded
+      />,
+    );
+    expect(expandedHtml).toContain('aria-expanded="true"');
+    expect(expandedHtml).toContain('Hide detailed explanation');
+    expect(expandedHtml).toContain('EVD-001');
+    // Every original M4 content item stays intact when expanded
+    for (const item of section.contentItems) {
+      expect(expandedHtml).toContain(item.slice(0, 40));
+    }
+  });
+
+  it('renders ThemeToggle, TopHeader company name, RiskScoreDisplay, and ExpandableDetails accessibly', () => {
+    const darkToggle = renderToStaticMarkup(
+      <ThemeProvider initialTheme="dark">
+        <ThemeToggle />
+      </ThemeProvider>,
+    );
+    expect(darkToggle).toContain('Switch to light theme');
+    expect(darkToggle).toContain('aria-pressed="false"');
+
+    const lightToggle = renderToStaticMarkup(
+      <ThemeProvider initialTheme="light">
+        <ThemeToggle />
+      </ThemeProvider>,
+    );
+    expect(lightToggle).toContain('Switch to dark theme');
+    expect(lightToggle).toContain('aria-pressed="true"');
+
+    const headerHtml = renderToStaticMarkup(
+      <ThemeProvider initialTheme="dark">
+        <TopHeader
+          companyName="Tarangini Packaging Private Limited"
+          reportingPeriod="FY 2016-17 to FY 2024-25"
+          onToggleMenu={() => undefined}
+        />
+      </ThemeProvider>,
+    );
+    expect(headerHtml).toContain('Tarangini Packaging Private Limited');
+    expect(headerHtml).toContain('data-testid="header-company-name"');
+
+    const gaugeHtml = renderToStaticMarkup(
+      <RiskScoreDisplay classification="moderate" score={45} />,
+    );
+    expect(gaugeHtml).toContain('45');
+    expect(gaugeHtml).toContain('/ 100');
+    expect(gaugeHtml).toContain('Moderate');
+    expect(gaugeHtml).toContain('NOT a credit score or probability of default');
+
+    const closedDetails = renderToStaticMarkup(
+      <ExpandableDetails label="View details">
+        <p>Detailed M2 text</p>
+      </ExpandableDetails>,
+    );
+    expect(closedDetails).toContain('aria-expanded="false"');
+    expect(closedDetails).not.toContain('Detailed M2 text');
+
+    const openDetails = renderToStaticMarkup(
+      <ExpandableDetails label="View details" defaultExpanded>
+        <p>Detailed M2 text</p>
+      </ExpandableDetails>,
+    );
+    expect(openDetails).toContain('aria-expanded="true"');
+    expect(openDetails).toContain('Detailed M2 text');
+  });
+
+  it('extracts M2 revenue growth series verbatim, preserves gaps, and renders Charts A-E, Risk Bars, and Donuts', async () => {
+    const [overview, trends, categories, report] = await Promise.all([
+      client.getFinancialOverview(),
+      client.getFinancialTrends(),
+      client.getRiskCategories(),
+      client.getReport(),
+    ]);
+
+    // M2 revenue growth series verbatim
+    const growthSeries = extractRevenueGrowthSeries(overview, trends);
+    expect(growthSeries).toHaveLength(9);
+    expect(growthSeries.find((g) => g.label === '2020-21')).toMatchObject({
+      value: null,
+      displayLabel: 'Missing',
+    });
+    expect(growthSeries.find((g) => g.label === '2021-22')).toMatchObject({
+      value: null,
+      displayLabel: 'N/A',
+    });
+    expect(growthSeries.find((g) => g.label === '2023-24')).toMatchObject({
+      hasWarning: true,
+      isExtremeBaselineDistorted: false,
+    });
+    expect(growthSeries.find((g) => g.label === '2024-25')).toMatchObject({
+      hasWarning: true,
+      isExtremeBaselineDistorted: true,
+    });
+
+    // DivergingBarChart renders capped extreme bar, MISSING gap, and tooltips
+    const growthHtml = renderToStaticMarkup(
+      <DivergingBarChart
+        title="Revenue Growth"
+        unitLabel="Percent (%)"
+        points={growthSeries.map((g) => ({
+          label: g.label,
+          value: g.value,
+          status: g.hasWarning ? 'affected_by_data_quality_issue' : 'calculated',
+          hasWarning: g.hasWarning,
+          filingId: g.filingId,
+          displayLabel: g.displayLabel,
+        }))}
+        visualCapAbs={500}
+        valueFormatter={(v) => `${v.toFixed(2)}%`}
+      />,
+    );
+    expect(growthHtml).toContain('CAPPED');
+    expect(growthHtml).toContain('Missing');
+    expect(growthHtml).toContain('CF-011 quality-flagged');
+    expect(growthHtml).toContain('12521.8%');
+
+    // ComparisonBarChart dual independent panels + RECOVERY marker
+    const compHtml = renderToStaticMarkup(<ComparisonBarChart overview={overview} />);
+    expect(compHtml).toContain('Revenue Panel');
+    expect(compHtml).toContain('Profit &amp; Loss Panel');
+    expect(compHtml).toContain('RECOVERY');
+    expect(compHtml).toContain('MISSING');
+
+    // HorizontalRiskBarChart renders all 6 M3 categories
+    const riskBarHtml = renderToStaticMarkup(
+      <HorizontalRiskBarChart categories={categories.categories} />,
+    );
+    expect(riskBarHtml).toContain('Profitability');
+    expect(riskBarHtml).toContain('Revenue Stability');
+    expect(riskBarHtml).toContain('Performance Deterioration');
+    expect(riskBarHtml).toContain('Financial Distress');
+    expect(riskBarHtml).toContain('Data Reliability');
+    expect(riskBarHtml).toContain('Reporting Disclosure');
+
+    // Risk & Evidence Donut distributions strictly match API counts
+    const riskDist = extractRiskDistribution(categories.categories);
+    expect(riskDist.reduce((sum, s) => sum + s.count, 0)).toBe(6);
+
+    const roleDist = extractEvidenceRoleDistribution(report.evidenceReferences);
+    expect(roleDist.reduce((sum, s) => sum + s.count, 0)).toBe(29);
+    expect(roleDist.find((s) => s.label === 'Quality Flagged')?.count).toBe(3);
+
+    const originDist = extractEvidenceOriginDistribution(report.evidenceReferences);
+    expect(originDist.reduce((sum, s) => sum + s.count, 0)).toBe(29);
+    expect(originDist.find((s) => s.label === 'Derived From M2')?.count).toBe(8);
+
+    const donutHtml = renderToStaticMarkup(
+      <DonutChart title="Evidence Roles" centerLabel="Evidence" slices={roleDist} />,
+    );
+    expect(donutHtml).toContain('29');
+    expect(donutHtml).toContain('Quality Flagged');
+
+    // FinancialPerformanceView renders Charts A through E
+    const fpHtml = renderToStaticMarkup(
+      <FinancialPerformanceView overview={overview} trends={trends} />,
+    );
+    expect(fpHtml).toContain('Chart A');
+    expect(fpHtml).toContain('Chart B');
+    expect(fpHtml).toContain('Chart C');
+    expect(fpHtml).toContain('Chart D');
+    expect(fpHtml).toContain('Revenue vs. Net Profit');
+
+    // Visual-first report section embeds risk charts & evidence donuts
+    const riskSection = report.reportSections.find(
+      (s) => s.sectionId === 'financial-risk-assessment',
+    )!;
+    const riskReportHtml = renderToStaticMarkup(
+      <ReportViewer report={report} activeSection={riskSection} />,
+    );
+    expect(riskReportHtml).toContain('Risk Category Comparison');
+    expect(riskReportHtml).toContain('Risk Classification Distribution');
+
+    const evSection = report.reportSections.find(
+      (s) => s.sectionId === 'filing-level-evidence-references',
+    )!;
+    const evReportHtml = renderToStaticMarkup(
+      <ReportViewer report={report} activeSection={evSection} />,
+    );
+    expect(evReportHtml).toContain('Evidence Role Breakdown');
+    expect(evReportHtml).toContain('Value Origin Breakdown');
   });
 
   it('renders System Health showing API online and M1-M4 sources validated', async () => {

@@ -1,4 +1,5 @@
-import { KpiCard } from '../components/KpiCard.tsx';
+import { MetricCard } from '../components/MetricCard.tsx';
+import { SectionCard } from '../components/SectionCard.tsx';
 import { ErrorState, LoadingState } from '../components/StatePanels.tsx';
 import { StatusBadge } from '../components/StatusBadge.tsx';
 import { useApiResource } from '../hooks/useApiResource.ts';
@@ -22,7 +23,7 @@ export function SystemHealthView({
   return (
     <>
       <div className="kpi-grid">
-        <KpiCard
+        <MetricCard
           label="M5 API Status"
           value={apiHealth.status.toUpperCase()}
           subtext={`Version ${apiHealth.apiVersion}`}
@@ -32,11 +33,12 @@ export function SystemHealthView({
               tone={apiHealth.status === 'ok' ? 'positive' : 'negative'}
             />
           }
+          accent
         />
         {(['M1', 'M2', 'M3', 'M4'] as const).map((milestone) => {
           const ok = dataHealth.milestones[milestone];
           return (
-            <KpiCard
+            <MetricCard
               key={milestone}
               label={`${milestone} Data Outputs`}
               value={ok ? 'Healthy' : 'Unavailable'}
@@ -52,20 +54,17 @@ export function SystemHealthView({
         })}
       </div>
 
-      <section className="card">
-        <div className="card-header">
-          <div>
-            <h3 className="card-title">Source Dataset Validation Matrix</h3>
-            <p className="card-subtitle">
-              Live checks executed by <span className="mono">GET /api/v1/health/data</span>.
-            </p>
-          </div>
-          {onRefresh ? (
+      <SectionCard
+        title="Source Dataset Validation Matrix"
+        subtitle="Live readability and schema validation reported by GET /api/v1/health/data."
+        right={
+          onRefresh ? (
             <button className="btn" onClick={onRefresh}>
               Re-check health
             </button>
-          ) : null}
-        </div>
+          ) : null
+        }
+      >
         <div className="table-wrap">
           <table>
             <thead>
@@ -111,7 +110,7 @@ export function SystemHealthView({
             </tbody>
           </table>
         </div>
-      </section>
+      </SectionCard>
     </>
   );
 }
