@@ -66,8 +66,7 @@ export function RiskAssessmentView({
 
         <RiskScoreDisplay
           classification={summary.overallRiskClassification}
-          score={summary.compositeScore}
-          caption="Composite Score"
+          caption="Overall Financial Risk"
         />
       </section>
 
@@ -90,13 +89,9 @@ export function RiskAssessmentView({
           badge={<StatusBadge label="Rating" tone={getRiskTone(summary.overallRiskClassification)} />}
         />
         <MetricCard
-          label="Composite Score"
-          value={
-            summary.compositeScore !== null
-              ? `${summary.compositeScore.toFixed(0)} / 100`
-              : 'Limited Data'
-          }
-          subtext="Not a credit score or default probability"
+          label="Assessment Basis"
+          value="6 Areas"
+          subtext="Performance & reporting reliability"
         />
         <MetricCard
           label="Financial Health"
@@ -129,8 +124,8 @@ export function RiskAssessmentView({
               />
             }
           >
-            <p style={{ margin: '0 0 0.65rem', fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-              <strong>Reason:</strong> {getShortRiskReason(cat.explanation)}
+            <p style={{ margin: '0 0 0.65rem', fontSize: '0.88rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+              <strong>Summary:</strong> {getShortRiskReason(cat.explanation, cat.category)}
             </p>
 
             {cat.supportingFilingIds.length > 0 ? (

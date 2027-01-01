@@ -335,9 +335,12 @@ export function FilingsTableView({
   );
 }
 
+const MAX_SEARCH_LENGTH = 100;
+
 export function FilingsPage() {
   const [searchInput, setSearchInput] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
+  const [searchValidationError, setSearchValidationError] = useState<string | null>(null);
   const [financialYear, setFinancialYear] = useState('');
   const [filingType, setFilingType] = useState('');
   const [recordType, setRecordType] = useState('');
@@ -347,8 +350,14 @@ export function FilingsPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   useEffect(() => {
+    const trimmed = searchInput.trim();
+    if (trimmed.length > MAX_SEARCH_LENGTH) {
+      setSearchValidationError(`Search must be ${MAX_SEARCH_LENGTH} characters or fewer.`);
+      return;
+    }
+    setSearchValidationError(null);
     const timer = setTimeout(() => {
-      setDebouncedQuery(searchInput.trim());
+      setDebouncedQuery(trimmed);
     }, 250);
     return () => clearTimeout(timer);
   }, [searchInput]);
@@ -400,13 +409,24 @@ export function FilingsPage() {
             <input
               id="f-search"
               type="search"
+              maxLength={MAX_SEARCH_LENGTH}
               placeholder="e.g. s1081, S108, Meera, Farah, Sample Bank"
               value={searchInput}
               onChange={(e) => {
-                setSearchInput(e.target.value);
+                const next = e.target.value;
+                if (next.length > MAX_SEARCH_LENGTH) {
+                  setSearchValidationError(
+                    `Search must be ${MAX_SEARCH_LENGTH} characters or fewer.`,
+                  );
+                  setSearchInput(next.slice(0, MAX_SEARCH_LENGTH));
+                } else {
+                  setSearchValidationError(null);
+                  setSearchInput(next);
+                }
                 setPage(1);
               }}
               aria-label="Search company filings"
+              aria-describedby="f-search-hint"
             />
             {searchInput ? (
               <button
@@ -415,6 +435,7 @@ export function FilingsPage() {
                 onClick={() => {
                   setSearchInput('');
                   setDebouncedQuery('');
+                  setSearchValidationError(null);
                   setPage(1);
                 }}
                 aria-label="Clear search"
@@ -423,6 +444,13 @@ export function FilingsPage() {
               </button>
             ) : null}
           </div>
+          <span
+            id="f-search-hint"
+            className={`search-hint ${searchValidationError || searchInput.length >= 90 ? 'search-hint-warn' : ''}`}
+          >
+            {searchValidationError ??
+              `Up to ${MAX_SEARCH_LENGTH} characters${searchInput.length > 0 ? ` (${searchInput.length}/${MAX_SEARCH_LENGTH})` : ''}`}
+          </span>
         </div>
         <div className="filter-field">
           <label htmlFor="f-fy">Financial Year</label>

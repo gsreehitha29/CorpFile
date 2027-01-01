@@ -266,6 +266,27 @@ describe('M5 CorpFile Company Intelligence API', () => {
     const noneBody = await none.json();
     expect(noneBody.data.items).toEqual([]);
     expect(noneBody.data.pagination.totalMatchingRecords).toBe(0);
+
+    // Search length validation: empty, 100 chars, 101 chars, 2000 chars
+    const emptyQ = await fetch(`${baseUrl}/api/v1/filings?q=`);
+    expect(emptyQ.status).toBe(200);
+    expect((await emptyQ.json()).data.pagination.totalMatchingRecords).toBe(18);
+
+    const exact100 = await fetch(`${baseUrl}/api/v1/filings?q=${'a'.repeat(100)}`);
+    expect(exact100.status).toBe(200);
+    expect((await exact100.json()).data.items).toEqual([]);
+
+    const over101 = await fetch(`${baseUrl}/api/v1/filings?q=${'a'.repeat(101)}`);
+    expect(over101.status).toBe(400);
+    const over101Body = await over101.json();
+    expect(over101Body.error.code).toBe('INVALID_QUERY_PARAM');
+    expect(over101Body.error.message).toBe('Search must be 100 characters or fewer.');
+
+    const over2000 = await fetch(`${baseUrl}/api/v1/filings?q=${'x'.repeat(2000)}`);
+    expect(over2000.status).toBe(400);
+    const over2000Body = await over2000.json();
+    expect(over2000Body.error.code).toBe('INVALID_QUERY_PARAM');
+    expect(over2000Body.error.message).toBe('Search must be 100 characters or fewer.');
   });
 
   it('evidence endpoints preserve quality_flagged and derived_from_m2 semantics', async () => {

@@ -135,7 +135,6 @@ export function OverviewView({
 
         <RiskScoreDisplay
           classification={company.overallRiskClassification}
-          score={company.compositeScore}
           caption="Overall Financial Risk"
         />
       </section>
@@ -183,12 +182,8 @@ export function OverviewView({
         />
         <MetricCard
           label="Overall Financial Risk"
-          value={
-            company.compositeScore !== null
-              ? `${company.compositeScore.toFixed(0)} / 100`
-              : 'Not available'
-          }
-          subtext={formatLabel(company.overallRiskClassification)}
+          value={formatLabel(company.overallRiskClassification)}
+          subtext="Six performance & reliability areas"
           badge={
             <StatusBadge
               label="Risk Rating"

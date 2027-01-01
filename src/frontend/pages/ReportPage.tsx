@@ -131,8 +131,8 @@ export function ReportViewer({
               />
               <MetricCard
                 label="Overall Financial Risk"
-                value={`${formatLabel(report.executiveSummary.overallRiskClassificationFromM3)} (${report.executiveSummary.compositeScoreFromM3 ?? '—'}/100)`}
-                subtext="Rules-based assessment · Not a credit score"
+                value={formatLabel(report.executiveSummary.overallRiskClassificationFromM3)}
+                subtext="Six areas · Not a credit score"
               />
               <MetricCard
                 label="Reported / Expected FYs"
@@ -273,7 +273,6 @@ export function ReportViewer({
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1rem' }}>
             <RiskScoreDisplay
               classification={report.executiveSummary.overallRiskClassificationFromM3}
-              score={report.executiveSummary.compositeScoreFromM3}
               caption="Final Financial Risk Summary"
             />
           </div>

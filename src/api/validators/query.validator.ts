@@ -109,12 +109,18 @@ export function validateSafeIdentifier(raw: string, label: string): string {
   return trimmed;
 }
 
+export const MAX_SEARCH_QUERY_LENGTH = 100;
+
 export function validateFilingFilters(params: URLSearchParams): FilingFilterParams {
   const pagination = validatePagination(params);
   const qRaw = params.get('q');
   const qTrimmed = qRaw !== null ? qRaw.trim() : '';
-  if (qTrimmed.length > 100) {
-    throw new ApiError(400, 'INVALID_QUERY_PARAM', 'Search query is too long.');
+  if (qTrimmed.length > MAX_SEARCH_QUERY_LENGTH) {
+    throw new ApiError(
+      400,
+      'INVALID_QUERY_PARAM',
+      `Search must be ${MAX_SEARCH_QUERY_LENGTH} characters or fewer.`,
+    );
   }
   const q = qTrimmed !== '' ? qTrimmed : undefined;
   const fyRaw = parseOptionalString(params.get('financialYear'), 'financialYear');

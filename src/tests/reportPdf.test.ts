@@ -7,6 +7,7 @@ import {
   buildReportPdfFilename,
   generateReportPdf,
 } from '../services/api/reportPdfService.ts';
+import { sanitizeCustomerText } from '../utils/businessPresentation.ts';
 import type { CompanyIntelligenceReport } from '../services/companyIntelligence/companyIntelligence.types.ts';
 
 /**
@@ -172,29 +173,50 @@ describe('M8 Executive Summary PDF Export Service', () => {
       lastPos = pos;
     }
 
-    // Core figures & M3 classifications
+    // Core figures, classifications & plain-language explanations
     for (const token of [
-      '1124.60',
+      '1,124.60',
       '102.30',
       '8.91',
       '0.77',
-      '45/100',
-      'MixedWithConcerns',
+      '-INR3.10L',
+      'Mixedfinancialperformance',
       'Moderate',
       '2020-21',
       'Missing',
-      'CF-009',
-      'CF-011',
-      'CF-012',
       'S1171',
       'S1166',
-      'source_reported',
-      'derived_from_m2',
-      'quality_flagged',
-      'superseded',
+      'S1239',
+      'S1266',
+      'Notreliablycomparable',
+      'reportingunitsmaynotbecomparable',
+      'unexpectedorder',
+      'notbeinterpretedasevidenceofmisconduct',
+      'Reported',
+      'Calculated',
+      'Verifyunit',
+      'Superseded',
     ]) {
       expect(compact, `Missing expected token "${token}" in PDF text`).toContain(token);
     }
+
+    // Forbidden internal codes, milestone labels, misleading growth %, and ordinal formulas
+    expect(fullText).not.toMatch(/CF-\d{3}/);
+    expect(fullText).not.toMatch(/\bM[1-8]\b/);
+    expect(fullText).not.toMatch(/12,?521/);
+    expect(compact).not.toContain('-98.60%');
+    expect(fullText).not.toMatch(/ordinal/i);
+    expect(compact).not.toContain('45×25');
+    expect(compact).not.toContain('source_reported');
+    expect(compact).not.toContain('derived_from_m2');
+    expect(compact).not.toContain('quality_flagged');
+    expect(compact).not.toContain('mixed_with_concerns');
+    expect(compact).not.toContain('INR-3.10');
+    expect(compact).not.toContain('45/100');
+    expect(compact).not.toContain('45.00/100');
+    expect(compact).toContain(
+      'Theassessmentcombinessixareasoffinancialperformanceandreportingreliability',
+    );
 
     // All 29 evidence IDs present
     for (let i = 1; i <= 29; i += 1) {
@@ -202,7 +224,7 @@ describe('M8 Executive Summary PDF Export Service', () => {
       expect(compact, `Missing evidence ID ${evd}`).toContain(evd);
     }
 
-    // All 10 assessment limitations + conclusion disclaimer preserved
+    // All 10 assessment limitations + conclusion disclaimer preserved (in customer-friendly text)
     const allLimitations = [
       ...report.assessmentLimitations.dataLimitations,
       ...report.assessmentLimitations.methodologyLimitations,
@@ -210,8 +232,11 @@ describe('M8 Executive Summary PDF Export Service', () => {
       report.assessmentLimitations.conclusionDisclaimer,
     ];
     for (const lim of allLimitations) {
-      const prefix = lim.slice(0, 32).replace(/\s+/g, '');
-      expect(compact, `Missing limitation starting with "${lim.slice(0, 32)}"`).toContain(prefix);
+      const cleanLim = sanitizeCustomerText(lim);
+      const prefix = cleanLim.slice(0, 28).replace(/\s+/g, '');
+      expect(compact, `Missing limitation starting with "${cleanLim.slice(0, 28)}"`).toContain(
+        prefix,
+      );
     }
 
     // All 11 page footers present

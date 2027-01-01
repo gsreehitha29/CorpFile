@@ -1,13 +1,9 @@
+import { formatLakhsCurrency } from '../../utils/businessPresentation.ts';
+
 /** Display-only formatting helpers. Never recalculates financial metrics or risk scores. */
 
 export function formatLakhs(value: number | null | undefined): string {
-  if (value === null || value === undefined || !Number.isFinite(value)) {
-    return 'Missing';
-  }
-  return `₹${value.toLocaleString('en-IN', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })} L`;
+  return formatLakhsCurrency(value, '₹');
 }
 
 export function formatPercent(value: number | null | undefined): string {

@@ -18,6 +18,9 @@ function getFriendlyErrorMessage(error: Error): string {
       return 'The service is temporarily unavailable. Please try again in a moment.';
     }
     if (error.statusCode === 400) {
+      if (error.message && /search must be/i.test(error.message)) {
+        return error.message;
+      }
       return 'Please check your search or filter input and try again.';
     }
   }

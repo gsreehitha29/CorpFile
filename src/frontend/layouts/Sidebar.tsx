@@ -51,12 +51,6 @@ export const DASHBOARD_NAV: readonly NavItem[] = [
     title: 'Company Intelligence Report',
     subtitle: 'Executive summary with expandable explanations and downloadable PDF report.',
   },
-  {
-    id: 'health',
-    label: 'System Health',
-    title: 'Data & Service Status',
-    subtitle: 'Availability and readiness check for company filing records and reports.',
-  },
 ];
 
 interface SidebarProps {

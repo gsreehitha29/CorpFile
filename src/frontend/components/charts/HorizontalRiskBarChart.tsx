@@ -13,14 +13,14 @@ interface HorizontalRiskBarChartProps {
 }
 
 /**
- * Qualitative risk category summary cards.
- * Intentionally avoids displaying repetitive identical category numbers while honestly
- * preserving the actual approved rating and distinct evidence-based rationale per category.
+ * Qualitative risk category rating cards.
+ * Intentionally avoids horizontal progress bars or equal-length visual indicators that
+ * would imply numerical distinctions not produced by the approved qualitative assessment.
  */
 export function HorizontalRiskBarChart({
   categories,
   title = 'Risk Category Ratings',
-  subtitle = 'Qualitative ratings derived from available historical filings — expand each category on the Risk Assessment page for full evidence.',
+  subtitle = 'Qualitative ratings derived from available historical filings — no synthetic category scores are implied.',
 }: HorizontalRiskBarChartProps) {
   return (
     <div className="card">
@@ -35,23 +35,6 @@ export function HorizontalRiskBarChart({
       <div className="risk-qual-list">
         {categories.map((cat) => {
           const tone = getRiskTone(cat.classification);
-          const indicatorColor =
-            tone === 'positive'
-              ? 'var(--positive-solid)'
-              : tone === 'warning'
-                ? 'var(--warning-solid)'
-                : tone === 'negative'
-                  ? 'var(--negative-solid)'
-                  : 'var(--chart-missing)';
-          const fillPct =
-            tone === 'positive'
-              ? 30
-              : tone === 'warning'
-                ? 58
-                : tone === 'negative'
-                  ? 85
-                  : 18;
-
           return (
             <div key={cat.category} className="risk-qual-row">
               <div className="risk-bar-meta">
@@ -63,13 +46,19 @@ export function HorizontalRiskBarChart({
                   tone={tone}
                 />
               </div>
-              <p className="risk-qual-reason">{getShortRiskReason(cat.explanation)}</p>
-              <div className="risk-bar-track risk-bar-track-slim" aria-hidden="true">
-                <div
-                  className="risk-bar-fill"
-                  style={{ width: `${fillPct}%`, background: indicatorColor }}
-                />
-              </div>
+              <p className="risk-qual-reason">
+                {getShortRiskReason(cat.explanation, cat.category)}
+              </p>
+              {cat.supportingFilingIds.length > 0 ? (
+                <div className="pill-row">
+                  <span className="risk-source-label">Source filings:</span>
+                  {cat.supportingFilingIds.map((fid) => (
+                    <span key={fid} className="badge badge-neutral mono">
+                      {fid}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
             </div>
           );
         })}

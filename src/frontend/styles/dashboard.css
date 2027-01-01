@@ -1387,9 +1387,27 @@ tr.row-missing td {
 
 .risk-qual-reason {
   margin: 0;
-  font-size: 0.81rem;
-  line-height: 1.45;
+  font-size: 0.84rem;
+  line-height: 1.5;
   color: var(--text-secondary);
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+.risk-source-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.search-hint {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.search-hint-warn {
+  color: var(--warning-fg);
+  font-weight: 600;
 }
 
 .risk-bar-track-slim {

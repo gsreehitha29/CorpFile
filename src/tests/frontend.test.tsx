@@ -18,6 +18,7 @@ import { RiskScoreDisplay } from '../frontend/components/RiskScoreDisplay.tsx';
 import { EmptyState, ErrorState } from '../frontend/components/StatePanels.tsx';
 import { ThemeToggle } from '../frontend/components/ThemeToggle.tsx';
 import { ThemeProvider } from '../frontend/context/ThemeContext.tsx';
+import { Sidebar } from '../frontend/layouts/Sidebar.tsx';
 import { TopHeader } from '../frontend/layouts/TopHeader.tsx';
 import { EvidenceTableView } from '../frontend/pages/EvidencePage.tsx';
 import { FilingsTableView } from '../frontend/pages/FilingsPage.tsx';
@@ -32,7 +33,11 @@ import {
   createCorpFileApiClient,
   parseContentDispositionFilename,
 } from '../frontend/services/apiClient.ts';
-import { splitIntoContiguousSegments } from '../frontend/utils/formatters.ts';
+import {
+  formatInrAmount,
+  getShortRiskReason,
+} from '../frontend/utils/businessCopy.ts';
+import { formatLakhs, splitIntoContiguousSegments } from '../frontend/utils/formatters.ts';
 
 describe('CorpFile Frontend — customer-facing copy, charts, search, timeline, and PDF export', () => {
   let server: http.Server;
@@ -82,6 +87,51 @@ describe('CorpFile Frontend — customer-facing copy, charts, search, timeline, 
     expect(errHtml).not.toContain('API Error (');
     expect(errHtml).not.toContain('DATA_SOURCE_UNAVAILABLE');
     expect(errHtml).not.toContain('M5 API');
+
+    const validationErrHtml = renderToStaticMarkup(
+      <ErrorState
+        error={
+          new CorpFileApiError(
+            400,
+            'INVALID_QUERY_PARAM',
+            'Search must be 100 characters or fewer.',
+          )
+        }
+      />,
+    );
+    expect(validationErrHtml).toContain('Search must be 100 characters or fewer.');
+  });
+
+  it('formats positive, negative, and zero Indian currency amounts with leading minus sign', () => {
+    expect(formatLakhs(102.3)).toBe('₹102.30 L');
+    expect(formatLakhs(-3.1)).toBe('-₹3.10 L');
+    expect(formatLakhs(-22.6)).toBe('-₹22.60 L');
+    expect(formatLakhs(0)).toBe('₹0.00 L');
+    expect(formatLakhs(-0)).toBe('₹0.00 L');
+    expect(formatLakhs(null)).toBe('Missing');
+    expect(formatInrAmount(12000000)).toBe('₹1,20,00,000');
+    expect(formatInrAmount(-5000)).toBe('-₹5,000');
+    expect(formatInrAmount(0)).toBe('₹0');
+  });
+
+  it('excludes System Health from customer navigation while preserving core routes', () => {
+    const sidebarHtml = renderToStaticMarkup(
+      <Sidebar
+        activeRoute="overview"
+        onNavigate={() => undefined}
+        companyName="Tarangini Packaging Private Limited"
+        open={false}
+        onClose={() => undefined}
+      />,
+    );
+    expect(sidebarHtml).toContain('Overview');
+    expect(sidebarHtml).toContain('Financial Performance');
+    expect(sidebarHtml).toContain('Risk Assessment');
+    expect(sidebarHtml).toContain('Company Timeline');
+    expect(sidebarHtml).toContain('Filings Explorer');
+    expect(sidebarHtml).toContain('Evidence Explorer');
+    expect(sidebarHtml).toContain('Company Intelligence Report');
+    expect(sidebarHtml).not.toContain('System Health');
   });
 
   it('splitIntoContiguousSegments breaks lines strictly across missing FY 2020-21', () => {
@@ -117,16 +167,31 @@ describe('CorpFile Frontend — customer-facing copy, charts, search, timeline, 
     expect(html).toContain('Tarangini Packaging Private Limited');
     expect(html).toContain('Mixed financial performance');
     expect(html).toContain('Moderate');
-    expect(html).toContain('45 / 100');
     expect(html).toContain('Not reliably comparable');
+    expect(html).toContain(
+      'The assessment combines six areas of financial performance and reporting reliability using available historical filings.',
+    );
+    expect(html).not.toContain('45 / 100');
+    expect(html).not.toContain('45/100');
+    expect(html).not.toContain('45.00/100');
     expect(html).toContain('2020-21');
     expect(html).not.toContain('12521');
     expect(html).not.toContain('12,521');
     expect(html).not.toContain('CF-011');
     expect(html).not.toContain('CF-012');
     expect(html).not.toContain('mixed_with_concerns');
+    expect(html).not.toContain('live M5 API');
     expect(html).not.toContain('Live M5 API');
     expect(html).not.toContain('M3 assessment');
+    // Ensure Overview warning sentences are grammatically complete (no broken substitutions)
+    expect(html).not.toContain('Unresolved unit anomaly the');
+    expect(html).not.toContain('Chronology anomaly the');
+    expect(html).not.toContain('₹-');
+    expect(html).toContain(
+      'The revenue and profit figures reported in filing S1239 require verification',
+    );
+    expect(html).toContain('unexpected order');
+    expect(html).toContain('Financial information for FY 2020-21 is unavailable');
   });
 
   it('renders Financial Performance with missing gap, unreliable growth warning, and separate reported values', async () => {
@@ -168,9 +233,14 @@ describe('CorpFile Frontend — customer-facing copy, charts, search, timeline, 
         assessment={assessment}
       />,
     );
-    expect(html).toContain('45 / 100');
-    expect(html).toContain('Rules-based assessment from historical filings');
+    expect(html).toContain('Overall Financial Risk: Moderate');
+    expect(html).toContain(
+      'The assessment combines six areas of financial performance and reporting reliability using available historical filings.',
+    );
     expect(html).toContain('Not a credit score');
+    expect(html).not.toContain('45 / 100');
+    expect(html).not.toContain('45/100');
+    expect(html).not.toContain('45.00/100');
     expect(html).toContain('Profitability');
     expect(html).toContain('Revenue Stability');
     expect(html).toContain('Performance Deterioration');
@@ -190,6 +260,17 @@ describe('CorpFile Frontend — customer-facing copy, charts, search, timeline, 
     expect(riskBarHtml).toContain('Rating:');
     expect(riskBarHtml).not.toContain('>45<');
     expect(riskBarHtml).not.toContain('45 / 100');
+    // No misleading equal-length progress bars and no mid-word truncation
+    expect(riskBarHtml).not.toContain('risk-bar-track');
+    expect(riskBarHtml).not.toContain('risk-bar-fill');
+    expect(riskBarHtml).not.toContain('...');
+    expect(riskBarHtml).not.toContain('…');
+    for (const cat of categories.categories) {
+      const desc = getShortRiskReason(cat.explanation, cat.category);
+      expect(desc.endsWith('.')).toBe(true);
+      expect(desc).not.toContain('...');
+      expect(desc).not.toContain('…');
+    }
   });
 
   it('renders Filings table and mobile cards distinguishing S1171 revised vs S1166 superseded and search empty states', async () => {
@@ -322,12 +403,15 @@ describe('CorpFile Frontend — customer-facing copy, charts, search, timeline, 
     expect(headerHtml).not.toContain('Live M5 API');
 
     const gaugeHtml = renderToStaticMarkup(
-      <RiskScoreDisplay classification="moderate" score={45} />,
+      <RiskScoreDisplay classification="moderate" />,
     );
-    expect(gaugeHtml).toContain('45');
-    expect(gaugeHtml).toContain('/ 100');
     expect(gaugeHtml).toContain('Moderate');
+    expect(gaugeHtml).toContain(
+      'The assessment combines six areas of financial performance and reporting reliability using available historical filings.',
+    );
     expect(gaugeHtml).toContain('Not a credit score or probability of default');
+    expect(gaugeHtml).not.toContain('45');
+    expect(gaugeHtml).not.toContain('/ 100');
 
     const closedDetails = renderToStaticMarkup(
       <ExpandableDetails label="View details">
@@ -439,7 +523,7 @@ describe('CorpFile Frontend — customer-facing copy, charts, search, timeline, 
       <ReportViewer report={report} activeSection={riskSection} defaultDetailsExpanded />,
     );
     expect(riskReportHtml).toContain(
-      'The overall financial risk assessment combines six areas of financial performance and reporting reliability, giving greater importance to the areas defined in the assessment methodology.',
+      'The assessment combines six areas of financial performance and reporting reliability using available historical filings.',
     );
     expect(riskReportHtml).toMatch(/some financial information requires further verification/i);
     expect(riskReportHtml).not.toMatch(/ordinal score/i);

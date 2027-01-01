@@ -25,6 +25,7 @@
     "src/api/**/*.ts",
     "src/services/api/**/*.ts",
     "src/utils/dateUtils.ts",
+    "src/utils/businessPresentation.ts",
     "src/types/**/*.ts",
     "src/services/companyIntelligence/companyIntelligence.types.ts"
   ],

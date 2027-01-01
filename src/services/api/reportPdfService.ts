@@ -1,4 +1,14 @@
 import PDFDocument from 'pdfkit';
+import {
+  PLAIN_EXPLANATIONS,
+  formatFilingStatusDisplay,
+  formatHealthDisplayLabel,
+  formatPdfLakhs,
+  formatRiskCategoryName,
+  getCompleteRiskDescription,
+  sanitizeCustomerText,
+  sanitizeSourceReference,
+} from '../../utils/businessPresentation.ts';
 import type {
   CompanyIntelligenceReport,
   ReportSection,
@@ -63,6 +73,29 @@ function formatLabel(raw: string | null | undefined): string {
   return raw
     .replaceAll('_', ' ')
     .replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
+function cleanVersion(version: string): string {
+  return version.replace(/-m\d+$/i, '');
+}
+
+function pdfText(value: string | null | undefined): string {
+  return sanitizeCustomerText(value);
+}
+
+function pdfOriginLabel(origin: string): string {
+  if (origin === 'source_reported') return 'Reported';
+  if (origin === 'derived_from_m2') return 'Calculated';
+  if (origin === 'missing') return 'Missing';
+  return formatLabel(origin);
+}
+
+function pdfRoleLabel(role: string): string {
+  if (role === 'supporting') return 'Supporting';
+  if (role === 'quality_flagged') return 'Verify unit';
+  if (role === 'contextual') return 'Context';
+  if (role === 'contradicting') return 'Conflict';
+  return formatLabel(role);
 }
 
 function formatNumber(val: number | string | null | undefined, digits = 2): string {
@@ -154,7 +187,7 @@ function drawRunningChrome(
     .fontSize(6.5)
     .fillColor(COLORS.muted)
     .text(
-      `CorpFile  ·  Deterministic M4 Intelligence Report v${report.reportMetadata.reportVersion}  ·  Not investment, lending, or credit advice`,
+      `CorpFile  ·  Company Intelligence Report v${cleanVersion(report.reportMetadata.reportVersion)}  ·  Not investment, lending, or credit advice`,
       MARGIN_X,
       812,
       { width: 420, lineBreak: false },
@@ -191,7 +224,7 @@ function drawSectionHeading(
     .font('Helvetica')
     .fontSize(6.5)
     .fillColor(COLORS.muted)
-    .text(`M4 v${report.reportMetadata.reportVersion}`, PAGE_WIDTH - MARGIN_X - 88, y + 4, {
+    .text(`Report v${cleanVersion(report.reportMetadata.reportVersion)}`, PAGE_WIDTH - MARGIN_X - 88, y + 4, {
       width: 88,
       align: 'right',
       lineBreak: false,
@@ -207,13 +240,14 @@ function drawSectionHeading(
   curY += 6;
 
   if (section.summary) {
+    const cleanSummary = pdfText(section.summary);
     const fSize = compactSummary ? 6.8 : 7.8;
     doc.font('Helvetica').fontSize(fSize).fillColor(COLORS.slate);
-    const h = doc.heightOfString(section.summary, {
+    const h = doc.heightOfString(cleanSummary, {
       width: CONTENT_WIDTH,
       lineGap: 1.4,
     });
-    doc.text(section.summary, MARGIN_X, curY, {
+    doc.text(cleanSummary, MARGIN_X, curY, {
       width: CONTENT_WIDTH,
       lineGap: 1.4,
     });
@@ -540,11 +574,11 @@ function renderCoverPage(doc: Doc, report: CompanyIntelligenceReport): void {
       .fillColor(COLORS.white)
       .text(text, x, pillY + 6, { width: w, align: 'center', lineBreak: false });
   };
-  drawDarkPill(MARGIN_X, 128, `M4 Report v${report.reportMetadata.reportVersion}`, COLORS.teal);
-  drawDarkPill(MARGIN_X + 136, 132, 'Deterministic · Zero LLM', '#3B82F6');
-  drawDarkPill(MARGIN_X + 276, 118, 'A4 · 11 Pages Exact', '#10B981');
+  drawDarkPill(MARGIN_X, 134, `Intelligence Report v${cleanVersion(report.reportMetadata.reportVersion)}`, COLORS.teal);
+  drawDarkPill(MARGIN_X + 142, 136, 'Verified Filing Data', '#3B82F6');
+  drawDarkPill(MARGIN_X + 286, 118, 'A4 · 11 Pages Exact', '#10B981');
 
-  // 4 Verbatim KPI Cards directly below hero
+  // 4 KPI Cards directly below hero
   const es = report.executiveSummary;
   const cardGap = 10;
   const cardW = (CONTENT_WIDTH - cardGap * 3) / 4;
@@ -556,9 +590,9 @@ function renderCoverPage(doc: Doc, report: CompanyIntelligenceReport): void {
     kpiY,
     cardW,
     kpiH,
-    'Financial Health (M3)',
-    formatLabel(es.overallFinancialHealthFromM3),
-    'Company assessment',
+    'Financial Health',
+    formatHealthDisplayLabel(es.overallFinancialHealthFromM3),
+    'Historical filing review',
     COLORS.warning,
   );
   drawKpiCard(
@@ -567,9 +601,9 @@ function renderCoverPage(doc: Doc, report: CompanyIntelligenceReport): void {
     kpiY,
     cardW,
     kpiH,
-    'Overall Risk (M3)',
-    `${formatLabel(es.overallRiskClassificationFromM3)} (${formatNumber(es.compositeScoreFromM3, 0)}/100)`,
-    'Heuristic ordinal score',
+    'Overall Financial Risk',
+    formatLabel(es.overallRiskClassificationFromM3),
+    'Not a credit score',
     COLORS.warning,
   );
   drawKpiCard(
@@ -669,10 +703,10 @@ function renderCoverPage(doc: Doc, report: CompanyIntelligenceReport): void {
 
   const noteLines = [
     report.company.sourceNote
-      ? `Dataset Note: ${report.company.sourceNote} (Synthetic corporate filing dataset.)`
+      ? `Dataset Note: ${pdfText(report.company.sourceNote)} (Synthetic corporate filing dataset.)`
       : 'Derived strictly from normalized corporate filing records.',
-    `Generated From: M4 Report v${report.reportMetadata.reportVersion} (generatedAt: ${report.reportMetadata.generatedAt})  ·  Zero LLM generation  ·  Zero frontend recalculation.`,
-    report.reportMetadata.citationDisclaimer,
+    `Generated From: Company Intelligence Report v${cleanVersion(report.reportMetadata.reportVersion)} (Generated: ${report.reportMetadata.generatedAt})  ·  Deterministic analysis from filed records.`,
+    pdfText(report.reportMetadata.citationDisclaimer),
   ];
   doc
     .font('Helvetica')
@@ -713,8 +747,8 @@ function renderExecutiveSummary(
     y,
     cw,
     46,
-    'Overall Financial Health (M3)',
-    formatLabel(es.overallFinancialHealthFromM3),
+    'Overall Financial Health',
+    formatHealthDisplayLabel(es.overallFinancialHealthFromM3),
     'Strengths weighed vs losses & gaps',
     COLORS.warning,
   );
@@ -724,9 +758,9 @@ function renderExecutiveSummary(
     y,
     cw,
     46,
-    'Overall Risk Classification (M3)',
-    `${formatLabel(es.overallRiskClassificationFromM3)} (${formatNumber(es.compositeScoreFromM3, 2)} / 100)`,
-    'NOT probability of default',
+    'Overall Financial Risk',
+    formatLabel(es.overallRiskClassificationFromM3),
+    'Not a credit score',
     COLORS.warning,
   );
   drawKpiCard(
@@ -742,16 +776,22 @@ function renderExecutiveSummary(
   );
   y += 55;
 
+  const cleanPositives = es.majorPositiveObservations.map(pdfText);
+  const cleanNegatives = es.majorNegativeObservations.map(pdfText);
+  const cleanWarnings = es.importantDataReliabilityWarnings.map(pdfText);
+  const cleanSectionItems = section.contentItems.map(pdfText);
+  const cleanSectionLimitations = section.limitations.map(pdfText);
+
   // Two-column Positives vs Negatives summary
   const halfGap = 10;
   const halfW = (CONTENT_WIDTH - halfGap) / 2;
   const measureList = (items: readonly string[]) => {
-    doc.font('Helvetica').fontSize(6.9);
-    return items.reduce((sum, it) => sum + doc.heightOfString(it, { width: halfW - 22, lineGap: 1 }) + 3, 0);
+    doc.font('Helvetica').fontSize(6.55);
+    return items.reduce((sum, it) => sum + doc.heightOfString(it, { width: halfW - 22, lineGap: 0.8 }) + 2.4, 0);
   };
-  const posH = measureList(es.majorPositiveObservations);
-  const negH = measureList(es.majorNegativeObservations);
-  const boxH = Math.max(posH, negH) + 24;
+  const posH = measureList(cleanPositives);
+  const negH = measureList(cleanNegatives);
+  const boxH = Math.max(posH, negH) + 21;
 
   const drawSideBox = (
     x: number,
@@ -764,60 +804,61 @@ function renderExecutiveSummary(
     doc.roundedRect(x, y, halfW, boxH, 4).fillAndStroke(bg, border);
     doc
       .font('Helvetica-Bold')
-      .fontSize(6.6)
+      .fontSize(6.4)
       .fillColor(color)
-      .text(title.toUpperCase(), x + 9, y + 6, { lineBreak: false });
-    let iy = y + 18;
-    doc.font('Helvetica').fontSize(6.9);
+      .text(title.toUpperCase(), x + 9, y + 5.5, { lineBreak: false });
+    let iy = y + 16;
+    doc.font('Helvetica').fontSize(6.55);
     for (const it of items) {
-      doc.circle(x + 11.5, iy + 3.2, 1.3).fill(color);
-      const h = doc.heightOfString(it, { width: halfW - 22, lineGap: 1 });
-      doc.fillColor(COLORS.slate).text(it, x + 17, iy, { width: halfW - 22, lineGap: 1 });
-      iy += h + 3;
+      doc.circle(x + 11.5, iy + 3.0, 1.25).fill(color);
+      const h = doc.heightOfString(it, { width: halfW - 22, lineGap: 0.8 });
+      doc.fillColor(COLORS.slate).text(it, x + 17, iy, { width: halfW - 22, lineGap: 0.8 });
+      iy += h + 2.4;
     }
   };
   drawSideBox(
     MARGIN_X,
-    `Major Positive Observations (${es.majorPositiveObservations.length})`,
-    es.majorPositiveObservations,
+    `Major Positive Observations (${cleanPositives.length})`,
+    cleanPositives,
     COLORS.positiveBg,
     COLORS.positiveBorder,
     COLORS.positive,
   );
   drawSideBox(
     MARGIN_X + halfW + halfGap,
-    `Major Negative Observations (${es.majorNegativeObservations.length})`,
-    es.majorNegativeObservations,
+    `Major Negative Observations (${cleanNegatives.length})`,
+    cleanNegatives,
     COLORS.negativeBg,
     COLORS.negativeBorder,
     COLORS.negative,
   );
-  y += boxH + 8;
+  y += boxH + 6;
 
   y = drawBulletBox(
     doc,
     y,
-    `Data Reliability Warnings (${es.importantDataReliabilityWarnings.length})`,
-    es.importantDataReliabilityWarnings,
+    `Data Reliability Warnings (${cleanWarnings.length})`,
+    cleanWarnings,
     {
       bg: COLORS.warningBg,
       border: COLORS.warningBorder,
       titleColor: COLORS.warning,
-      fontSize: 6.9,
-      gap: 2.6,
+      fontSize: 6.55,
+      gap: 2.0,
+      padY: 4.5,
     },
   );
 
-  y = drawSubLabel(doc, y, `Complete Section Items (${section.contentItems.length})`, COLORS.navy);
-  y = drawCompactBulletItems(doc, y, section.contentItems, 6.7, 2.5, 0.85);
+  y = drawSubLabel(doc, y, `Summary Findings (${cleanSectionItems.length})`, COLORS.navy);
+  y = drawCompactBulletItems(doc, y, cleanSectionItems, 6.45, 2.0, 0.7);
 
-  y = drawBulletBox(doc, y, `Section Caveats (${section.limitations.length})`, section.limitations, {
+  y = drawBulletBox(doc, y, `Section Caveats (${cleanSectionLimitations.length})`, cleanSectionLimitations, {
     bg: COLORS.surfaceAlt,
     border: COLORS.border,
     titleColor: COLORS.slate,
-    fontSize: 6.5,
-    gap: 2.2,
-    padY: 5,
+    fontSize: 6.3,
+    gap: 1.8,
+    padY: 4.2,
   });
 
   y = drawEvidenceChips(doc, y, section.relatedEvidenceIds);
@@ -850,8 +891,8 @@ function renderFinancialOverview(
     { label: 'Orig. Unit', w: 54 },
     { label: 'Revenue (L)', w: 72, align: 'right' as const },
     { label: 'Profit (L)', w: 68, align: 'right' as const },
-    { label: 'Margin (M2)', w: 68, align: 'right' as const },
-    { label: 'Status / Issues', w: 157.28 },
+    { label: 'Margin (%)', w: 68, align: 'right' as const },
+    { label: 'Filing Status', w: 157.28 },
   ];
 
   // Header
@@ -886,13 +927,17 @@ function renderFinancialOverview(
           : COLORS.white;
     doc.rect(MARGIN_X, y, CONTENT_WIDTH, rowH).fillAndStroke(bg, COLORS.borderLight);
 
-    const statusStr = `${formatLabel(row.calculationStatus)}${row.m1IssueIds.length ? ` [${row.m1IssueIds.join(', ')}]` : ''}`;
+    const statusStr = isMissing
+      ? 'Missing reporting year'
+      : isFlagged
+        ? 'Requires unit verification'
+        : formatFilingStatusDisplay(row.calculationStatus);
     const vals = [
       row.financialYear,
       row.filingId ?? 'Missing',
       row.originalUnit ?? '—',
-      isMissing ? 'Missing' : formatNumber(row.revenueLakhs, 2),
-      isMissing ? 'Missing' : formatNumber(row.profitLakhs, 2),
+      isMissing ? 'Missing' : formatPdfLakhs(row.revenueLakhs),
+      isMissing ? 'Missing' : formatPdfLakhs(row.profitLakhs),
       isMissing ? 'Missing' : `${formatNumber(row.netProfitMarginPercent, 2)}%`,
       statusStr,
     ];
@@ -998,7 +1043,7 @@ function renderFinancialOverview(
 
   drawMiniBarChart(
     MARGIN_X,
-    'Revenue Trend (INR Lakhs) — Gap: 2020-21 · Amber: CF-011',
+    'Revenue Trend (INR Lakhs) — Gap: 2020-21 · Amber: Verify unit',
     fo.yearlySnapshot.map((s) => ({
       fy: s.financialYear,
       val: s.revenueLakhs,
@@ -1009,7 +1054,7 @@ function renderFinancialOverview(
   );
   drawMiniBarChart(
     MARGIN_X + chartW + chartGap,
-    'Net Profit / Loss (INR Lakhs) — Red: Loss · Amber: CF-011',
+    'Net Profit / Loss (INR Lakhs) — Red: Loss · Amber: Verify unit',
     fo.yearlySnapshot.map((s) => ({
       fy: s.financialYear,
       val: s.profitLakhs,
@@ -1021,9 +1066,9 @@ function renderFinancialOverview(
   y += chartH + 10;
 
   y = drawSubLabel(doc, y, `Year-by-Year Summary Items (${section.contentItems.length})`, COLORS.navy);
-  y = drawCompactBulletItems(doc, y, section.contentItems, 7.0, 3.0, 1.0);
+  y = drawCompactBulletItems(doc, y, section.contentItems.map(pdfText), 7.0, 3.0, 1.0);
 
-  y = drawBulletBox(doc, y, `Section Caveats (${section.limitations.length})`, section.limitations, {
+  y = drawBulletBox(doc, y, `Section Caveats (${section.limitations.length})`, section.limitations.map(pdfText), {
     bg: COLORS.warningBg,
     border: COLORS.warningBorder,
     titleColor: COLORS.warning,
@@ -1046,14 +1091,14 @@ function renderRevenuePerformance(
     (o) => o.topic === 'yoy_change',
   );
   if (yoyObs.length > 0) {
-    y = drawSubLabel(doc, y, 'Consecutive YoY Revenue Movements (Verbatim from M2/M4)', COLORS.navy);
+    y = drawSubLabel(doc, y, 'Consecutive Year-on-Year Revenue Movements', COLORS.navy);
     const cols = [
       { label: 'FY Period', w: 94 },
-      { label: 'Prev (L)', w: 58, align: 'right' as const },
-      { label: 'Curr (L)', w: 58, align: 'right' as const },
-      { label: 'YoY Growth', w: 72, align: 'right' as const },
+      { label: 'Prev (INR L)', w: 64, align: 'right' as const },
+      { label: 'Curr (INR L)', w: 64, align: 'right' as const },
+      { label: 'YoY Growth', w: 96, align: 'right' as const },
       { label: 'Filings', w: 68 },
-      { label: 'Reliability', w: 177.28 },
+      { label: 'Reliability', w: 141.28 },
     ];
     doc.rect(MARGIN_X, y, CONTENT_WIDTH, 16).fill(COLORS.navy);
     let cx = MARGIN_X;
@@ -1073,20 +1118,24 @@ function renderRevenuePerformance(
       doc.rect(MARGIN_X, y, CONTENT_WIDTH, 16).fillAndStroke(bg, COLORS.borderLight);
 
       const pct = obs.metrics.growthPercentage;
-      const pctStr = typeof pct === 'number' ? `${pct > 0 ? '+' : ''}${pct.toFixed(2)}%` : 'N/A';
+      const pctStr = lowRel
+        ? 'Not reliably comparable'
+        : typeof pct === 'number'
+          ? `${pct > 0 ? '+' : ''}${pct.toFixed(2)}%`
+          : 'Not available';
       const vals = [
         obs.financialYears.join(' -> '),
-        formatNumber(obs.metrics.previousRevenueLakhs, 2),
-        formatNumber(obs.metrics.currentRevenueLakhs, 2),
+        formatPdfLakhs(typeof obs.metrics.previousRevenueLakhs === 'number' ? obs.metrics.previousRevenueLakhs : null),
+        formatPdfLakhs(typeof obs.metrics.currentRevenueLakhs === 'number' ? obs.metrics.currentRevenueLakhs : null),
         pctStr,
         obs.supportingFilingIds.join(' -> '),
-        lowRel ? 'Low (CF-011 baseline/value)' : 'High (contiguous primary)',
+        lowRel ? 'Requires unit verification' : 'Comparable consecutive filings',
       ];
       cx = MARGIN_X;
       vals.forEach((v, ci) => {
         doc
           .font(ci === 0 ? 'Helvetica-Bold' : 'Helvetica')
-          .fontSize(6.5)
+          .fontSize(6.2)
           .fillColor(lowRel && ci >= 3 ? COLORS.warning : COLORS.slate)
           .text(v, cx + 4, y + 4.8, {
             width: cols[ci].w - 8,
@@ -1097,17 +1146,35 @@ function renderRevenuePerformance(
       });
       y += 16;
     });
-    y += 10;
+    y += 8;
+
+    y = drawBulletBox(
+      doc,
+      y,
+      'Revenue growth: Not reliably comparable (FY 2023-24 to FY 2024-25)',
+      [
+        PLAIN_EXPLANATIONS.revenueGrowthUnreliableExplanation,
+        'Reported revenue figures are preserved separately without adjustment: FY 2023-24: INR 8.91 lakh (Filing S1239) and FY 2024-25: INR 1,124.60 lakh (Filing S1266).',
+      ],
+      {
+        bg: COLORS.warningBg,
+        border: COLORS.warningBorder,
+        titleColor: COLORS.warning,
+        fontSize: 6.7,
+        gap: 2.0,
+        padY: 4.5,
+      },
+    );
   }
 
   y = drawSubLabel(doc, y, `Revenue Observations (${section.contentItems.length})`, COLORS.navy);
-  y = drawCompactBulletItems(doc, y, section.contentItems, 7.2, 4.5, 1.15);
+  y = drawCompactBulletItems(doc, y, section.contentItems.map(pdfText), 6.95, 3.5, 1.0);
 
-  y = drawBulletBox(doc, y, `Data Limitations & Caveats (${section.limitations.length})`, section.limitations, {
+  y = drawBulletBox(doc, y, `Data Limitations & Caveats (${section.limitations.length})`, section.limitations.map(pdfText), {
     bg: COLORS.warningBg,
     border: COLORS.warningBorder,
     titleColor: COLORS.warning,
-    fontSize: 7.0,
+    fontSize: 6.8,
   });
   y = drawEvidenceChips(doc, y, section.relatedEvidenceIds);
   return y;
@@ -1122,9 +1189,9 @@ function renderProfitabilityAnalysis(
   let y = drawSectionHeading(doc, BODY_TOP, section, report, true);
 
   y = drawSubLabel(doc, y, `Profitability, Margin & Recovery Observations (${section.contentItems.length} full items)`, COLORS.navy);
-  y = drawTwoColumnBulletItems(doc, y, section.contentItems, 6.45, 4.2);
+  y = drawTwoColumnBulletItems(doc, y, section.contentItems.map(pdfText), 6.45, 4.2);
 
-  y = drawBulletBox(doc, y, `Section Caveats (${section.limitations.length})`, section.limitations, {
+  y = drawBulletBox(doc, y, `Section Caveats (${section.limitations.length})`, section.limitations.map(pdfText), {
     bg: COLORS.warningBg,
     border: COLORS.warningBorder,
     titleColor: COLORS.warning,
@@ -1167,9 +1234,9 @@ function renderFinancialTrends(
   y += 44;
 
   y = drawSubLabel(doc, y, `Trend Observations (${section.contentItems.length})`, COLORS.navy);
-  y = drawCompactBulletItems(doc, y, section.contentItems, 7.8, 6.5, 1.4);
+  y = drawCompactBulletItems(doc, y, section.contentItems.map(pdfText), 7.8, 6.5, 1.4);
 
-  y = drawBulletBox(doc, y, `Section Caveats (${section.limitations.length})`, section.limitations, {
+  y = drawBulletBox(doc, y, `Section Caveats (${section.limitations.length})`, section.limitations.map(pdfText), {
     bg: COLORS.warningBg,
     border: COLORS.warningBorder,
     titleColor: COLORS.warning,
@@ -1187,54 +1254,50 @@ function renderFinancialRisk(
 ): number {
   let y = drawSectionHeading(doc, BODY_TOP, section, report, true);
   const rn = report.riskNarrative;
-  const score = rn.compositeScoreFromM3 ?? 0;
 
-  // Composite Score horizontal bar card
+  // Overall Financial Risk banner (qualitative rating only, no numeric score)
   doc.roundedRect(MARGIN_X, y, CONTENT_WIDTH, 42, 4).fillAndStroke(COLORS.surface, COLORS.border);
   doc
     .font('Helvetica-Bold')
-    .fontSize(8)
+    .fontSize(8.2)
     .fillColor(COLORS.navy)
     .text(
-      `Overall Risk (M3): ${formatLabel(rn.overallRiskClassification)}  ·  Composite Score: ${formatNumber(rn.compositeScoreFromM3, 2)} / 100`,
+      `Overall Financial Risk: ${formatLabel(rn.overallRiskClassification)}`,
       MARGIN_X + 10,
       y + 7,
-      { width: CONTENT_WIDTH - 140, lineBreak: false },
+      { width: CONTENT_WIDTH - 190, lineBreak: false },
     );
   doc
     .font('Helvetica')
-    .fontSize(6.1)
+    .fontSize(6.0)
     .fillColor(COLORS.muted)
-    .text('Heuristic ordinal score — NOT probability of default', PAGE_WIDTH - MARGIN_X - 180, y + 8, {
-      width: 170,
+    .text('Internal rules-based score — NOT a credit score', PAGE_WIDTH - MARGIN_X - 185, y + 8.5, {
+      width: 175,
       align: 'right',
       lineBreak: false,
     });
-
-  const trackX = MARGIN_X + 10;
-  const trackY = y + 23;
-  const trackW = CONTENT_WIDTH - 20;
-  doc.roundedRect(trackX, trackY, trackW, 9, 4).fill(COLORS.borderLight);
-  const fillW = Math.max(4, Math.min(1, score / 100) * trackW);
-  doc.roundedRect(trackX, trackY, fillW, 9, 4).fill(score >= 70 ? COLORS.negative : score >= 35 ? COLORS.warning : COLORS.positive);
+  doc
+    .font('Helvetica')
+    .fontSize(6.4)
+    .fillColor(COLORS.slate)
+    .text(PLAIN_EXPLANATIONS.riskMethodology, MARGIN_X + 10, y + 21, {
+      width: CONTENT_WIDTH - 20,
+      lineGap: 0.9,
+    });
   y += 50;
 
-  // 6-row Risk Categories Table (dynamic row height so long CF issue lists never clip)
-  y = drawSubLabel(doc, y, 'Six M3 Risk Categories (Weights Sum to 100%)', COLORS.navy);
+  // 6-row Qualitative Risk Categories Table (no misleading numeric columns or bars)
+  y = drawSubLabel(doc, y, 'Six Qualitative Financial Risk Areas', COLORS.navy);
   const cols = [
-    { label: 'Risk Category', w: 122 },
-    { label: 'Classification', w: 94 },
-    { label: 'Score', w: 38, align: 'right' as const },
-    { label: 'Weight', w: 42, align: 'right' as const },
-    { label: 'Contrib.', w: 48, align: 'right' as const },
-    { label: 'DQ Flag / Issues', w: 183.28 },
+    { label: 'Assessment Area', w: 120 },
+    { label: 'Qualitative Rating', w: 96 },
+    { label: 'Evidence-Based Explanation', w: 311.28 },
   ];
   doc.rect(MARGIN_X, y, CONTENT_WIDTH, 15).fill(COLORS.navy);
   let cx = MARGIN_X;
   for (const c of cols) {
     doc.font('Helvetica-Bold').fontSize(6.3).fillColor(COLORS.white).text(c.label, cx + 4, y + 4.5, {
       width: c.w - 8,
-      align: c.align ?? 'left',
       lineBreak: false,
     });
     cx += c.w;
@@ -1243,33 +1306,29 @@ function renderFinancialRisk(
 
   rn.categories.forEach((cat, idx) => {
     const vals = [
-      formatLabel(cat.category),
+      formatRiskCategoryName(cat.category),
       formatLabel(cat.classification),
-      formatNumber(cat.ordinalScoreFromM3, 0),
-      cat.effectiveWeightFromM3 !== null ? `${(cat.effectiveWeightFromM3 * 100).toFixed(1)}%` : '—',
-      formatNumber(cat.weightedContributionFromM3, 2),
-      cat.affectedByDataQuality ? `Yes (${cat.m1IssueReferences.join(', ') || 'DQ'})` : 'No',
+      getCompleteRiskDescription(cat.category, cat.whyAssigned),
     ];
-    doc.font('Helvetica').fontSize(6.1);
+    doc.font('Helvetica').fontSize(6.2);
     let maxH = 0;
     for (let ci = 0; ci < cols.length; ci += 1) {
-      const h = doc.heightOfString(vals[ci], { width: cols[ci].w - 8, lineGap: 0.7 });
+      const h = doc.heightOfString(vals[ci], { width: cols[ci].w - 8, lineGap: 0.8 });
       if (h > maxH) maxH = h;
     }
-    const rowH = Math.max(15, maxH + 7);
+    const rowH = Math.max(20, maxH + 8);
     const bg = idx % 2 === 1 ? COLORS.surface : COLORS.white;
     doc.rect(MARGIN_X, y, CONTENT_WIDTH, rowH).fillAndStroke(bg, COLORS.borderLight);
 
     cx = MARGIN_X;
     vals.forEach((v, ci) => {
       doc
-        .font(ci === 0 ? 'Helvetica-Bold' : 'Helvetica')
-        .fontSize(6.1)
-        .fillColor(ci === 5 && cat.affectedByDataQuality ? COLORS.warning : COLORS.slate)
-        .text(v, cx + 4, y + 3.8, {
+        .font(ci === 0 || ci === 1 ? 'Helvetica-Bold' : 'Helvetica')
+        .fontSize(6.2)
+        .fillColor(ci === 1 ? COLORS.warning : ci === 0 ? COLORS.navy : COLORS.slate)
+        .text(v, cx + 4, y + 4, {
           width: cols[ci].w - 8,
-          align: cols[ci].align ?? 'left',
-          lineGap: 0.7,
+          lineGap: 0.8,
         });
       cx += cols[ci].w;
     });
@@ -1277,10 +1336,10 @@ function renderFinancialRisk(
   });
   y += 8;
 
-  y = drawSubLabel(doc, y, `Category Rationale & Methodology (${section.contentItems.length} full items)`, COLORS.navy);
-  y = drawCompactBulletItems(doc, y, section.contentItems, 6.45, 3.0, 0.85);
+  y = drawSubLabel(doc, y, `Key Assessment Findings (${section.contentItems.length})`, COLORS.navy);
+  y = drawCompactBulletItems(doc, y, section.contentItems.map(pdfText), 6.45, 2.8, 0.85);
 
-  y = drawBulletBox(doc, y, `Risk Caveats & Limitations (${section.limitations.length})`, section.limitations, {
+  y = drawBulletBox(doc, y, `Risk Caveats & Limitations (${section.limitations.length})`, section.limitations.map(pdfText), {
     bg: COLORS.warningBg,
     border: COLORS.warningBorder,
     titleColor: COLORS.warning,
@@ -1309,8 +1368,8 @@ function renderDistressIndicators(
     const rowInds = indicators.slice(i, i + 2);
     const heights = rowInds.map((ind) => {
       doc.font('Helvetica').fontSize(6.6);
-      const eH = doc.heightOfString(ind.explanation, { width: cardW - 18, lineGap: 1 });
-      const cH = doc.heightOfString(ind.caveat, { width: cardW - 18, lineGap: 0.9 });
+      const eH = doc.heightOfString(pdfText(ind.explanation), { width: cardW - 18, lineGap: 1 });
+      const cH = doc.heightOfString(pdfText(ind.caveat), { width: cardW - 18, lineGap: 0.9 });
       return 42 + eH + cH;
     });
     const rowH = Math.max(...heights);
@@ -1328,7 +1387,7 @@ function renderDistressIndicators(
         .font('Helvetica-Bold')
         .fontSize(6.4)
         .fillColor(accent)
-        .text(`${ind.indicatorId}  ·  ${formatLabel(ind.severity).toUpperCase()}`, x + 10, y + 6, {
+        .text(`${formatLabel(ind.severity).toUpperCase()} INDICATOR`, x + 10, y + 6, {
           width: cardW - 20,
           lineBreak: false,
         });
@@ -1336,7 +1395,7 @@ function renderDistressIndicators(
         .font('Helvetica-Bold')
         .fontSize(8)
         .fillColor(COLORS.navy)
-        .text(ind.indicatorName, x + 10, y + 16, { width: cardW - 18, lineBreak: false });
+        .text(pdfText(ind.indicatorName), x + 10, y + 16, { width: cardW - 18, lineBreak: false });
       doc
         .font('Courier')
         .fontSize(6)
@@ -1348,15 +1407,17 @@ function renderDistressIndicators(
           { width: cardW - 18, lineBreak: false },
         );
 
+      const cleanExp = pdfText(ind.explanation);
+      const cleanCav = pdfText(ind.caveat);
       doc.font('Helvetica').fontSize(6.6).fillColor(COLORS.slate);
-      const eH = doc.heightOfString(ind.explanation, { width: cardW - 18, lineGap: 1 });
-      doc.text(ind.explanation, x + 10, y + 37, { width: cardW - 18, lineGap: 1 });
+      const eH = doc.heightOfString(cleanExp, { width: cardW - 18, lineGap: 1 });
+      doc.text(cleanExp, x + 10, y + 37, { width: cardW - 18, lineGap: 1 });
 
       doc
         .font('Helvetica-Oblique')
         .fontSize(6.2)
         .fillColor(COLORS.warning)
-        .text(`Caveat: ${ind.caveat}`, x + 10, y + 40 + eH, {
+        .text(`Caveat: ${cleanCav}`, x + 10, y + 40 + eH, {
           width: cardW - 18,
           lineGap: 0.9,
         });
@@ -1365,10 +1426,10 @@ function renderDistressIndicators(
     y += rowH + 8;
   }
 
-  y = drawSubLabel(doc, y, `Full Narrative Items (${section.contentItems.length})`, COLORS.navy);
-  y = drawCompactBulletItems(doc, y, section.contentItems, 6.9, 4.0, 1.05);
+  y = drawSubLabel(doc, y, `Summary Observations (${section.contentItems.length})`, COLORS.navy);
+  y = drawCompactBulletItems(doc, y, section.contentItems.map(pdfText), 6.9, 4.0, 1.05);
 
-  y = drawBulletBox(doc, y, `Section Caveats (${section.limitations.length})`, section.limitations, {
+  y = drawBulletBox(doc, y, `Section Caveats (${section.limitations.length})`, section.limitations.map(pdfText), {
     bg: COLORS.warningBg,
     border: COLORS.warningBorder,
     titleColor: COLORS.warning,
@@ -1395,7 +1456,7 @@ function renderDataReliability(
     y,
     cw,
     46,
-    'Missing FY (CF-009)',
+    'Missing Reporting Year',
     `${dr.missingFinancialYears.length} Year`,
     dr.missingFinancialYears.map((m) => m.financialYear).join(', ') || 'None',
     COLORS.missing,
@@ -1406,7 +1467,7 @@ function renderDataReliability(
     y,
     cw,
     46,
-    'Unit Anomaly (CF-011)',
+    'Unit Inconsistency',
     `${dr.unresolvedUnitAnomalies.length} Unresolved`,
     dr.unresolvedUnitAnomalies.map((u) => u.filingId).join(', ') || 'None',
     COLORS.warning,
@@ -1417,7 +1478,7 @@ function renderDataReliability(
     y,
     cw,
     46,
-    'Revised Filing (CF-008)',
+    'Revised Filing',
     `${dr.revisedAndSupersededFilings.length} Resolved`,
     'S1171 primary · S1166 excl.',
     COLORS.positive,
@@ -1428,23 +1489,23 @@ function renderDataReliability(
     y,
     cw,
     46,
-    'Chronology (CF-012)',
+    'Filing Chronology',
     `${dr.chronologyAnomalies.length} Review`,
-    'Inconsistency, not fraud',
+    'Filing dates need clarification',
     COLORS.warning,
   );
   y += 55;
 
-  y = drawSubLabel(doc, y, `Reliability Findings (${section.contentItems.length} full items)`, COLORS.navy);
-  y = drawCompactBulletItems(doc, y, section.contentItems, 6.95, 3.8, 1.0);
+  y = drawSubLabel(doc, y, `Reliability Findings (${section.contentItems.length})`, COLORS.navy);
+  y = drawCompactBulletItems(doc, y, section.contentItems.map(pdfText), 6.95, 3.8, 1.0);
 
   if (dr.affectedComparisons.length > 0) {
     y = drawBulletBox(
       doc,
       y,
-      `Affected M2 Comparisons (${dr.affectedComparisons.length})`,
+      `Affected Period Comparisons (${dr.affectedComparisons.length})`,
       dr.affectedComparisons.map(
-        (c) => `FY ${c.financialYear} (${c.comparisonType}) — ${c.status}${c.m1IssueIds.length ? ` [${c.m1IssueIds.join(', ')}]` : ''}: ${c.reason}`,
+        (c) => `FY ${c.financialYear} (${formatLabel(c.comparisonType)}) — ${formatFilingStatusDisplay(c.status)}: ${pdfText(c.reason)}`,
       ),
       {
         bg: COLORS.surfaceAlt,
@@ -1458,7 +1519,7 @@ function renderDataReliability(
     );
   }
 
-  y = drawBulletBox(doc, y, `Section Limitations (${section.limitations.length})`, section.limitations, {
+  y = drawBulletBox(doc, y, `Section Limitations (${section.limitations.length})`, section.limitations.map(pdfText), {
     bg: COLORS.warningBg,
     border: COLORS.warningBorder,
     titleColor: COLORS.warning,
@@ -1487,7 +1548,7 @@ function renderEvidenceReferences(
     .fontSize(5.9)
     .fillColor(COLORS.slate)
     .text(
-      `Total: ${report.evidenceReferences.length} records  |  Amber row = quality_flagged (CF-011 — verify source)  |  derived_from_m2 = M2-computed metric (not directly reported by filing)  |  No page-level source citations exist.`,
+      `Total: ${report.evidenceReferences.length} records  |  Amber row = Verify unit (filing S1239 requires verification)  |  Calculated = derived from reported figures  |  No page-level citations exist.`,
       MARGIN_X + 7,
       y + 6,
       { width: CONTENT_WIDTH - 14, lineBreak: false },
@@ -1542,12 +1603,12 @@ function renderEvidenceReferences(
       ev.financialYear ?? '—',
       ev.filingId ?? '—',
       ev.metricOrFieldName,
-      ev.valueOrigin,
+      pdfOriginLabel(ev.valueOrigin),
       valueDisplay,
       ev.unit ?? '—',
-      ev.evidenceRole,
+      pdfRoleLabel(ev.evidenceRole),
       ev.isPrimaryRecord ? 'Yes' : 'No',
-      ev.sourceRecordReference,
+      sanitizeSourceReference(ev.sourceRecordReference),
     ];
 
     // Measure wrapped height per row dynamically so zero text is ever clipped
@@ -1601,7 +1662,7 @@ function renderEvidenceReferences(
   }
 
   y += 7;
-  y = drawBulletBox(doc, y, `Evidence Limitations (${section.limitations.length})`, section.limitations, {
+  y = drawBulletBox(doc, y, `Evidence Limitations (${section.limitations.length})`, section.limitations.map(pdfText), {
     bg: COLORS.warningBg,
     border: COLORS.warningBorder,
     titleColor: COLORS.warning,
@@ -1622,19 +1683,19 @@ function renderConclusion(
   const es = report.executiveSummary;
   const al = report.assessmentLimitations;
 
-  // Final M3 Assessment Summary Banner
+  // Final Assessment Summary Banner
   doc.roundedRect(MARGIN_X, y, CONTENT_WIDTH, 42, 5).fill(COLORS.navy);
   doc
     .font('Helvetica-Bold')
     .fontSize(6.5)
     .fillColor('#67E8F9')
-    .text('FINAL APPROVED M3 ASSESSMENT SUMMARY', MARGIN_X + 12, y + 7, { lineBreak: false });
+    .text('FINAL FINANCIAL ASSESSMENT SUMMARY', MARGIN_X + 12, y + 7, { lineBreak: false });
   doc
     .font('Helvetica-Bold')
     .fontSize(11)
     .fillColor(COLORS.white)
     .text(
-      `Health: ${formatLabel(es.overallFinancialHealthFromM3)}   ·   Risk: ${formatLabel(es.overallRiskClassificationFromM3)} (${formatNumber(es.compositeScoreFromM3, 2)} / 100)`,
+      `Health: ${formatHealthDisplayLabel(es.overallFinancialHealthFromM3)}   ·   Overall Financial Risk: ${formatLabel(es.overallRiskClassificationFromM3)}`,
       MARGIN_X + 12,
       y + 19,
       { width: CONTENT_WIDTH - 24, lineBreak: false },
@@ -1642,10 +1703,10 @@ function renderConclusion(
   y += 50;
 
   y = drawSubLabel(doc, y, `Synthesis Findings (${section.contentItems.length})`, COLORS.navy);
-  y = drawCompactBulletItems(doc, y, section.contentItems, 6.75, 2.8, 0.9);
+  y = drawCompactBulletItems(doc, y, section.contentItems.map(pdfText), 6.75, 2.8, 0.9);
 
   // All 10 assessmentLimitations grouped cleanly (4 Data + 3 Methodology + 3 Scope)
-  y = drawBulletBox(doc, y, `Data Limitations (${al.dataLimitations.length})`, al.dataLimitations, {
+  y = drawBulletBox(doc, y, `Data Limitations (${al.dataLimitations.length})`, al.dataLimitations.map(pdfText), {
     bg: COLORS.warningBg,
     border: COLORS.warningBorder,
     titleColor: COLORS.warning,
@@ -1657,7 +1718,7 @@ function renderConclusion(
     doc,
     y,
     `Methodology Limitations (${al.methodologyLimitations.length})`,
-    al.methodologyLimitations,
+    al.methodologyLimitations.map(pdfText),
     {
       bg: COLORS.surface,
       border: COLORS.border,
@@ -1671,7 +1732,7 @@ function renderConclusion(
     doc,
     y,
     `Scope Restrictions (${al.scopeRestrictions.length})`,
-    al.scopeRestrictions,
+    al.scopeRestrictions.map(pdfText),
     {
       bg: COLORS.surfaceAlt,
       border: COLORS.border,
@@ -1683,8 +1744,9 @@ function renderConclusion(
   );
 
   // Prominent Conclusion Disclaimer Box
+  const cleanDisclaimer = pdfText(al.conclusionDisclaimer);
   doc.font('Helvetica-Bold').fontSize(6.9);
-  const discH = doc.heightOfString(al.conclusionDisclaimer, {
+  const discH = doc.heightOfString(cleanDisclaimer, {
     width: CONTENT_WIDTH - 22,
     lineGap: 1.4,
   });
@@ -1701,7 +1763,7 @@ function renderConclusion(
     .font('Helvetica-Bold')
     .fontSize(6.9)
     .fillColor(COLORS.navy)
-    .text(al.conclusionDisclaimer, MARGIN_X + 11, y + 16, {
+    .text(cleanDisclaimer, MARGIN_X + 11, y + 16, {
       width: CONTENT_WIDTH - 22,
       lineGap: 1.4,
     });
@@ -1817,9 +1879,9 @@ export async function generateReportPdf(
       compress: true,
       info: {
         Title: `${report.company.name} — CorpFile Executive Summary Report`,
-        Author: 'CorpFile Deterministic Intelligence Engine',
-        Subject: `M4 Company Intelligence Report (${report.company.reportingPeriod})`,
-        Creator: 'CorpFile M8 PDF Export',
+        Author: 'CorpFile Intelligence Platform',
+        Subject: `Company Intelligence Report (${report.company.reportingPeriod})`,
+        Creator: 'CorpFile PDF Export',
       },
     });
 
