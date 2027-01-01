@@ -8,13 +8,13 @@ interface RiskScoreDisplayProps {
 }
 
 /**
- * Prominent radial gauge displaying the M3 composite risk score & classification.
+ * Prominent radial gauge displaying the overall composite financial risk score & rating.
  * Uses CSS variables so it renders cleanly in both dark and light themes.
  */
 export function RiskScoreDisplay({
   classification,
   score,
-  caption = 'Overall Risk Assessment',
+  caption = 'Overall Financial Risk',
 }: RiskScoreDisplayProps) {
   const tone = getRiskTone(classification);
   const strokeVar =
@@ -37,7 +37,13 @@ export function RiskScoreDisplay({
     <div className="risk-gauge-panel" aria-label={`${caption}: ${formatLabel(classification)}`}>
       <span className="risk-gauge-caption">{caption}</span>
       <div style={{ position: 'relative', width: size, height: size }}>
-        <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`Composite risk score ${score ?? 'unavailable'} out of 100`}>
+        <svg
+          width={size}
+          height={size}
+          viewBox={`0 0 ${size} ${size}`}
+          role="img"
+          aria-label={`Composite risk score ${score ?? 'unavailable'} out of 100`}
+        >
           <circle
             cx={size / 2}
             cy={size / 2}
@@ -88,7 +94,7 @@ export function RiskScoreDisplay({
       </div>
       <StatusBadge label={formatLabel(classification)} tone={tone} />
       <span className="risk-gauge-disclaimer">
-        Heuristic M3 ordinal score — NOT a credit score or probability of default.
+        Rules-based assessment from historical filings. Not a credit score or probability of default.
       </span>
     </div>
   );

@@ -1331,3 +1331,358 @@ tr.row-missing td {
   gap: 0.75rem;
   margin-bottom: 1rem;
 }
+
+/* ---------- Customer-Facing Dashboard Additions ---------- */
+
+.filter-field-search {
+  flex: 1 1 280px;
+  min-width: 240px;
+}
+
+.search-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.search-input-wrap input {
+  flex: 1;
+  min-width: 0;
+}
+
+.search-clear-btn {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+  padding: 0.44rem 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.search-clear-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+/* Qualitative Risk Category Cards (replaces repetitive ordinal score bars) */
+.risk-qual-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.risk-qual-row {
+  padding: 0.78rem 0.9rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.risk-qual-reason {
+  margin: 0;
+  font-size: 0.81rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.risk-bar-track-slim {
+  height: 7px;
+}
+
+/* Company History & Timeline */
+.timeline-list {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  margin-top: 0.35rem;
+}
+
+.timeline-list::before {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  background: var(--border-strong);
+}
+
+.timeline-item {
+  position: relative;
+  padding-left: 2.25rem;
+  padding-bottom: 1rem;
+}
+
+.timeline-item:last-child {
+  padding-bottom: 0;
+}
+
+.timeline-dot {
+  position: absolute;
+  left: 4px;
+  top: 14px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 3px solid var(--surface);
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--border-strong);
+}
+
+.timeline-dot.tone-positive {
+  background: var(--positive-solid);
+}
+
+.timeline-dot.tone-warning {
+  background: var(--warning-solid);
+}
+
+.timeline-dot.tone-negative {
+  background: var(--negative-solid);
+}
+
+.timeline-dot.tone-info {
+  background: var(--accent-strong);
+}
+
+.timeline-dot.tone-missing,
+.timeline-dot.tone-neutral {
+  background: var(--chart-missing);
+}
+
+.timeline-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  padding: 0.9rem 1.05rem;
+}
+
+.timeline-item-warn .timeline-card {
+  border-color: var(--warning-border);
+  background: var(--row-flagged-bg);
+}
+
+.timeline-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.timeline-date {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent-text);
+}
+
+.timeline-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.timeline-desc {
+  margin: 0.3rem 0 0;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  line-height: 1.48;
+}
+
+.timeline-warning {
+  margin-top: 0.55rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--warning-border);
+  background: var(--warning-bg);
+  color: var(--warning-fg);
+  font-size: 0.8rem;
+  line-height: 1.42;
+}
+
+/* Responsive Chart Scrolling & Readability */
+.chart-svg-responsive {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.chart-scroll-hint {
+  display: none;
+  margin: 0 0 0.45rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.table-scroll-hint {
+  display: none;
+  margin: 0 0 0.45rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  .table-scroll-hint {
+    display: block;
+  }
+
+  .table-wrap {
+    scrollbar-width: thin;
+  }
+}
+
+/* Desktop Table vs Mobile Card Switch */
+.desktop-only {
+  display: block;
+}
+
+.mobile-only {
+  display: none;
+}
+
+.mobile-card-list {
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.mobile-data-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  padding: 0.85rem 0.95rem;
+}
+
+.mobile-data-card.row-flagged {
+  border-color: var(--warning-border);
+  background: var(--row-flagged-bg);
+}
+
+.mobile-data-card.row-missing {
+  border-style: dashed;
+  background: var(--row-missing-bg);
+}
+
+.mobile-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.mobile-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem 0.75rem;
+  font-size: 0.83rem;
+}
+
+.mobile-card-grid .k {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 0.1rem;
+}
+
+@media (max-width: 768px) {
+  .chart-svg-responsive {
+    min-width: 560px;
+  }
+
+  .chart-scroll-hint {
+    display: block;
+  }
+
+  .kpi-value {
+    font-size: 1.24rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .desktop-only {
+    display: none;
+  }
+
+  .mobile-only {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card {
+    padding: 1rem 1rem;
+  }
+
+  .hero-card {
+    padding: 1.15rem 1rem;
+  }
+
+  .hero-company {
+    font-size: 1.28rem;
+  }
+
+  .btn,
+  .theme-toggle,
+  .nav-btn,
+  .section-nav-btn,
+  .search-clear-btn,
+  .expandable-trigger {
+    min-height: 40px;
+  }
+
+  .filter-field,
+  .filter-field-search {
+    min-width: 100%;
+    flex: 1 1 100%;
+  }
+
+  .filter-field input,
+  .filter-field select {
+    min-height: 40px;
+    font-size: 0.9rem;
+  }
+
+  .mobile-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .timeline-item {
+    padding-left: 1.9rem;
+  }
+
+  .timeline-card {
+    padding: 0.78rem 0.85rem;
+  }
+
+  .donut-layout {
+    gap: 1rem;
+  }
+
+  .donut-legend {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+@media (max-width: 400px) {
+  .content {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  .mobile-card-grid {
+    grid-template-columns: 1fr;
+  }
+}

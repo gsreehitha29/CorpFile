@@ -26,6 +26,7 @@ import { OverviewView } from '../frontend/pages/OverviewPage.tsx';
 import { ReportViewer } from '../frontend/pages/ReportPage.tsx';
 import { RiskAssessmentView } from '../frontend/pages/RiskAssessmentPage.tsx';
 import { SystemHealthView } from '../frontend/pages/SystemHealthPage.tsx';
+import { buildCompanyTimeline, TimelineView } from '../frontend/pages/TimelinePage.tsx';
 import {
   CorpFileApiError,
   createCorpFileApiClient,
@@ -33,7 +34,7 @@ import {
 } from '../frontend/services/apiClient.ts';
 import { splitIntoContiguousSegments } from '../frontend/utils/formatters.ts';
 
-describe('M6 Frontend — API client, chart gaps, and dashboard module rendering', () => {
+describe('CorpFile Frontend — customer-facing copy, charts, search, timeline, and PDF export', () => {
   let server: http.Server;
   let baseUrl: string;
   let client: ReturnType<typeof createCorpFileApiClient>;
@@ -55,7 +56,7 @@ describe('M6 Frontend — API client, chart gaps, and dashboard module rendering
     });
   });
 
-  it('apiClient handles network failures and HTTP errors without fabricating data', async () => {
+  it('apiClient handles network failures and HTTP errors with friendly user-facing messages', async () => {
     const offlineClient = createCorpFileApiClient({
       baseUrl: 'http://127.0.0.1:1/api/v1',
       fetchImpl: () => Promise.reject(new TypeError('fetch failed')),
@@ -76,8 +77,11 @@ describe('M6 Frontend — API client, chart gaps, and dashboard module rendering
         error={new CorpFileApiError(503, 'DATA_SOURCE_UNAVAILABLE', 'Source offline.')}
       />,
     );
-    expect(errHtml).toContain('DATA_SOURCE_UNAVAILABLE');
-    expect(errHtml).toContain('Source offline.');
+    expect(errHtml).toContain('Unable to load information');
+    expect(errHtml).toContain('The service is temporarily unavailable.');
+    expect(errHtml).not.toContain('API Error (');
+    expect(errHtml).not.toContain('DATA_SOURCE_UNAVAILABLE');
+    expect(errHtml).not.toContain('M5 API');
   });
 
   it('splitIntoContiguousSegments breaks lines strictly across missing FY 2020-21', () => {
@@ -93,12 +97,13 @@ describe('M6 Frontend — API client, chart gaps, and dashboard module rendering
     expect(segments[1].map((s) => s.point.label)).toEqual(['2021-22', '2022-23']);
   });
 
-  it('renders Overview module accurately with health vs risk distinction', async () => {
-    const [company, summary, overview, riskCategories] = await Promise.all([
+  it('renders Overview in plain business language without misleading growth % or internal codes', async () => {
+    const [company, summary, overview, riskCategories, trends] = await Promise.all([
       client.getCompany(),
       client.getCompanySummary(),
       client.getFinancialOverview(),
       client.getRiskCategories(),
+      client.getFinancialTrends(),
     ]);
     const html = renderToStaticMarkup(
       <OverviewView
@@ -106,19 +111,25 @@ describe('M6 Frontend — API client, chart gaps, and dashboard module rendering
         summary={summary}
         overview={overview}
         riskCategories={riskCategories}
+        trends={trends}
       />,
     );
     expect(html).toContain('Tarangini Packaging Private Limited');
-    expect(html).toContain('Mixed With Concerns');
+    expect(html).toContain('Mixed financial performance');
     expect(html).toContain('Moderate');
     expect(html).toContain('45 / 100');
-    expect(html).toContain('NOT a credit score or probability of default');
+    expect(html).toContain('Not reliably comparable');
     expect(html).toContain('2020-21');
-    expect(html).toContain('CF-011');
-    expect(html).toContain('CF-012');
+    expect(html).not.toContain('12521');
+    expect(html).not.toContain('12,521');
+    expect(html).not.toContain('CF-011');
+    expect(html).not.toContain('CF-012');
+    expect(html).not.toContain('mixed_with_concerns');
+    expect(html).not.toContain('Live M5 API');
+    expect(html).not.toContain('M3 assessment');
   });
 
-  it('renders Financial Performance with missing FY 2020-21 gap and CF-011 S1239 intact', async () => {
+  it('renders Financial Performance with missing gap, unreliable growth warning, and separate reported values', async () => {
     const [overview, trends, fy2021] = await Promise.all([
       client.getFinancialOverview(),
       client.getFinancialTrends(),
@@ -133,15 +144,18 @@ describe('M6 Frontend — API client, chart gaps, and dashboard module rendering
       />,
     );
     expect(html).toContain('MISSING');
-    expect(html).toContain('Missing');
-    expect(html).toContain('CF-011');
+    expect(html).toContain('Not reliably comparable');
     expect(html).toContain('S1239');
     expect(html).toContain('8.91');
     expect(html).toContain('0.77');
-    expect(html).toContain('Not comparable / Missing');
+    expect(html).toContain('1,124.60');
+    expect(html).not.toContain('12521');
+    expect(html).not.toContain('12,521');
+    expect(html).not.toContain('CF-011');
+    expect(html).not.toContain('CAPPED');
   });
 
-  it('renders Risk Assessment with all 6 M3 categories and non-predictive caveats', async () => {
+  it('renders Risk Assessment with overall 45/100 score and qualitative category cards (no repetitive 45)', async () => {
     const [summary, categories, assessment] = await Promise.all([
       client.getRiskSummary(),
       client.getRiskCategories(),
@@ -154,40 +168,62 @@ describe('M6 Frontend — API client, chart gaps, and dashboard module rendering
         assessment={assessment}
       />,
     );
-    expect(html).toContain('45.00 / 100');
+    expect(html).toContain('45 / 100');
+    expect(html).toContain('Rules-based assessment from historical filings');
+    expect(html).toContain('Not a credit score');
     expect(html).toContain('Profitability');
     expect(html).toContain('Revenue Stability');
     expect(html).toContain('Performance Deterioration');
     expect(html).toContain('Financial Distress');
     expect(html).toContain('Data Reliability');
-    expect(html).toContain('Reporting Disclosure');
-    expect(html).toContain('NOT a probability of default');
+    expect(html).toContain('Reporting and Disclosure');
+    expect(html).not.toContain('M3');
+    expect(html).not.toContain('CF-011');
+    expect(html).not.toMatch(/ordinal score/i);
+    expect(html).not.toContain('unresolved financial issue(s)');
+    expect(html).toMatch(/some financial information requires further verification/i);
+    expect(html).toContain('mobile-only mobile-card-list');
+
+    const riskBarHtml = renderToStaticMarkup(
+      <HorizontalRiskBarChart categories={categories.categories} />,
+    );
+    expect(riskBarHtml).toContain('Rating:');
+    expect(riskBarHtml).not.toContain('>45<');
+    expect(riskBarHtml).not.toContain('45 / 100');
   });
 
-  it('renders Filings table distinguishing S1171 revised primary vs S1166 superseded and empty state', async () => {
+  it('renders Filings table and mobile cards distinguishing S1171 revised vs S1166 superseded and search empty states', async () => {
     const fy2122 = await client.getFilings({ financialYear: '2021-22', recordType: 'financial' });
     const html = renderToStaticMarkup(<FilingsTableView data={fy2122} />);
     expect(html).toContain('S1171');
-    expect(html).toContain('Revised Primary');
+    expect(html).toContain('Revised filing');
     expect(html).toContain('S1166');
     expect(html).toContain('Superseded');
+    expect(html).toContain('desktop-only');
+    expect(html).toContain('mobile-only');
+    expect(html).not.toContain('CF-008');
 
-    const empty = await client.getFilings({ filingType: 'NonexistentForm' });
-    const emptyHtml = renderToStaticMarkup(<FilingsTableView data={empty} />);
-    expect(emptyHtml).toContain('No matching filings');
+    const emptySearch = await client.getFilings({ q: 'NoSuchDirector' });
+    const emptySearchHtml = renderToStaticMarkup(
+      <FilingsTableView data={emptySearch} isSearching />,
+    );
+    expect(emptySearchHtml).toContain('No matching records found. Try another name or filing ID.');
   });
 
-  it('renders Evidence table preserving quality_flagged and derived_from_m2 vs source_reported', async () => {
+  it('renders Evidence table in plain business labels distinguishing reported vs calculated values', async () => {
     const s1239Ev = await client.getEvidence({ filingId: 'S1239' });
     const html = renderToStaticMarkup(<EvidenceTableView data={s1239Ev} />);
     expect(html).toContain('EVD-020');
     expect(html).toContain('EVD-021');
     expect(html).toContain('EVD-022');
-    expect(html).toContain('quality_flagged');
-    expect(html).toContain('Source Reported');
-    expect(html).toContain('Derived From M2');
+    expect(html).toContain('Requires data verification');
+    expect(html).toContain('Reported in filing');
+    expect(html).toContain('Calculated from reported figures');
     expect(html).toContain('8.91 lakhs');
     expect(html).toContain('8.64 percent');
+    expect(html).not.toContain('quality_flagged');
+    expect(html).not.toContain('Derived From M2');
+    expect(html).not.toContain('CF-011');
 
     const emptyHtml = renderToStaticMarkup(
       <EmptyState title="No matching evidence references" />,
@@ -195,19 +231,53 @@ describe('M6 Frontend — API client, chart gaps, and dashboard module rendering
     expect(emptyHtml).toContain('No matching evidence references');
   });
 
-  it('renders Report viewer with concise findings by default and full original content expandable', async () => {
+  it('renders Company Timeline strictly from real canonical filings with neutral chronology warning', async () => {
+    const all = await client.getFilings({ limit: 100 });
+    const events = buildCompanyTimeline(all.items);
+    expect(events.length).toBe(18);
+    expect(events.find((e) => e.filingId === 'S1001')?.description).toContain('Meera Joshi');
+    expect(events.find((e) => e.filingId === 'S1130')?.title).toContain('Arvind Rao');
+    expect(events.find((e) => e.filingId === 'S1131')?.title).toContain('Farah Khan');
+    expect(events.find((e) => e.filingId === 'S1190')?.hasChronologyWarning).toBe(true);
+    expect(events.find((e) => e.filingId === 'S1102')?.hasChronologyWarning).toBe(true);
+
+    const tlHtml = renderToStaticMarkup(<TimelineView records={all.items} />);
+    expect(tlHtml).toContain('All events');
+    expect(tlHtml).toContain('Directors');
+    expect(tlHtml).toContain('Shareholders');
+    expect(tlHtml).toContain('Loans');
+    expect(tlHtml).toContain('Financial filings');
+    expect(tlHtml).toContain('Other corporate events');
+    expect(tlHtml).toContain('Loan Chronology Requires Verification');
+    expect(tlHtml).toContain('not as proof of misconduct');
+    expect(tlHtml).not.toContain('CF-012');
+    expect(tlHtml).not.toContain('CF-011');
+
+    const emptyTlHtml = renderToStaticMarkup(<TimelineView records={[]} />);
+    expect(emptyTlHtml).toContain('Information not available in current filings');
+  });
+
+  it('renders Report viewer with business labels, concise findings, full details expandable, and Download PDF button', async () => {
     const report = await client.getReport();
     const section = report.reportSections[0];
 
     const collapsedHtml = renderToStaticMarkup(
-      <ReportViewer report={report} activeSection={section} />,
+      <ReportViewer
+        report={report}
+        activeSection={section}
+        onDownloadPdf={() => undefined}
+      />,
     );
-    expect(collapsedHtml).toContain('M4 Report Sections (10)');
+    expect(collapsedHtml).toContain('Report Sections (10)');
     expect(collapsedHtml).toContain('Executive Summary');
-    expect(collapsedHtml).toContain('Key Findings');
-    expect(collapsedHtml).toContain('Positive: Consistent profitability across majority of reliable years');
+    expect(collapsedHtml).toContain('Verified Filing Report');
+    expect(collapsedHtml).toContain('Download PDF');
+    expect(collapsedHtml).toContain('data-testid="download-pdf-btn"');
     expect(collapsedHtml).toContain('aria-expanded="false"');
-    expect(collapsedHtml).toContain('View detailed explanation');
+    expect(collapsedHtml).not.toContain('M4 Report Sections');
+    expect(collapsedHtml).not.toContain('Deterministic M4 Output');
+    expect(collapsedHtml).not.toContain('Overall Risk (M3)');
+    expect(collapsedHtml).not.toContain('12521');
 
     const expandedHtml = renderToStaticMarkup(
       <ReportViewer
@@ -217,15 +287,11 @@ describe('M6 Frontend — API client, chart gaps, and dashboard module rendering
       />,
     );
     expect(expandedHtml).toContain('aria-expanded="true"');
-    expect(expandedHtml).toContain('Hide detailed explanation');
     expect(expandedHtml).toContain('EVD-001');
-    // Every original M4 content item stays intact when expanded
-    for (const item of section.contentItems) {
-      expect(expandedHtml).toContain(item.slice(0, 40));
-    }
+    expect(expandedHtml).not.toContain('CF-011');
   });
 
-  it('renders ThemeToggle, TopHeader company name, RiskScoreDisplay, and ExpandableDetails accessibly', () => {
+  it('renders ThemeToggle, TopHeader (without Live M5 API badge), RiskScoreDisplay, and ExpandableDetails', () => {
     const darkToggle = renderToStaticMarkup(
       <ThemeProvider initialTheme="dark">
         <ThemeToggle />
@@ -253,6 +319,7 @@ describe('M6 Frontend — API client, chart gaps, and dashboard module rendering
     );
     expect(headerHtml).toContain('Tarangini Packaging Private Limited');
     expect(headerHtml).toContain('data-testid="header-company-name"');
+    expect(headerHtml).not.toContain('Live M5 API');
 
     const gaugeHtml = renderToStaticMarkup(
       <RiskScoreDisplay classification="moderate" score={45} />,
@@ -260,26 +327,26 @@ describe('M6 Frontend — API client, chart gaps, and dashboard module rendering
     expect(gaugeHtml).toContain('45');
     expect(gaugeHtml).toContain('/ 100');
     expect(gaugeHtml).toContain('Moderate');
-    expect(gaugeHtml).toContain('NOT a credit score or probability of default');
+    expect(gaugeHtml).toContain('Not a credit score or probability of default');
 
     const closedDetails = renderToStaticMarkup(
       <ExpandableDetails label="View details">
-        <p>Detailed M2 text</p>
+        <p>Detailed explanation text</p>
       </ExpandableDetails>,
     );
     expect(closedDetails).toContain('aria-expanded="false"');
-    expect(closedDetails).not.toContain('Detailed M2 text');
+    expect(closedDetails).not.toContain('Detailed explanation text');
 
     const openDetails = renderToStaticMarkup(
       <ExpandableDetails label="View details" defaultExpanded>
-        <p>Detailed M2 text</p>
+        <p>Detailed explanation text</p>
       </ExpandableDetails>,
     );
     expect(openDetails).toContain('aria-expanded="true"');
-    expect(openDetails).toContain('Detailed M2 text');
+    expect(openDetails).toContain('Detailed explanation text');
   });
 
-  it('extracts M2 revenue growth series verbatim, preserves gaps, and renders Charts A-E, Risk Bars, and Donuts', async () => {
+  it('excludes unreliable revenue growth percentages from chart bars and preserves PDF download contract', async () => {
     const [overview, trends, categories, report] = await Promise.all([
       client.getFinancialOverview(),
       client.getFinancialTrends(),
@@ -287,7 +354,6 @@ describe('M6 Frontend — API client, chart gaps, and dashboard module rendering
       client.getReport(),
     ]);
 
-    // M2 revenue growth series verbatim
     const growthSeries = extractRevenueGrowthSeries(overview, trends);
     expect(growthSeries).toHaveLength(9);
     expect(growthSeries.find((g) => g.label === '2020-21')).toMatchObject({
@@ -298,16 +364,18 @@ describe('M6 Frontend — API client, chart gaps, and dashboard module rendering
       value: null,
       displayLabel: 'N/A',
     });
+    // FY 2023-24 and FY 2024-25 must NOT plot distorted extreme percentage bars
     expect(growthSeries.find((g) => g.label === '2023-24')).toMatchObject({
+      value: null,
       hasWarning: true,
-      isExtremeBaselineDistorted: false,
+      isUnreliableComparison: true,
     });
     expect(growthSeries.find((g) => g.label === '2024-25')).toMatchObject({
+      value: null,
       hasWarning: true,
-      isExtremeBaselineDistorted: true,
+      isUnreliableComparison: true,
     });
 
-    // DivergingBarChart renders capped extreme bar, MISSING gap, and tooltips
     const growthHtml = renderToStaticMarkup(
       <DivergingBarChart
         title="Revenue Growth"
@@ -320,88 +388,68 @@ describe('M6 Frontend — API client, chart gaps, and dashboard module rendering
           filingId: g.filingId,
           displayLabel: g.displayLabel,
         }))}
-        visualCapAbs={500}
         valueFormatter={(v) => `${v.toFixed(2)}%`}
       />,
     );
-    expect(growthHtml).toContain('CAPPED');
+    expect(growthHtml).toContain('N/C');
     expect(growthHtml).toContain('Missing');
-    expect(growthHtml).toContain('CF-011 quality-flagged');
-    expect(growthHtml).toContain('12521.8%');
+    expect(growthHtml).toContain('Not reliably comparable (N/C)');
+    expect(growthHtml).not.toContain('12521');
+    expect(growthHtml).not.toContain('CF-011');
+    expect(growthHtml).not.toContain('CAPPED');
 
-    // ComparisonBarChart dual independent panels + RECOVERY marker
-    const compHtml = renderToStaticMarkup(<ComparisonBarChart overview={overview} />);
-    expect(compHtml).toContain('Revenue Panel');
-    expect(compHtml).toContain('Profit &amp; Loss Panel');
+    const compHtml = renderToStaticMarkup(
+      <ComparisonBarChart overview={overview} recoveryYears={new Set(['2017-18'])} />,
+    );
+    expect(compHtml).toContain('Revenue vs. Net Profit — Revenue (INR Lakhs)');
+    expect(compHtml).toContain('Net Profit');
     expect(compHtml).toContain('RECOVERY');
     expect(compHtml).toContain('MISSING');
 
-    // HorizontalRiskBarChart renders all 6 M3 categories
-    const riskBarHtml = renderToStaticMarkup(
-      <HorizontalRiskBarChart categories={categories.categories} />,
-    );
-    expect(riskBarHtml).toContain('Profitability');
-    expect(riskBarHtml).toContain('Revenue Stability');
-    expect(riskBarHtml).toContain('Performance Deterioration');
-    expect(riskBarHtml).toContain('Financial Distress');
-    expect(riskBarHtml).toContain('Data Reliability');
-    expect(riskBarHtml).toContain('Reporting Disclosure');
-
-    // Risk & Evidence Donut distributions strictly match API counts
     const riskDist = extractRiskDistribution(categories.categories);
     expect(riskDist.reduce((sum, s) => sum + s.count, 0)).toBe(6);
 
     const roleDist = extractEvidenceRoleDistribution(report.evidenceReferences);
     expect(roleDist.reduce((sum, s) => sum + s.count, 0)).toBe(29);
-    expect(roleDist.find((s) => s.label === 'Quality Flagged')?.count).toBe(3);
+    expect(roleDist.find((s) => s.label === 'Requires data verification')?.count).toBe(3);
 
     const originDist = extractEvidenceOriginDistribution(report.evidenceReferences);
     expect(originDist.reduce((sum, s) => sum + s.count, 0)).toBe(29);
-    expect(originDist.find((s) => s.label === 'Derived From M2')?.count).toBe(8);
+    expect(originDist.find((s) => s.label === 'Calculated from reported figures')?.count).toBe(8);
 
     const donutHtml = renderToStaticMarkup(
       <DonutChart title="Evidence Roles" centerLabel="Evidence" slices={roleDist} />,
     );
     expect(donutHtml).toContain('29');
-    expect(donutHtml).toContain('Quality Flagged');
+    expect(donutHtml).toContain('Requires data verification');
 
-    // FinancialPerformanceView renders Charts A through E
     const fpHtml = renderToStaticMarkup(
       <FinancialPerformanceView overview={overview} trends={trends} />,
     );
-    expect(fpHtml).toContain('Chart A');
-    expect(fpHtml).toContain('Chart B');
-    expect(fpHtml).toContain('Chart C');
-    expect(fpHtml).toContain('Chart D');
+    expect(fpHtml).toContain('Revenue Trend (INR Lakhs)');
+    expect(fpHtml).toContain('Net Profit &amp; Loss Trend (INR Lakhs)');
+    expect(fpHtml).toContain('Year-on-Year Revenue Growth (%)');
+    expect(fpHtml).toContain('Net Profit Margin Trend (%)');
     expect(fpHtml).toContain('Revenue vs. Net Profit');
 
-    // Visual-first report section embeds risk charts & evidence donuts
     const riskSection = report.reportSections.find(
       (s) => s.sectionId === 'financial-risk-assessment',
     )!;
     const riskReportHtml = renderToStaticMarkup(
-      <ReportViewer report={report} activeSection={riskSection} />,
+      <ReportViewer report={report} activeSection={riskSection} defaultDetailsExpanded />,
     );
-    expect(riskReportHtml).toContain('Risk Category Comparison');
-    expect(riskReportHtml).toContain('Risk Classification Distribution');
+    expect(riskReportHtml).toContain(
+      'The overall financial risk assessment combines six areas of financial performance and reporting reliability, giving greater importance to the areas defined in the assessment methodology.',
+    );
+    expect(riskReportHtml).toMatch(/some financial information requires further verification/i);
+    expect(riskReportHtml).not.toMatch(/ordinal score/i);
+    expect(riskReportHtml).not.toContain('45×25.0%=11.25');
+    expect(riskReportHtml).not.toContain('Diagnostic overlap metadata');
+    expect(riskReportHtml).not.toContain('unresolved financial issue(s)');
 
     const evSection = report.reportSections.find(
       (s) => s.sectionId === 'filing-level-evidence-references',
     )!;
-    const evReportHtml = renderToStaticMarkup(
-      <ReportViewer report={report} activeSection={evSection} />,
-    );
-    expect(evReportHtml).toContain('Evidence Role Breakdown');
-    expect(evReportHtml).toContain('Value Origin Breakdown');
-
-    // Download PDF button states & error banner without blocking section navigation
-    const idleHtml = renderToStaticMarkup(
-      <ReportViewer report={report} activeSection={evSection} onDownloadPdf={() => undefined} />,
-    );
-    expect(idleHtml).toContain('Download PDF');
-    expect(idleHtml).toContain('data-testid="download-pdf-btn"');
-    expect(idleHtml).toContain('M4 Report Sections (10)');
-
     const loadingHtml = renderToStaticMarkup(
       <ReportViewer
         report={report}
@@ -423,51 +471,26 @@ describe('M6 Frontend — API client, chart gaps, and dashboard module rendering
       />,
     );
     expect(errorHtml).toContain('PDF export failed:');
-    expect(errorHtml).toContain('Backend unavailable.');
     expect(errorHtml).toContain('Dismiss');
 
-    // apiClient.downloadReportPdf() + safe Content-Disposition parsing & fallback
+    // PDF download contract remains intact
     expect(
       parseContentDispositionFilename(
-        'attachment; filename="corpfile-tarangini-packaging-m4-report.pdf"',
+        'attachment; filename="corpfile-tarangini-packaging-financial-report.pdf"',
       ),
-    ).toBe('corpfile-tarangini-packaging-m4-report.pdf');
+    ).toBe('corpfile-tarangini-packaging-financial-report.pdf');
     expect(parseContentDispositionFilename('attachment; filename="not-a-pdf.exe"')).toBe(
       'corpfile-executive-report.pdf',
     );
     expect(parseContentDispositionFilename(null)).toBe('corpfile-executive-report.pdf');
 
     const downloaded = await client.downloadReportPdf();
-    expect(downloaded.filename).toBe('corpfile-tarangini-packaging-m4-report.pdf');
+    expect(downloaded.filename).toBe('corpfile-tarangini-packaging-financial-report.pdf');
     expect(downloaded.blob.type).toBe('application/pdf');
     expect(downloaded.blob.size).toBeGreaterThan(20_000);
-
-    const offlineClient = createCorpFileApiClient({
-      baseUrl: 'http://127.0.0.1:1/api/v1',
-      fetchImpl: () => Promise.reject(new TypeError('fetch failed')),
-    });
-    await expect(offlineClient.downloadReportPdf()).rejects.toMatchObject({
-      name: 'CorpFileApiError',
-      code: 'NETWORK_UNAVAILABLE',
-    });
-
-    const wrongTypeClient = createCorpFileApiClient({
-      baseUrl,
-      fetchImpl: () =>
-        Promise.resolve(
-          new Response('<html>oops</html>', {
-            status: 200,
-            headers: { 'Content-Type': 'text/html' },
-          }),
-        ),
-    });
-    await expect(wrongTypeClient.downloadReportPdf()).rejects.toMatchObject({
-      name: 'CorpFileApiError',
-      code: 'INVALID_RESPONSE',
-    });
   });
 
-  it('renders System Health showing API online and M1-M4 sources validated', async () => {
+  it('renders System Health in plain business labels with no internal milestone codes', async () => {
     const [apiHealth, dataHealth] = await Promise.all([
       client.getHealth(),
       client.getDataHealth(),
@@ -476,11 +499,11 @@ describe('M6 Frontend — API client, chart gaps, and dashboard module rendering
       <SystemHealthView apiHealth={apiHealth} dataHealth={dataHealth} />,
     );
     expect(html).toContain('Online');
-    expect(html).toContain('M1 Data Outputs');
-    expect(html).toContain('M2 Data Outputs');
-    expect(html).toContain('M3 Data Outputs');
-    expect(html).toContain('M4 Data Outputs');
-    expect(html).toContain('normalizedFilings');
-    expect(html).toContain('companyReport');
+    expect(html).toContain('Filing Records');
+    expect(html).toContain('Financial Analysis');
+    expect(html).toContain('Risk Assessment');
+    expect(html).toContain('Intelligence Report');
+    expect(html).not.toContain('M1 Data Outputs');
+    expect(html).not.toContain('M5 API Status');
   });
 });

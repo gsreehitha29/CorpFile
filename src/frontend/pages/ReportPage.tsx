@@ -23,11 +23,16 @@ import type {
   ReportSection,
   RiskCategoryItem,
 } from '../types/frontend.types.ts';
+import {
+  formatHealthLabel,
+  sanitizeBusinessText,
+} from '../utils/businessCopy.ts';
 import { formatLabel, formatLakhs, formatMarginPercent } from '../utils/formatters.ts';
 
-function toConciseFinding(item: string): string {
+function toConciseFinding(rawItem: string): string {
+  const item = sanitizeBusinessText(rawItem);
   const firstColon = item.indexOf(':');
-  if (firstColon > 0 && firstColon <= 24) {
+  if (firstColon > 0 && firstColon <= 28) {
     const tag = item.slice(0, firstColon).trim();
     const afterTag = item.slice(firstColon + 1).trim();
     const secondColon = afterTag.indexOf(':');
@@ -59,6 +64,17 @@ function toConciseFinding(item: string): string {
   return item.length > 150 ? `${item.slice(0, 147)}...` : item;
 }
 
+function getRecoveryYearsFromReport(report: CompanyIntelligenceReport): Set<string> {
+  const years = new Set<string>();
+  const obsList = report.performanceNarrative?.recoveryAndDeterioration ?? [];
+  for (const obs of obsList) {
+    if (obs.title.toLowerCase().includes('recovery') && obs.financialYears.length > 0) {
+      years.add(obs.financialYears[obs.financialYears.length - 1]);
+    }
+  }
+  return years;
+}
+
 interface ReportViewerProps {
   report: CompanyIntelligenceReport;
   activeSection: ReportSection;
@@ -70,7 +86,7 @@ interface ReportViewerProps {
   onDismissPdfError?: () => void;
 }
 
-/** Visual-first M4 report viewer: renders embedded charts/cards per section above expandable details. */
+/** Visual-first company intelligence report viewer: charts/cards above expandable details. */
 export function ReportViewer({
   report,
   activeSection,
@@ -82,6 +98,7 @@ export function ReportViewer({
   onDismissPdfError,
 }: ReportViewerProps) {
   const chartSeries = buildOverviewChartSeries(report.financialOverview);
+  const recoveryYears = getRecoveryYearsFromReport(report);
   const riskCategoryItems: RiskCategoryItem[] = report.riskNarrative.categories.map((c) => ({
     category: c.category,
     classification: c.classification,
@@ -96,8 +113,10 @@ export function ReportViewer({
     limitations: c.limitations,
   }));
 
-  const concisePreview = activeSection.contentItems.slice(0, 5).map(toConciseFinding);
-  const remainingCount = Math.max(activeSection.contentItems.length - concisePreview.length, 0);
+  const sanitizedItems = activeSection.contentItems.map((item) => sanitizeBusinessText(item));
+  const sanitizedLimitations = activeSection.limitations.map((item) => sanitizeBusinessText(item));
+  const concisePreview = sanitizedItems.slice(0, 5).map(toConciseFinding);
+  const remainingCount = Math.max(sanitizedItems.length - concisePreview.length, 0);
 
   const renderSectionVisuals = () => {
     switch (activeSection.sectionId) {
@@ -107,13 +126,13 @@ export function ReportViewer({
             <div className="status-mini-grid">
               <MetricCard
                 label="Financial Health"
-                value={formatLabel(report.executiveSummary.overallFinancialHealthFromM3)}
+                value={formatHealthLabel(report.executiveSummary.overallFinancialHealthFromM3)}
                 subtext={report.executiveSummary.reportingPeriodCovered}
               />
               <MetricCard
-                label="Overall Risk (M3)"
+                label="Overall Financial Risk"
                 value={`${formatLabel(report.executiveSummary.overallRiskClassificationFromM3)} (${report.executiveSummary.compositeScoreFromM3 ?? '—'}/100)`}
-                subtext="Heuristic ordinal score"
+                subtext="Rules-based assessment · Not a credit score"
               />
               <MetricCard
                 label="Reported / Expected FYs"
@@ -130,7 +149,7 @@ export function ReportViewer({
           <div style={{ marginBottom: '1rem' }}>
             <TrendLineChart
               title="Revenue Performance (INR Lakhs)"
-              subtitle="Line intentionally breaks across missing FY 2020-21; amber = CF-011."
+              subtitle="Line breaks across missing FY 2020-21; amber indicates a figure requiring data verification."
               unitLabel="INR Lakhs"
               points={chartSeries.revenue}
               strokeColor="var(--chart-rev)"
@@ -148,7 +167,7 @@ export function ReportViewer({
               unitLabel="INR Lakhs"
               points={chartSeries.profit.map((p) => ({
                 ...p,
-                isRecovery: p.label === '2017-18',
+                isRecovery: recoveryYears.has(p.label),
               }))}
               valueFormatter={formatLakhs}
             />
@@ -171,7 +190,7 @@ export function ReportViewer({
             <div className="grid-2">
               <HorizontalRiskBarChart categories={riskCategoryItems} />
               <DonutChart
-                title="Risk Classification Distribution"
+                title="Risk Rating Distribution"
                 centerLabel="Categories"
                 slices={extractRiskDistribution(riskCategoryItems)}
               />
@@ -185,8 +204,12 @@ export function ReportViewer({
             {report.riskNarrative.distressIndicators.map((ind) => (
               <MetricCard
                 key={ind.indicatorId}
-                label={`${ind.indicatorId} · ${formatLabel(ind.severity)}`}
-                value={<span style={{ fontSize: '1.05rem' }}>{ind.indicatorName}</span>}
+                label={formatLabel(ind.severity)}
+                value={
+                  <span style={{ fontSize: '1.05rem' }}>
+                    {sanitizeBusinessText(ind.indicatorName)}
+                  </span>
+                }
                 subtext={`FY: ${ind.financialYears.join(', ')}`}
                 badge={
                   <StatusBadge
@@ -203,27 +226,27 @@ export function ReportViewer({
         return (
           <div className="status-mini-grid">
             <MetricCard
-              label="Missing FYs (CF-009)"
+              label="Missing Reporting Years"
               value={report.dataReliability.missingFinancialYears.length}
               subtext={report.dataReliability.missingFinancialYears.map((m) => m.financialYear).join(', ') || 'None'}
               badge={<StatusBadge label="Missing" tone="missing" />}
             />
             <MetricCard
-              label="Unit Anomalies (CF-011)"
+              label="Reporting-Unit Inconsistencies"
               value={report.dataReliability.unresolvedUnitAnomalies.length}
               subtext={report.dataReliability.unresolvedUnitAnomalies.map((u) => u.filingId).join(', ') || 'None'}
-              badge={<StatusBadge label="Unresolved" tone="warning" />}
+              badge={<StatusBadge label="Requires verification" tone="warning" />}
             />
             <MetricCard
-              label="Revised Filings (CF-008)"
+              label="Revised Filings"
               value={report.dataReliability.revisedAndSupersededFilings.length}
-              subtext="S1171 primary · S1166 excluded"
+              subtext="S1171 active · S1166 superseded"
               badge={<StatusBadge label="Resolved" tone="positive" />}
             />
             <MetricCard
-              label="Chronology Issues (CF-012)"
+              label="Filing-Date Order Reviews"
               value={report.dataReliability.chronologyAnomalies.length}
-              subtext="Data inconsistency, not fraud"
+              subtext="Filing dates may differ from event dates"
               badge={<StatusBadge label="Review" tone="warning" />}
             />
           </div>
@@ -233,12 +256,12 @@ export function ReportViewer({
         return (
           <div className="grid-2" style={{ marginBottom: '1rem' }}>
             <DonutChart
-              title="Evidence Role Breakdown"
+              title="Evidence Verification Breakdown"
               centerLabel="Evidence"
               slices={extractEvidenceRoleDistribution(report.evidenceReferences)}
             />
             <DonutChart
-              title="Value Origin Breakdown"
+              title="Source Type Breakdown"
               centerLabel="Origins"
               slices={extractEvidenceOriginDistribution(report.evidenceReferences)}
             />
@@ -251,7 +274,7 @@ export function ReportViewer({
             <RiskScoreDisplay
               classification={report.executiveSummary.overallRiskClassificationFromM3}
               score={report.executiveSummary.compositeScoreFromM3}
-              caption="Final M3 Assessment Summary"
+              caption="Final Financial Risk Summary"
             />
           </div>
         );
@@ -274,7 +297,7 @@ export function ReportViewer({
             marginBottom: '0.3rem',
           }}
         >
-          M4 Report Sections ({report.reportSections.length})
+          Report Sections ({report.reportSections.length})
         </div>
         {report.reportSections.map((sec) => (
           <button
@@ -283,7 +306,7 @@ export function ReportViewer({
             className={`section-nav-btn ${sec.sectionId === activeSection.sectionId ? 'active' : ''}`}
             onClick={() => onSelectSection?.(sec.sectionId)}
           >
-            {sec.sectionNumber}. {sec.title}
+            {sec.sectionNumber}. {sanitizeBusinessText(sec.title)}
           </button>
         ))}
       </nav>
@@ -293,14 +316,17 @@ export function ReportViewer({
           <div>
             <div className="pill-row" style={{ marginBottom: '0.45rem' }}>
               <StatusBadge label={`Section ${activeSection.sectionNumber}`} tone="info" />
-              <StatusBadge label={`v${report.reportMetadata.reportVersion}`} tone="neutral" />
+              <StatusBadge
+                label={`v${report.reportMetadata.reportVersion.replace(/-m\d+$/i, '')}`}
+                tone="neutral"
+              />
             </div>
             <h2 className="card-title" style={{ fontSize: '1.22rem' }}>
-              {activeSection.title}
+              {sanitizeBusinessText(activeSection.title)}
             </h2>
           </div>
           <div className="pill-row">
-            <StatusBadge label="Deterministic M4 Output" tone="neutral" />
+            <StatusBadge label="Verified Filing Report" tone="neutral" />
             {onDownloadPdf ? (
               <button
                 type="button"
@@ -372,31 +398,31 @@ export function ReportViewer({
           ) : null}
         </div>
 
-        {/* Complete Original M4 Content preserved inside expandable disclosure */}
-        {activeSection.contentItems.length > 0 ? (
+        {/* Complete Original Report Content preserved inside expandable disclosure */}
+        {sanitizedItems.length > 0 ? (
           <ExpandableDetails
-            label={`View detailed explanation (${activeSection.contentItems.length} full items)`}
+            label={`View detailed explanation (${sanitizedItems.length} full items)`}
             expandedLabel="Hide detailed explanation"
             defaultExpanded={defaultDetailsExpanded}
           >
             <p style={{ margin: '0 0 0.65rem', fontWeight: 500, color: 'var(--text)' }}>
-              {activeSection.summary}
+              {sanitizeBusinessText(activeSection.summary)}
             </p>
-            <KeyFindingsList items={activeSection.contentItems} />
+            <KeyFindingsList items={sanitizedItems} />
           </ExpandableDetails>
         ) : null}
 
-        {activeSection.limitations.length > 0 ? (
+        {sanitizedLimitations.length > 0 ? (
           <div style={{ marginTop: '1rem' }}>
             <DataQualityWarning
-              title={`Section Caveats & Limitations (${activeSection.limitations.length})`}
+              title={`Section Caveats & Limitations (${sanitizedLimitations.length})`}
             >
               <ExpandableDetails
                 label="View caveats and data limitations"
                 expandedLabel="Hide caveats and data limitations"
                 defaultExpanded={defaultDetailsExpanded}
               >
-                <KeyFindingsList items={activeSection.limitations} />
+                <KeyFindingsList items={sanitizedLimitations} />
               </ExpandableDetails>
             </DataQualityWarning>
           </div>
@@ -462,11 +488,11 @@ export function ReportPage() {
     }
   };
 
-  if (reportState.loading) return <LoadingState message="Loading M4 intelligence report..." />;
+  if (reportState.loading) return <LoadingState message="Loading company intelligence report..." />;
   if (reportState.error || !reportState.data) {
     return (
       <ErrorState
-        error={reportState.error ?? new Error('Unable to load M4 report.')}
+        error={reportState.error ?? new Error('Unable to load the company intelligence report.')}
         onRetry={reportState.reload}
       />
     );

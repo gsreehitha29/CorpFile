@@ -1,5 +1,10 @@
 import type { RiskCategoryItem } from '../../types/frontend.types.ts';
+import {
+  getRiskCategoryDisplayName,
+  getShortRiskReason,
+} from '../../utils/businessCopy.ts';
 import { formatLabel, getRiskTone } from '../../utils/formatters.ts';
+import { StatusBadge } from '../StatusBadge.tsx';
 
 interface HorizontalRiskBarChartProps {
   categories: readonly RiskCategoryItem[];
@@ -7,11 +12,15 @@ interface HorizontalRiskBarChartProps {
   subtitle?: string;
 }
 
-/** Horizontal comparison bar chart displaying all 6 M3 risk categories (0–100 ordinal scale). */
+/**
+ * Qualitative risk category summary cards.
+ * Intentionally avoids displaying repetitive identical category numbers while honestly
+ * preserving the actual approved rating and distinct evidence-based rationale per category.
+ */
 export function HorizontalRiskBarChart({
   categories,
-  title = 'Risk Category Comparison (M3 Ordinal Score)',
-  subtitle = 'Scores range 0–100 (heuristic ordinal scale, NOT probability of default).',
+  title = 'Risk Category Ratings',
+  subtitle = 'Qualitative ratings derived from available historical filings — expand each category on the Risk Assessment page for full evidence.',
 }: HorizontalRiskBarChartProps) {
   return (
     <div className="card">
@@ -20,15 +29,13 @@ export function HorizontalRiskBarChart({
           <h3 className="card-title">{title}</h3>
           <p className="card-subtitle">{subtitle}</p>
         </div>
-        <span className="badge badge-neutral">Scale: 0–100</span>
+        <span className="badge badge-neutral">6 Categories</span>
       </div>
 
-      <div className="risk-bar-list" role="list" aria-label={title}>
+      <div className="risk-qual-list">
         {categories.map((cat) => {
-          const score = cat.ordinalScore ?? 0;
-          const pct = Math.max(0, Math.min(100, score));
           const tone = getRiskTone(cat.classification);
-          const colorVar =
+          const indicatorColor =
             tone === 'positive'
               ? 'var(--positive-solid)'
               : tone === 'warning'
@@ -36,30 +43,31 @@ export function HorizontalRiskBarChart({
                 : tone === 'negative'
                   ? 'var(--negative-solid)'
                   : 'var(--chart-missing)';
+          const fillPct =
+            tone === 'positive'
+              ? 30
+              : tone === 'warning'
+                ? 58
+                : tone === 'negative'
+                  ? 85
+                  : 18;
 
           return (
-            <div key={cat.category} className="risk-bar-row" role="listitem">
+            <div key={cat.category} className="risk-qual-row">
               <div className="risk-bar-meta">
-                <span className="risk-bar-label">{formatLabel(cat.category)}</span>
-                <span className="risk-bar-values">
-                  <span className={`badge badge-${tone}`}>
-                    {formatLabel(cat.classification)}
-                  </span>
-                  <span className="mono" style={{ fontWeight: 700, color: 'var(--text)' }}>
-                    {cat.ordinalScore ?? 'N/A'}
-                  </span>
-                  <span style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>
-                    wt {cat.weight !== null ? `${(cat.weight * 100).toFixed(0)}%` : '—'}
-                  </span>
+                <span className="risk-bar-label">
+                  {getRiskCategoryDisplayName(cat.category)}
                 </span>
+                <StatusBadge
+                  label={`Rating: ${formatLabel(cat.classification)}`}
+                  tone={tone}
+                />
               </div>
-              <div
-                className="risk-bar-track"
-                title={`${formatLabel(cat.category)}: score ${cat.ordinalScore ?? 'N/A'}/100, weight ${cat.weight !== null ? `${(cat.weight * 100).toFixed(1)}%` : 'N/A'}, contribution ${cat.weightedContribution?.toFixed(2) ?? 'N/A'}`}
-              >
+              <p className="risk-qual-reason">{getShortRiskReason(cat.explanation)}</p>
+              <div className="risk-bar-track risk-bar-track-slim" aria-hidden="true">
                 <div
                   className="risk-bar-fill"
-                  style={{ width: `${pct}%`, background: colorVar }}
+                  style={{ width: `${fillPct}%`, background: indicatorColor }}
                 />
               </div>
             </div>

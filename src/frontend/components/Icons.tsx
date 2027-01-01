@@ -44,6 +44,13 @@ export function NavIcon({ route, size = 17 }: { route: DashboardRoute; size?: nu
           <path d="M12 16h.01" />
         </svg>
       );
+    case 'timeline':
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 2" />
+        </svg>
+      );
     case 'filings':
       return (
         <svg {...common}>

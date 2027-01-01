@@ -133,8 +133,8 @@ describe('M8 Executive Summary PDF Export Service', () => {
     const report = await loadM4Report();
     const result = await generateReportPdf(report);
 
-    expect(result.filename).toBe('corpfile-tarangini-packaging-m4-report.pdf');
-    expect(buildReportPdfFilename('ACME Pvt. Ltd.')).toBe('corpfile-acme-m4-report.pdf');
+    expect(result.filename).toBe('corpfile-tarangini-packaging-financial-report.pdf');
+    expect(buildReportPdfFilename('ACME Pvt. Ltd.')).toBe('corpfile-acme-financial-report.pdf');
     expect(result.buffer.byteLength).toBeGreaterThan(20_000);
     expect(result.pageCount).toBe(11);
 

@@ -111,6 +111,12 @@ export function validateSafeIdentifier(raw: string, label: string): string {
 
 export function validateFilingFilters(params: URLSearchParams): FilingFilterParams {
   const pagination = validatePagination(params);
+  const qRaw = params.get('q');
+  const qTrimmed = qRaw !== null ? qRaw.trim() : '';
+  if (qTrimmed.length > 100) {
+    throw new ApiError(400, 'INVALID_QUERY_PARAM', 'Search query is too long.');
+  }
+  const q = qTrimmed !== '' ? qTrimmed : undefined;
   const fyRaw = parseOptionalString(params.get('financialYear'), 'financialYear');
   const financialYear = fyRaw ? validateFinancialYearParam(fyRaw) : undefined;
   const filingType = parseOptionalString(params.get('filingType'), 'filingType');
@@ -137,6 +143,7 @@ export function validateFilingFilters(params: URLSearchParams): FilingFilterPara
 
   return {
     ...pagination,
+    q,
     financialYear,
     filingType,
     recordType: recordTypeRaw as FilingFilterParams['recordType'],

@@ -4,6 +4,11 @@ import type {
   FinancialTrendsPayload,
   RiskCategoryItem,
 } from '../../types/frontend.types.ts';
+import {
+  formatEvidenceRoleLabel,
+  formatValueOriginLabel,
+  sanitizeBusinessText,
+} from '../../utils/businessCopy.ts';
 import type { ChartPoint } from '../../utils/formatters.ts';
 
 export interface GrowthBarPoint {
@@ -11,15 +16,17 @@ export interface GrowthBarPoint {
   value: number | null;
   displayLabel: string;
   hasWarning: boolean;
-  isExtremeBaselineDistorted: boolean;
+  isUnreliableComparison: boolean;
   filingId: string | null;
   skipReason: string | null;
   note: string | null;
 }
 
 /**
- * Extract M2 revenue growth percentages directly from the API payload
- * (never recalculates growth in the frontend).
+ * Extract consecutive year-on-year revenue growth percentages directly from the API.
+ * Data-driven safety rule: comparisons flagged with low reliability (e.g. reporting-unit
+ * inconsistency in the prior or current filing) are NOT plotted as misleading growth bars;
+ * they return value=null with a clear plain-language verification note.
  */
 export function extractRevenueGrowthSeries(
   overview: FinancialOverview,
@@ -29,7 +36,7 @@ export function extractRevenueGrowthSeries(
     string,
     {
       pct: number | null;
-      isSuspect: boolean;
+      isLowReliability: boolean;
       filingId: string | null;
       note: string | null;
     }
@@ -46,9 +53,9 @@ export function extractRevenueGrowthSeries(
         : null;
     growthByYear.set(currFy, {
       pct,
-      isSuspect: obs.reliabilityQualification === 'low',
+      isLowReliability: obs.reliabilityQualification === 'low',
       filingId: obs.supportingFilingIds[obs.supportingFilingIds.length - 1] ?? null,
-      note: obs.reliabilityNote,
+      note: obs.reliabilityNote ? sanitizeBusinessText(obs.reliabilityNote) : null,
     });
   }
 
@@ -60,9 +67,9 @@ export function extractRevenueGrowthSeries(
         value: null,
         displayLabel: 'Missing',
         hasWarning: false,
-        isExtremeBaselineDistorted: false,
+        isUnreliableComparison: false,
         filingId: null,
-        skipReason: 'No Accounts filing available for this year.',
+        skipReason: 'No annual accounts filing is available for this year.',
         note: null,
       };
     }
@@ -72,9 +79,9 @@ export function extractRevenueGrowthSeries(
         value: null,
         displayLabel: 'Base FY',
         hasWarning: false,
-        isExtremeBaselineDistorted: false,
+        isUnreliableComparison: false,
         filingId: row.filingId,
-        skipReason: 'Earliest available reporting year; no prior year for YoY growth.',
+        skipReason: 'Earliest available reporting year; no prior year for comparison.',
         note: null,
       };
     }
@@ -86,21 +93,34 @@ export function extractRevenueGrowthSeries(
         value: null,
         displayLabel: 'N/A',
         hasWarning: false,
-        isExtremeBaselineDistorted: false,
+        isUnreliableComparison: false,
         filingId: row.filingId,
-        skipReason: 'Prior reporting year is missing; YoY growth not computed across gap.',
+        skipReason: 'Prior reporting year is missing; growth is not calculated across a gap.',
         note: null,
       };
     }
 
-    const isExtreme = found.isSuspect && Math.abs(found.pct) >= 1000;
+    if (found.isLowReliability) {
+      return {
+        label: row.financialYear,
+        value: null,
+        displayLabel: 'Unreliable',
+        hasWarning: true,
+        isUnreliableComparison: true,
+        filingId: found.filingId ?? row.filingId,
+        skipReason:
+          'Reported revenue requires unit verification before meaningful year-on-year growth can be calculated.',
+        note: found.note,
+      };
+    }
+
     const sign = found.pct > 0 ? '+' : '';
     return {
       label: row.financialYear,
       value: found.pct,
-      displayLabel: `${sign}${found.pct.toFixed(1)}%${found.isSuspect ? '*' : ''}`,
-      hasWarning: found.isSuspect,
-      isExtremeBaselineDistorted: isExtreme,
+      displayLabel: `${sign}${found.pct.toFixed(1)}%`,
+      hasWarning: false,
+      isUnreliableComparison: false,
       filingId: found.filingId ?? row.filingId,
       skipReason: null,
       note: found.note,
@@ -114,7 +134,7 @@ export interface DonutSlice {
   color: string;
 }
 
-/** Normalize M3 category classifications into display distribution buckets (never fabricated). */
+/** Normalize risk category classifications into display distribution buckets. */
 export function extractRiskDistribution(
   categories: readonly RiskCategoryItem[],
 ): DonutSlice[] {
@@ -154,15 +174,15 @@ export function extractRiskDistribution(
   }
 
   return [
-    { label: 'Low / Stable / High Rel.', count: counts.low, color: 'var(--positive-solid)' },
+    { label: 'Low / Stable', count: counts.low, color: 'var(--positive-solid)' },
     { label: 'Moderate', count: counts.moderate, color: 'var(--warning-solid)' },
-    { label: 'High / Volatile / Low Rel.', count: counts.high, color: '#f97316' },
+    { label: 'High / Volatile', count: counts.high, color: '#f97316' },
     { label: 'Critical', count: counts.critical, color: 'var(--negative-solid)' },
-    { label: 'Insufficient Data', count: counts.insufficient, color: 'var(--chart-missing)' },
+    { label: 'Limited Data', count: counts.insufficient, color: 'var(--chart-missing)' },
   ].filter((s) => s.count > 0);
 }
 
-/** Count actual M4 evidence reference roles verbatim. */
+/** Count evidence reference roles with business-friendly labels. */
 export function extractEvidenceRoleDistribution(
   evidence: readonly FilingEvidenceReference[],
 ): DonutSlice[] {
@@ -170,22 +190,22 @@ export function extractEvidenceRoleDistribution(
   for (const ref of evidence) {
     counts[ref.evidenceRole] = (counts[ref.evidenceRole] ?? 0) + 1;
   }
-  const palette: Record<string, { label: string; color: string }> = {
-    supporting: { label: 'Supporting', color: 'var(--positive-solid)' },
-    quality_flagged: { label: 'Quality Flagged', color: 'var(--warning-solid)' },
-    contextual: { label: 'Contextual', color: 'var(--chart-rev)' },
-    contradicting: { label: 'Contradicting', color: 'var(--negative-solid)' },
+  const colors: Record<string, string> = {
+    supporting: 'var(--positive-solid)',
+    quality_flagged: 'var(--warning-solid)',
+    contextual: 'var(--chart-rev)',
+    contradicting: 'var(--negative-solid)',
   };
   return Object.entries(counts)
     .filter(([, count]) => count > 0)
     .map(([role, count]) => ({
-      label: palette[role]?.label ?? role,
+      label: formatEvidenceRoleLabel(role),
       count,
-      color: palette[role]?.color ?? 'var(--chart-missing)',
+      color: colors[role] ?? 'var(--chart-missing)',
     }));
 }
 
-/** Count actual M4 evidence value origins verbatim. */
+/** Count evidence value origins with business-friendly labels. */
 export function extractEvidenceOriginDistribution(
   evidence: readonly FilingEvidenceReference[],
 ): DonutSlice[] {
@@ -193,17 +213,17 @@ export function extractEvidenceOriginDistribution(
   for (const ref of evidence) {
     counts[ref.valueOrigin] = (counts[ref.valueOrigin] ?? 0) + 1;
   }
-  const palette: Record<string, { label: string; color: string }> = {
-    source_reported: { label: 'Source Reported', color: 'var(--positive-solid)' },
-    derived_from_m2: { label: 'Derived From M2', color: 'var(--chart-margin)' },
-    missing: { label: 'Missing Record', color: 'var(--chart-missing)' },
+  const colors: Record<string, string> = {
+    source_reported: 'var(--positive-solid)',
+    derived_from_m2: 'var(--chart-margin)',
+    missing: 'var(--chart-missing)',
   };
   return Object.entries(counts)
     .filter(([, count]) => count > 0)
     .map(([origin, count]) => ({
-      label: palette[origin]?.label ?? origin,
+      label: formatValueOriginLabel(origin),
       count,
-      color: palette[origin]?.color ?? 'var(--chart-missing)',
+      color: colors[origin] ?? 'var(--chart-missing)',
     }));
 }
 
@@ -220,7 +240,10 @@ export function buildOverviewChartSeries(overview: FinancialOverview): {
       status: s.calculationStatus,
       hasWarning: s.m1IssueIds.length > 0,
       filingId: s.filingId,
-      note: s.m1IssueIds.length > 0 ? `Quality flag: ${s.m1IssueIds.join(', ')}` : undefined,
+      note:
+        s.m1IssueIds.length > 0
+          ? 'Requires verification (reporting-unit inconsistency)'
+          : undefined,
     })),
     profit: overview.yearlySnapshot.map((s) => ({
       label: s.financialYear,
@@ -228,7 +251,10 @@ export function buildOverviewChartSeries(overview: FinancialOverview): {
       status: s.calculationStatus,
       hasWarning: s.m1IssueIds.length > 0,
       filingId: s.filingId,
-      note: s.m1IssueIds.length > 0 ? `Quality flag: ${s.m1IssueIds.join(', ')}` : undefined,
+      note:
+        s.m1IssueIds.length > 0
+          ? 'Requires verification (reporting-unit inconsistency)'
+          : undefined,
     })),
     margin: overview.yearlySnapshot.map((s) => ({
       label: s.financialYear,
@@ -236,7 +262,10 @@ export function buildOverviewChartSeries(overview: FinancialOverview): {
       status: s.calculationStatus,
       hasWarning: s.m1IssueIds.length > 0,
       filingId: s.filingId,
-      note: s.m1IssueIds.length > 0 ? `Quality flag: ${s.m1IssueIds.join(', ')}` : undefined,
+      note:
+        s.m1IssueIds.length > 0
+          ? 'Requires verification (reporting-unit inconsistency)'
+          : undefined,
     })),
   };
 }

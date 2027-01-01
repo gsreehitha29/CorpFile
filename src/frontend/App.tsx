@@ -8,6 +8,7 @@ import { OverviewPage } from './pages/OverviewPage.tsx';
 import { ReportPage } from './pages/ReportPage.tsx';
 import { RiskAssessmentPage } from './pages/RiskAssessmentPage.tsx';
 import { SystemHealthPage } from './pages/SystemHealthPage.tsx';
+import { TimelinePage } from './pages/TimelinePage.tsx';
 import { apiClient } from './services/apiClient.ts';
 import type { DashboardRoute } from './types/frontend.types.ts';
 
@@ -15,6 +16,7 @@ const VALID_ROUTES = new Set<DashboardRoute>([
   'overview',
   'financial',
   'risk',
+  'timeline',
   'filings',
   'evidence',
   'report',
@@ -60,8 +62,8 @@ export function App() {
   }, []);
 
   const navigate = (next: DashboardRoute) => {
-    window.location.hash = `#/${next}`;
     setRoute(next);
+    window.location.hash = `#/${next}`;
   };
 
   return (
@@ -72,13 +74,14 @@ export function App() {
         companyName={companyMeta.companyName}
         reportingPeriod={companyMeta.reportingPeriod}
       >
-        {route === 'overview' && <OverviewPage onNavigate={navigate} />}
-        {route === 'financial' && <FinancialPerformancePage />}
-        {route === 'risk' && <RiskAssessmentPage />}
-        {route === 'filings' && <FilingsPage />}
-        {route === 'evidence' && <EvidencePage />}
-        {route === 'report' && <ReportPage />}
-        {route === 'health' && <SystemHealthPage />}
+        {route === 'overview' ? <OverviewPage onNavigate={navigate} /> : null}
+        {route === 'financial' ? <FinancialPerformancePage /> : null}
+        {route === 'risk' ? <RiskAssessmentPage /> : null}
+        {route === 'timeline' ? <TimelinePage onNavigate={navigate} /> : null}
+        {route === 'filings' ? <FilingsPage /> : null}
+        {route === 'evidence' ? <EvidencePage /> : null}
+        {route === 'report' ? <ReportPage /> : null}
+        {route === 'health' ? <SystemHealthPage /> : null}
       </ApplicationLayout>
     </ThemeProvider>
   );

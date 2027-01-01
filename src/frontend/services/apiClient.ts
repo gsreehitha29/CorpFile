@@ -93,7 +93,7 @@ export function createCorpFileApiClient(options: ApiClientOptions = {}) {
       throw new CorpFileApiError(
         0,
         'NETWORK_UNAVAILABLE',
-        'Unable to reach the CorpFile M5 API server. Ensure the backend is running (npm run api) and accessible.',
+        'The service is temporarily unavailable. Please try again in a moment.',
       );
     }
 
@@ -152,6 +152,7 @@ export function createCorpFileApiClient(options: ApiClientOptions = {}) {
     getFilings: (filters: FilingQueryOptions = {}) =>
       request<PaginatedResult<NormalizedFilingRecord>>(
         `/filings${buildQueryString({
+          q: filters.q,
           financialYear: filters.financialYear,
           filingType: filters.filingType,
           recordType: filters.recordType,
@@ -192,7 +193,7 @@ export function createCorpFileApiClient(options: ApiClientOptions = {}) {
         throw new CorpFileApiError(
           0,
           'NETWORK_UNAVAILABLE',
-          'Unable to reach the CorpFile M5 API server to generate the PDF. Ensure the backend is running and accessible.',
+          'Unable to reach the report service to generate the PDF. Please try again in a moment.',
         );
       }
 

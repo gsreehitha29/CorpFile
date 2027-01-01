@@ -7,10 +7,7 @@ import { SectionCard } from '../components/SectionCard.tsx';
 import { ErrorState, LoadingState } from '../components/StatePanels.tsx';
 import { StatusBadge } from '../components/StatusBadge.tsx';
 import { TrendLineChart } from '../components/TrendLineChart.tsx';
-import {
-  buildOverviewChartSeries,
-  extractRevenueGrowthSeries,
-} from '../components/charts/chartUtils.ts';
+import { buildOverviewChartSeries } from '../components/charts/chartUtils.ts';
 import { DivergingBarChart } from '../components/charts/DivergingBarChart.tsx';
 import { HorizontalRiskBarChart } from '../components/charts/HorizontalRiskBarChart.tsx';
 import { useApiResource } from '../hooks/useApiResource.ts';
@@ -24,16 +21,22 @@ import type {
   RiskCategoriesPayload,
 } from '../types/frontend.types.ts';
 import {
+  formatHealthLabel,
+  getLatestRevenueComparisonReliability,
+  getRecoveryYearsFromTrends,
+  sanitizeBusinessText,
+} from '../utils/businessCopy.ts';
+import {
   formatLabel,
   formatLakhs,
   formatMarginPercent,
-  formatPercent,
   getRiskTone,
 } from '../utils/formatters.ts';
 
 function splitHeadline(text: string): string {
-  const idx = text.indexOf(':');
-  return idx > 0 && idx < 90 ? text.slice(0, idx).trim() : text;
+  const cleaned = sanitizeBusinessText(text);
+  const idx = cleaned.indexOf(':');
+  return idx > 0 && idx < 90 ? cleaned.slice(0, idx).trim() : cleaned;
 }
 
 interface OverviewViewProps {
@@ -45,7 +48,7 @@ interface OverviewViewProps {
   onNavigate?: (route: DashboardRoute) => void;
 }
 
-/** Visual-first Overview: Hero -> 6 KPIs -> Revenue & Profit Charts -> Risk Bars -> Findings. */
+/** Business-friendly Overview: Hero -> 6 KPIs -> Revenue & Profit Charts -> Risk Ratings -> Findings. */
 export function OverviewView({
   company,
   summary,
@@ -62,49 +65,52 @@ export function OverviewView({
   );
 
   const chartSeries = buildOverviewChartSeries(overview);
-  const growthSeries = trends ? extractRevenueGrowthSeries(overview, trends) : [];
-  const latestGrowth = growthSeries.find(
-    (g) => g.label === latestAvailable?.financialYear,
-  );
+  const recoveryYears = getRecoveryYearsFromTrends(trends);
+  const revReliability = getLatestRevenueComparisonReliability(overview, trends);
 
   const profitBarPoints = chartSeries.profit.map((p) => ({
     ...p,
-    isRecovery: p.label === '2017-18',
+    isRecovery: recoveryYears.has(p.label),
     displayLabel:
       p.value !== null
         ? `${p.value.toFixed(Math.abs(p.value) < 10 ? 2 : 1)}`
         : 'MISSING',
   }));
 
+  const cleanSummaryText = sanitizeBusinessText(summary.summaryText);
+  const cleanStrengths = summary.majorPositiveObservations.map(sanitizeBusinessText);
+  const cleanConcerns = summary.majorNegativeObservations.map(sanitizeBusinessText);
+  const cleanWarnings = summary.importantDataReliabilityWarnings.map(sanitizeBusinessText);
+
   return (
     <>
       {/* 1. Central Hero Summary */}
       <section className="hero-card" aria-label="Company financial intelligence summary">
         <div>
-          <div className="hero-eyebrow">Corporate Filing Intelligence Profile</div>
+          <div className="hero-eyebrow">Corporate Filing Profile</div>
           <h2 className="hero-company">{company.companyName}</h2>
           <p className="hero-meta">
-            {company.reportingPeriod} · {company.currency} (normalized to{' '}
-            {company.normalizedUnit}) · {company.totalCanonicalFilings} canonical filings ·{' '}
-            {company.availableFinancialYears.length} reported FYs
+            {company.reportingPeriod} · {company.currency} (in {company.normalizedUnit}) ·{' '}
+            {company.totalCanonicalFilings} filings reviewed ·{' '}
+            {company.availableFinancialYears.length} reported financial years
           </p>
 
           <div className="hero-badges">
             <StatusBadge
-              label={`Overall Risk: ${formatLabel(company.overallRiskClassification)}`}
+              label={`Financial Risk: ${formatLabel(company.overallRiskClassification)}`}
               tone={getRiskTone(company.overallRiskClassification)}
             />
             <StatusBadge
-              label={`Financial Health: ${formatLabel(company.financialHealthClassification)}`}
+              label={formatHealthLabel(company.financialHealthClassification)}
               tone={getRiskTone(company.financialHealthClassification)}
             />
             <StatusBadge
-              label={`Reliability: ${formatLabel(dataReliability?.classification ?? 'unavailable')}`}
+              label={`Data Reliability: ${formatLabel(dataReliability?.classification ?? 'unavailable')}`}
               tone={getRiskTone(dataReliability?.classification)}
             />
           </div>
 
-          <p className="hero-summary">{summary.summaryText}</p>
+          <p className="hero-summary">{cleanSummaryText}</p>
 
           {onNavigate ? (
             <div className="pill-row" style={{ marginTop: '1rem' }}>
@@ -112,7 +118,10 @@ export function OverviewView({
                 Financial Charts
               </button>
               <button className="btn" onClick={() => onNavigate('risk')}>
-                Risk Analysis
+                Risk Assessment
+              </button>
+              <button className="btn" onClick={() => onNavigate('timeline')}>
+                Company Timeline
               </button>
               <button className="btn" onClick={() => onNavigate('report')}>
                 Intelligence Report
@@ -127,7 +136,7 @@ export function OverviewView({
         <RiskScoreDisplay
           classification={company.overallRiskClassification}
           score={company.compositeScore}
-          caption="Overall Risk (M3)"
+          caption="Overall Financial Risk"
         />
       </section>
 
@@ -137,51 +146,52 @@ export function OverviewView({
           label={`Latest Revenue (FY ${latestAvailable?.financialYear ?? 'N/A'})`}
           value={formatLakhs(latestAvailable?.revenueLakhs)}
           subtext={
-            latestAvailable?.filingId ? `Primary filing ${latestAvailable.filingId}` : 'Unavailable'
+            latestAvailable?.filingId ? `Filing ${latestAvailable.filingId}` : 'Not available'
           }
           accent
         />
         <MetricCard
           label={`Latest Net Profit (FY ${latestAvailable?.financialYear ?? 'N/A'})`}
           value={formatLakhs(latestAvailable?.profitLakhs)}
-          subtext="Normalized INR lakhs"
+          subtext="Reported in INR lakhs"
         />
         <MetricCard
           label="Net Profit Margin"
           value={formatMarginPercent(latestAvailable?.netProfitMarginPercent)}
-          subtext="Derived M2 metric"
-          badge={<StatusBadge label="M2" tone="info" />}
+          subtext="Calculated from reported figures"
+          badge={<StatusBadge label="Calculated" tone="info" />}
         />
         <MetricCard
-          label={`Revenue Growth (FY ${latestGrowth?.label ?? 'N/A'})`}
+          label="Revenue Growth"
           value={
-            latestGrowth && latestGrowth.value !== null
-              ? formatPercent(latestGrowth.value)
-              : 'N/A'
+            <span
+              style={{
+                fontSize: revReliability.isUnreliable ? '1.05rem' : undefined,
+                lineHeight: 1.25,
+              }}
+            >
+              {revReliability.headline}
+            </span>
           }
-          subtext={
-            latestGrowth?.hasWarning
-              ? 'CF-011 prior-year baseline caveat'
-              : 'Consecutive YoY (M2)'
-          }
+          subtext={revReliability.indicatorText}
           badge={
             <StatusBadge
-              label={latestGrowth?.hasWarning ? 'CF-011 Caveat' : 'YoY'}
-              tone={latestGrowth?.hasWarning ? 'warning' : 'info'}
+              label={revReliability.isUnreliable ? 'Needs Verification' : 'YoY'}
+              tone={revReliability.isUnreliable ? 'warning' : 'info'}
             />
           }
         />
         <MetricCard
-          label="Overall Risk Score"
+          label="Overall Financial Risk"
           value={
             company.compositeScore !== null
               ? `${company.compositeScore.toFixed(0)} / 100`
-              : 'N/A'
+              : 'Not available'
           }
           subtext={formatLabel(company.overallRiskClassification)}
           badge={
             <StatusBadge
-              label="M3"
+              label="Risk Rating"
               tone={getRiskTone(company.overallRiskClassification)}
             />
           }
@@ -192,22 +202,43 @@ export function OverviewView({
           subtext={
             company.missingFinancialYears.length > 0
               ? `Missing FY ${company.missingFinancialYears.join(', ')}`
-              : 'No missing FYs'
+              : 'No missing financial years'
           }
           badge={
             <StatusBadge
-              label={company.missingFinancialYears.length > 0 ? 'Caveat' : 'Clean'}
+              label={company.missingFinancialYears.length > 0 ? 'Data Notice' : 'Complete'}
               tone={getRiskTone(dataReliability?.classification)}
             />
           }
         />
       </div>
 
-      {/* 3. Prominent Multi-Year Financial Trend Charts */}
+      {/* Transparent separate values note whenever latest YoY revenue growth is unreliable */}
+      {revReliability.isUnreliable ? (
+        <DataQualityWarning title="Why Revenue Growth Is Marked Not Reliably Comparable" tone="info">
+          <p style={{ margin: '0 0 0.45rem' }}>{revReliability.explanation}</p>
+          <div className="pill-row" style={{ gap: '0.65rem' }}>
+            {revReliability.previousYear ? (
+              <span className="badge badge-warning">
+                FY {revReliability.previousYear}: {formatLakhs(revReliability.previousRevenueLakhs)}{' '}
+                {revReliability.previousFilingId ? `(Filing ${revReliability.previousFilingId})` : ''}
+              </span>
+            ) : null}
+            {revReliability.currentYear ? (
+              <span className="badge badge-neutral">
+                FY {revReliability.currentYear}: {formatLakhs(revReliability.currentRevenueLakhs)}{' '}
+                {revReliability.currentFilingId ? `(Filing ${revReliability.currentFilingId})` : ''}
+              </span>
+            ) : null}
+          </div>
+        </DataQualityWarning>
+      ) : null}
+
+      {/* 3. Multi-Year Financial Trend Charts */}
       <div className="grid-2">
         <TrendLineChart
           title="Revenue Trend (INR Lakhs)"
-          subtitle="Line intentionally breaks at missing FY 2020-21; amber marker = CF-011."
+          subtitle="Lines break where an annual filing is missing. Amber marks a filing requiring verification."
           unitLabel="INR Lakhs"
           points={chartSeries.revenue}
           strokeColor="var(--chart-rev)"
@@ -215,19 +246,19 @@ export function OverviewView({
         />
         <DivergingBarChart
           title="Net Profit & Loss Trend (INR Lakhs)"
-          subtitle="Green above zero = profit; red below zero = valid loss; missing year = gap."
+          subtitle="Green above zero shows profit; red below zero shows loss; missing years remain empty."
           unitLabel="INR Lakhs"
           points={profitBarPoints}
           valueFormatter={formatLakhs}
         />
       </div>
 
-      {/* 4. Data Quality Caveat + Risk Category Snapshot */}
-      {summary.importantDataReliabilityWarnings.length > 0 ? (
+      {/* 4. Data Quality Notices + Qualitative Risk Summary */}
+      {cleanWarnings.length > 0 ? (
         <DataQualityWarning
-          title={`Data Reliability Warnings (${summary.importantDataReliabilityWarnings.length})`}
+          title={`Important Data Notices (${cleanWarnings.length})`}
         >
-          <KeyFindingsList items={summary.importantDataReliabilityWarnings} />
+          <KeyFindingsList items={cleanWarnings} />
         </DataQualityWarning>
       ) : null}
 
@@ -235,7 +266,7 @@ export function OverviewView({
         <HorizontalRiskBarChart
           categories={riskCategories.categories}
           title="Risk Category Snapshot"
-          subtitle="6 M3 categories (0–100 ordinal scale; NOT probability of default)."
+          subtitle="Qualitative ratings derived from available historical filings."
         />
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
@@ -243,18 +274,18 @@ export function OverviewView({
             title="Key Strengths"
             right={
               <StatusBadge
-                label={`${summary.majorPositiveObservations.length}`}
+                label={`${cleanStrengths.length}`}
                 tone="positive"
               />
             }
           >
             <KeyFindingsList
-              items={summary.majorPositiveObservations.map((o) => (
+              items={cleanStrengths.map((o) => (
                 <strong>{splitHeadline(o)}</strong>
               ))}
             />
             <ExpandableDetails label="View detailed explanation">
-              <KeyFindingsList items={summary.majorPositiveObservations} />
+              <KeyFindingsList items={cleanStrengths} />
             </ExpandableDetails>
           </SectionCard>
 
@@ -262,18 +293,18 @@ export function OverviewView({
             title="Key Concerns"
             right={
               <StatusBadge
-                label={`${summary.majorNegativeObservations.length}`}
+                label={`${cleanConcerns.length}`}
                 tone="warning"
               />
             }
           >
             <KeyFindingsList
-              items={summary.majorNegativeObservations.map((o) => (
+              items={cleanConcerns.map((o) => (
                 <strong>{splitHeadline(o)}</strong>
               ))}
             />
             <ExpandableDetails label="View detailed explanation">
-              <KeyFindingsList items={summary.majorNegativeObservations} />
+              <KeyFindingsList items={cleanConcerns} />
             </ExpandableDetails>
           </SectionCard>
         </div>
@@ -294,7 +325,7 @@ export function OverviewPage({ onNavigate }: { onNavigate: (route: DashboardRout
     return { company, summary, overview, trends, riskCategories };
   }, []);
 
-  if (state.loading) return <LoadingState message="Loading company overview from M5 API..." />;
+  if (state.loading) return <LoadingState message="Loading company overview..." />;
   if (state.error || !state.data) {
     return (
       <ErrorState

@@ -8,19 +8,17 @@ interface DivergingBarChartProps {
   points: readonly (ChartPoint & {
     displayLabel?: string;
     isRecovery?: boolean;
-    isExtreme?: boolean;
+    isUnreliableComparison?: boolean;
   })[];
   positiveColor?: string;
   negativeColor?: string;
   valueFormatter: (val: number) => string;
-  /** Optional cap for extreme distorted bars (e.g. CF-011 baseline +12,521%) to keep reliable bars readable. */
-  visualCapAbs?: number;
 }
 
 /**
- * Zero-baseline diverging SVG bar chart for Net Profit/Loss and Revenue Growth %.
- * Preserves missing-year gaps, highlights losses below zero, marks recovery transitions,
- * and clearly calls out CF-011-affected bars without hiding exact values.
+ * Zero-baseline diverging SVG bar chart for Net Profit/Loss and reliable YoY Revenue Growth.
+ * Never plots unreliable comparisons as misleading growth bars — displays distinct amber
+ * dashed placeholders instead, while preserving missing-year gaps and recovery indicators.
  */
 export function DivergingBarChart({
   title,
@@ -30,16 +28,15 @@ export function DivergingBarChart({
   positiveColor = 'var(--positive-solid)',
   negativeColor = 'var(--negative-solid)',
   valueFormatter,
-  visualCapAbs,
 }: DivergingBarChartProps) {
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
 
   const width = 760;
-  const height = 285;
-  const padLeft = 68;
+  const height = 296;
+  const padLeft = 70;
   const padRight = 24;
-  const padTop = 30;
-  const padBottom = 48;
+  const padTop = 32;
+  const padBottom = 50;
 
   const numericValues = points
     .map((p) => p.value)
@@ -49,25 +46,22 @@ export function DivergingBarChart({
     return (
       <div className="card">
         <h3 className="card-title">{title}</h3>
-        <div className="state-box">No numeric values available to plot.</div>
+        <div className="state-box">No comparable values available to plot.</div>
       </div>
     );
   }
 
-  const effectiveValues = numericValues.map((v) =>
-    visualCapAbs !== undefined ? Math.max(-visualCapAbs, Math.min(visualCapAbs, v)) : v,
-  );
-  const rawMin = Math.min(...effectiveValues, 0);
-  const rawMax = Math.max(...effectiveValues, 0);
+  const rawMin = Math.min(...numericValues, 0);
+  const rawMax = Math.max(...numericValues, 0);
   const span = rawMax - rawMin || 1;
-  const yMin = rawMin < 0 ? rawMin - span * 0.22 : 0;
-  const yMax = rawMax > 0 ? rawMax + span * 0.22 : span * 0.2;
+  const yMin = rawMin < 0 ? rawMin - span * 0.24 : 0;
+  const yMax = rawMax > 0 ? rawMax + span * 0.24 : span * 0.22;
   const ySpan = yMax - yMin || 1;
 
   const innerW = width - padLeft - padRight;
   const innerH = height - padTop - padBottom;
   const slotW = innerW / points.length;
-  const barW = Math.min(48, slotW * 0.58);
+  const barW = Math.min(50, slotW * 0.58);
 
   const yFor = (val: number) => padTop + ((yMax - val) / ySpan) * innerH;
   const zeroY = yFor(0);
@@ -78,9 +72,7 @@ export function DivergingBarChart({
   });
 
   const hovered = hoverIdx !== null ? points[hoverIdx] : null;
-  const hasCapped = points.some(
-    (p) => p.value !== null && visualCapAbs !== undefined && Math.abs(p.value) > visualCapAbs,
-  );
+  const hasUnreliableGap = points.some((p) => p.value === null && p.hasWarning);
 
   return (
     <div className="card" style={{ position: 'relative' }}>
@@ -92,10 +84,14 @@ export function DivergingBarChart({
         <span className="badge badge-neutral">{unitLabel}</span>
       </div>
 
+      <div className="chart-scroll-hint" aria-hidden="true">
+        Swipe horizontally to view all years →
+      </div>
+
       <div className="chart-container" style={{ position: 'relative' }}>
         <svg
+          className="chart-svg-responsive"
           viewBox={`0 0 ${width} ${height}`}
-          style={{ width: '100%', minWidth: '320px', height: 'auto', display: 'block' }}
           role="img"
           aria-label={title}
         >
@@ -114,7 +110,8 @@ export function DivergingBarChart({
                 x={padLeft - 10}
                 y={t.y + 4}
                 textAnchor="end"
-                fontSize="11"
+                fontSize="12.5"
+                fontWeight="600"
                 fill="var(--chart-axis)"
               >
                 {t.val.toFixed(0)}
@@ -137,40 +134,44 @@ export function DivergingBarChart({
             const x = cx - barW / 2;
 
             if (p.value === null) {
+              const isUnreliable = Boolean(p.hasWarning || p.isUnreliableComparison);
               return (
                 <g
                   key={p.label}
+                  style={{ cursor: 'pointer' }}
                   onMouseEnter={() => setHoverIdx(idx)}
                   onMouseLeave={() => setHoverIdx(null)}
+                  onClick={() => setHoverIdx(hoverIdx === idx ? null : idx)}
                 >
                   <rect
                     x={x}
-                    y={padTop + 4}
+                    y={padTop + 6}
                     width={barW}
-                    height={innerH - 8}
-                    fill="var(--missing-bg)"
-                    stroke="var(--chart-missing)"
-                    strokeWidth="1"
+                    height={innerH - 12}
+                    fill={isUnreliable ? 'var(--warning-bg)' : 'var(--missing-bg)'}
+                    stroke={isUnreliable ? 'var(--warning-solid)' : 'var(--chart-missing)'}
+                    strokeWidth="1.4"
                     strokeDasharray="4 4"
                     rx="4"
                   />
                   <text
                     x={cx}
-                    y={padTop + 18}
+                    y={padTop + innerH / 2 + 3}
                     textAnchor="middle"
-                    fontSize="9.5"
+                    fontSize="10.2"
                     fontWeight="700"
-                    fill="var(--chart-axis)"
+                    fill={isUnreliable ? 'var(--warning-fg)' : 'var(--chart-axis)'}
                   >
-                    {p.displayLabel ?? 'MISSING'}
+                    {isUnreliable ? 'N/C' : p.displayLabel ?? 'MISSING'}
                   </text>
                   <text
                     x={cx}
                     y={height - 16}
                     textAnchor="middle"
-                    fontSize="11"
-                    fill="var(--chart-axis)"
-                    fontStyle="italic"
+                    fontSize="12.5"
+                    fontWeight="600"
+                    fill={isUnreliable ? 'var(--warning-fg)' : 'var(--chart-axis)'}
+                    fontStyle={isUnreliable ? 'normal' : 'italic'}
                   >
                     {p.label}
                   </text>
@@ -178,14 +179,9 @@ export function DivergingBarChart({
               );
             }
 
-            const cappedVal =
-              visualCapAbs !== undefined
-                ? Math.max(-visualCapAbs, Math.min(visualCapAbs, p.value))
-                : p.value;
-            const isCapped = visualCapAbs !== undefined && Math.abs(p.value) > visualCapAbs;
-            const barTop = cappedVal >= 0 ? yFor(cappedVal) : zeroY;
-            const barBottom = cappedVal >= 0 ? zeroY : yFor(cappedVal);
-            const barHeight = Math.max(3, barBottom - barTop);
+            const barTop = p.value >= 0 ? yFor(p.value) : zeroY;
+            const barBottom = p.value >= 0 ? zeroY : yFor(p.value);
+            const barHeight = Math.max(4, barBottom - barTop);
 
             const fillColor = p.hasWarning
               ? 'var(--warning-solid)'
@@ -193,9 +189,8 @@ export function DivergingBarChart({
                 ? negativeColor
                 : positiveColor;
 
-            const labelText =
-              p.displayLabel ?? valueFormatter(p.value);
-            const labelY = cappedVal >= 0 ? barTop - 7 : barBottom + 13;
+            const labelText = p.displayLabel ?? valueFormatter(p.value);
+            const labelY = p.value >= 0 ? barTop - 8 : barBottom + 16;
 
             return (
               <g
@@ -203,6 +198,7 @@ export function DivergingBarChart({
                 style={{ cursor: 'pointer' }}
                 onMouseEnter={() => setHoverIdx(idx)}
                 onMouseLeave={() => setHoverIdx(null)}
+                onClick={() => setHoverIdx(hoverIdx === idx ? null : idx)}
               >
                 <rect
                   x={x}
@@ -214,19 +210,18 @@ export function DivergingBarChart({
                   fillOpacity={hoverIdx === idx ? 1 : 0.88}
                   stroke={p.hasWarning ? 'var(--warning-fg)' : 'none'}
                   strokeWidth={p.hasWarning ? 1.8 : 0}
-                  strokeDasharray={isCapped ? '5 3' : undefined}
                 >
                   <title>
-                    {`FY ${p.label}: ${valueFormatter(p.value)}${p.filingId ? ` (${p.filingId})` : ''}${p.hasWarning ? ' — CF-011 quality warning' : ''}`}
+                    {`FY ${p.label}: ${valueFormatter(p.value)}${p.filingId ? ` (Filing ${p.filingId})` : ''}${p.hasWarning ? ' — Requires data verification' : ''}`}
                   </title>
                 </rect>
 
                 {p.isRecovery ? (
                   <text
                     x={cx}
-                    y={Math.max(12, labelY - 13)}
+                    y={Math.max(12, labelY - 14)}
                     textAnchor="middle"
-                    fontSize="9"
+                    fontSize="9.8"
                     fontWeight="700"
                     fill="var(--positive-fg)"
                   >
@@ -234,24 +229,11 @@ export function DivergingBarChart({
                   </text>
                 ) : null}
 
-                {isCapped ? (
-                  <text
-                    x={cx}
-                    y={barTop + 14}
-                    textAnchor="middle"
-                    fontSize="8.5"
-                    fontWeight="800"
-                    fill="#0b1323"
-                  >
-                    CAPPED
-                  </text>
-                ) : null}
-
                 <text
                   x={cx}
                   y={labelY}
                   textAnchor="middle"
-                  fontSize="10"
+                  fontSize="11.2"
                   fontWeight="700"
                   fill={
                     p.hasWarning
@@ -268,9 +250,9 @@ export function DivergingBarChart({
                   x={cx}
                   y={height - 16}
                   textAnchor="middle"
-                  fontSize="11"
+                  fontSize="12.5"
                   fill={p.hasWarning ? 'var(--warning-fg)' : 'var(--chart-axis)'}
-                  fontWeight={p.hasWarning ? '700' : '500'}
+                  fontWeight={p.hasWarning ? '700' : '600'}
                 >
                   {p.label}
                 </text>
@@ -285,7 +267,9 @@ export function DivergingBarChart({
             <div>
               {hovered.value !== null
                 ? valueFormatter(hovered.value)
-                : hovered.displayLabel ?? 'Missing / Unavailable'}
+                : hovered.hasWarning
+                  ? 'Not reliably comparable'
+                  : hovered.displayLabel ?? 'No filing available'}
             </div>
             {hovered.filingId ? (
               <div className="mono" style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>
@@ -294,7 +278,7 @@ export function DivergingBarChart({
             ) : null}
             {hovered.hasWarning ? (
               <div style={{ fontSize: '0.73rem', color: 'var(--warning-fg)' }}>
-                Quality-flagged (CF-011 baseline/value)
+                Requires verification (reporting-unit inconsistency)
               </div>
             ) : null}
             {hovered.note && hovered.value === null ? (
@@ -317,7 +301,7 @@ export function DivergingBarChart({
         </span>
         <span className="legend-item">
           <span className="legend-swatch" style={{ background: 'var(--warning-solid)' }} />
-          CF-011 quality-flagged
+          {hasUnreliableGap ? 'Not reliably comparable (N/C)' : 'Requires data verification'}
         </span>
         <span className="legend-item">
           <span
@@ -327,13 +311,8 @@ export function DivergingBarChart({
               borderTop: '2px dashed var(--chart-missing)',
             }}
           />
-          Missing / N/A
+          Missing / Not applicable
         </span>
-        {hasCapped ? (
-          <span className="legend-item" style={{ color: 'var(--warning-fg)' }}>
-            * Visual height capped at ±{visualCapAbs}% so reliable bars remain legible; exact value labelled.
-          </span>
-        ) : null}
       </div>
     </div>
   );

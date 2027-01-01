@@ -226,6 +226,48 @@ describe('M5 CorpFile Company Intelligence API', () => {
     expect((await fetch(`${baseUrl}/api/v1/filings/S9999`)).status).toBe(404);
   });
 
+  it('supports case-insensitive partial search across filing IDs, directors, and lenders', async () => {
+    // Case-insensitive direct ID lookup
+    const lowerId = await fetch(`${baseUrl}/api/v1/filings/s1081`);
+    expect(lowerId.status).toBe(200);
+    expect((await lowerId.json()).data.originalFilingId).toBe('S1081');
+
+    // Partial & lowercase query param search
+    const partial = await (await fetch(`${baseUrl}/api/v1/filings?q=s108`)).json();
+    expect(partial.data.items.map((r: { originalFilingId: string }) => r.originalFilingId)).toContain(
+      'S1081',
+    );
+
+    // Director name search (lowercase & trimmed)
+    const meera = await (await fetch(`${baseUrl}/api/v1/filings?q=%20meera%20`)).json();
+    expect(meera.data.items.map((r: { originalFilingId: string }) => r.originalFilingId)).toEqual([
+      'S1001',
+    ]);
+
+    const farah = await (await fetch(`${baseUrl}/api/v1/filings?q=farah`)).json();
+    expect(farah.data.items.map((r: { originalFilingId: string }) => r.originalFilingId)).toEqual([
+      'S1131',
+    ]);
+
+    const arvind = await (await fetch(`${baseUrl}/api/v1/filings?q=arvind`)).json();
+    expect(
+      arvind.data.items.map((r: { originalFilingId: string }) => r.originalFilingId).sort(),
+    ).toEqual(['S1001', 'S1130']);
+
+    // Lender search
+    const bank = await (await fetch(`${baseUrl}/api/v1/filings?q=sample%20bank`)).json();
+    expect(
+      bank.data.items.map((r: { originalFilingId: string }) => r.originalFilingId).sort(),
+    ).toEqual(['S1102', 'S1190']);
+
+    // Unmatched query returns empty paginated result safely (not 404/500)
+    const none = await fetch(`${baseUrl}/api/v1/filings?q=NonexistentDirectorXYZ`);
+    expect(none.status).toBe(200);
+    const noneBody = await none.json();
+    expect(noneBody.data.items).toEqual([]);
+    expect(noneBody.data.pagination.totalMatchingRecords).toBe(0);
+  });
+
   it('evidence endpoints preserve quality_flagged and derived_from_m2 semantics', async () => {
     const qf = await (
       await fetch(`${baseUrl}/api/v1/evidence?evidenceRole=quality_flagged`)
@@ -311,7 +353,7 @@ describe('M5 CorpFile Company Intelligence API', () => {
     expect(getRes.status).toBe(200);
     expect(getRes.headers.get('content-type')).toBe('application/pdf');
     expect(getRes.headers.get('content-disposition')).toBe(
-      'attachment; filename="corpfile-tarangini-packaging-m4-report.pdf"',
+      'attachment; filename="corpfile-tarangini-packaging-financial-report.pdf"',
     );
     expect(getRes.headers.get('cache-control')).toBe('no-store');
     expect(getRes.headers.get('x-content-type-options')).toBe('nosniff');
@@ -327,7 +369,7 @@ describe('M5 CorpFile Company Intelligence API', () => {
     expect(headRes.status).toBe(200);
     expect(headRes.headers.get('content-type')).toBe('application/pdf');
     expect(headRes.headers.get('content-disposition')).toBe(
-      'attachment; filename="corpfile-tarangini-packaging-m4-report.pdf"',
+      'attachment; filename="corpfile-tarangini-packaging-financial-report.pdf"',
     );
     expect(Number(headRes.headers.get('content-length'))).toBe(pdfBytes.byteLength);
     expect((await headRes.arrayBuffer()).byteLength).toBe(0);

@@ -11,6 +11,12 @@ import type {
   PaginatedResult,
 } from '../types/frontend.types.ts';
 import {
+  formatEvidenceRoleLabel,
+  formatMetricNameLabel,
+  formatValueOriginLabel,
+  sanitizeBusinessText,
+} from '../utils/businessCopy.ts';
+import {
   formatLabel,
   getEvidenceRoleTone,
   getOriginTone,
@@ -33,25 +39,26 @@ export function EvidenceTableView({
     return (
       <EmptyState
         title="No matching evidence references"
-        description="No M4 evidence references match your current filter selection."
+        description="No supporting evidence records match your current filter selection."
       />
     );
   }
 
   return (
     <>
-      <div className="table-wrap">
+      {/* Desktop Table */}
+      <div className="table-wrap desktop-only">
         <table>
           <thead>
             <tr>
               <th>Evidence ID</th>
               <th>Filing ID</th>
               <th>FY</th>
-              <th>Metric / Field</th>
-              <th>Reported Value (Source)</th>
-              <th>Derived Value (M2)</th>
-              <th>Role</th>
-              <th>Origin</th>
+              <th>Metric</th>
+              <th>Reported Value</th>
+              <th>Calculated Value</th>
+              <th>Status</th>
+              <th>Source Type</th>
               <th>Primary</th>
             </tr>
           </thead>
@@ -67,6 +74,7 @@ export function EvidenceTableView({
                   <td>
                     {onSelectEvidence ? (
                       <button
+                        type="button"
                         className="chip-btn"
                         onClick={() => onSelectEvidence(ref.evidenceId)}
                       >
@@ -78,7 +86,7 @@ export function EvidenceTableView({
                   </td>
                   <td className="mono nowrap">{ref.filingId ?? 'Missing'}</td>
                   <td className="mono nowrap">{ref.financialYear ?? '—'}</td>
-                  <td className="mono">{ref.metricOrFieldName}</td>
+                  <td>{formatMetricNameLabel(ref.metricOrFieldName)}</td>
                   <td className="mono">
                     {ref.valueOrigin === 'source_reported' && ref.reportedValue !== null
                       ? `${String(ref.reportedValue)} ${ref.unit ?? ''}`
@@ -91,19 +99,19 @@ export function EvidenceTableView({
                   </td>
                   <td>
                     <StatusBadge
-                      label={ref.evidenceRole}
+                      label={formatEvidenceRoleLabel(ref.evidenceRole)}
                       tone={getEvidenceRoleTone(ref.evidenceRole)}
                     />
                   </td>
                   <td>
                     <StatusBadge
-                      label={formatLabel(ref.valueOrigin)}
+                      label={formatValueOriginLabel(ref.valueOrigin)}
                       tone={getOriginTone(ref.valueOrigin)}
                     />
                   </td>
                   <td>
                     <StatusBadge
-                      label={ref.isPrimaryRecord ? 'Primary' : 'Non-primary'}
+                      label={ref.isPrimaryRecord ? 'Primary' : 'Superseded / context'}
                       tone={ref.isPrimaryRecord ? 'positive' : 'neutral'}
                     />
                   </td>
@@ -112,6 +120,68 @@ export function EvidenceTableView({
             })}
           </tbody>
         </table>
+      </div>
+
+      {/* Mobile Cards */}
+      <div className="mobile-only mobile-card-list">
+        {data.items.map((ref) => {
+          const isFlagged = ref.evidenceRole === 'quality_flagged';
+          const isMissing = ref.valueOrigin === 'missing';
+          const displayValue =
+            ref.valueOrigin === 'source_reported' && ref.reportedValue !== null
+              ? `${String(ref.reportedValue)} ${ref.unit ?? ''}`
+              : ref.valueOrigin === 'derived_from_m2' && ref.derivedValue !== null
+                ? `${Number(ref.derivedValue).toFixed(2)} ${ref.unit ?? ''}`
+                : 'Not available';
+          return (
+            <article
+              key={`mob-${ref.evidenceId}`}
+              className={`mobile-data-card ${isFlagged ? 'row-flagged' : isMissing ? 'row-missing' : ''}`}
+            >
+              <div className="mobile-card-top">
+                <div className="pill-row">
+                  {onSelectEvidence ? (
+                    <button
+                      type="button"
+                      className="chip-btn"
+                      onClick={() => onSelectEvidence(ref.evidenceId)}
+                    >
+                      {ref.evidenceId}
+                    </button>
+                  ) : (
+                    <span className="mono">{ref.evidenceId}</span>
+                  )}
+                  <strong style={{ fontSize: '0.88rem' }}>
+                    {formatMetricNameLabel(ref.metricOrFieldName)}
+                  </strong>
+                </div>
+                <StatusBadge
+                  label={formatEvidenceRoleLabel(ref.evidenceRole)}
+                  tone={getEvidenceRoleTone(ref.evidenceRole)}
+                />
+              </div>
+
+              <div className="mobile-card-grid">
+                <div>
+                  <span className="k">Filing ID</span>
+                  <span className="mono">{ref.filingId ?? 'Missing'}</span>
+                </div>
+                <div>
+                  <span className="k">Financial Year</span>
+                  <span className="mono">{ref.financialYear ?? '—'}</span>
+                </div>
+                <div>
+                  <span className="k">Value</span>
+                  <strong className="mono">{displayValue}</strong>
+                </div>
+                <div>
+                  <span className="k">Source Type</span>
+                  <span>{formatValueOriginLabel(ref.valueOrigin)}</span>
+                </div>
+              </div>
+            </article>
+          );
+        })}
       </div>
 
       {onPageChange ? (
@@ -126,7 +196,7 @@ export function EvidenceTableView({
 
       {selectedEvidence ? (
         <div className="detail-panel">
-          <strong>Evidence Reference — {selectedEvidence.evidenceId}</strong>
+          <strong>Evidence Detail — {selectedEvidence.evidenceId}</strong>
           <ExpandableDetails
             label="View full source reference & explanation"
             defaultExpanded
@@ -134,28 +204,28 @@ export function EvidenceTableView({
             <div className="detail-grid" style={{ marginTop: 0 }}>
               <div className="detail-kv">
                 <div className="k">Source Reference</div>
-                <div className="mono">{selectedEvidence.sourceRecordReference}</div>
+                <div className="mono">
+                  {sanitizeBusinessText(selectedEvidence.sourceRecordReference)}
+                </div>
               </div>
               <div className="detail-kv">
-                <div className="k">Citation Precision</div>
+                <div className="k">Citation Level</div>
                 <div>{formatLabel(selectedEvidence.citationPrecision)}</div>
               </div>
               <div className="detail-kv">
                 <div className="k">Normalized Value (Lakhs)</div>
                 <div className="mono">
-                  {selectedEvidence.normalizedValueLakhs ?? 'N/A'}
+                  {selectedEvidence.normalizedValueLakhs ?? 'Not available'}
                 </div>
               </div>
               <div className="detail-kv">
-                <div className="k">Related Observations</div>
-                <div className="mono">
-                  {selectedEvidence.relatedObservationIds.join(', ') || 'None'}
-                </div>
+                <div className="k">Source Type</div>
+                <div>{formatValueOriginLabel(selectedEvidence.valueOrigin)}</div>
               </div>
             </div>
             {selectedEvidence.note ? (
               <p style={{ margin: '0.7rem 0 0', color: 'var(--text-secondary)' }}>
-                {selectedEvidence.note}
+                {sanitizeBusinessText(selectedEvidence.note)}
               </p>
             ) : null}
           </ExpandableDetails>
@@ -211,12 +281,13 @@ export function EvidencePage() {
 
   return (
     <>
-      <DataQualityWarning title="Evidence Semantics" tone="info">
-        <strong>Source Reported</strong> values originate directly from normalized filing records.{' '}
-        <strong>Derived From M2</strong> metrics (net profit margin) are calculated by M2 and are
-        never presented as source-reported values. <strong>Quality Flagged</strong> entries (such as{' '}
-        <span className="mono">S1239</span> / <span className="mono">CF-011</span>) remain primary
-        records pending source verification.
+      <DataQualityWarning title="How to Read Supporting Evidence" tone="info">
+        <strong>Reported in filing</strong> values come directly from filed company statements.{' '}
+        <strong>Calculated from reported figures</strong> metrics (such as net profit margin) are
+        derived from those statements and kept separate from reported values.{' '}
+        <strong>Requires data verification</strong> records (such as{' '}
+        <span className="mono">S1239</span>) remain primary filings pending confirmation of the
+        reporting unit.
       </DataQualityWarning>
 
       <section className="card">
@@ -273,16 +344,16 @@ export function EvidencePage() {
               }}
             >
               <option value="">All</option>
-              <option value="revenue">revenue</option>
-              <option value="profit">profit</option>
-              <option value="netProfitMarginPercent">netProfitMarginPercent</option>
-              <option value="financial_year">financial_year</option>
-              <option value="revision_status">revision_status</option>
-              <option value="filed">filed</option>
+              <option value="revenue">Revenue</option>
+              <option value="profit">Net profit</option>
+              <option value="netProfitMarginPercent">Net profit margin</option>
+              <option value="financial_year">Reporting year</option>
+              <option value="revision_status">Filing revision status</option>
+              <option value="filed">Filing date</option>
             </select>
           </div>
           <div className="filter-field">
-            <label htmlFor="e-role">Evidence Role</label>
+            <label htmlFor="e-role">Verification Status</label>
             <select
               id="e-role"
               value={evidenceRole}
@@ -292,14 +363,14 @@ export function EvidencePage() {
               }}
             >
               <option value="">All</option>
-              <option value="supporting">supporting</option>
-              <option value="quality_flagged">quality_flagged</option>
-              <option value="contradicting">contradicting</option>
-              <option value="contextual">contextual</option>
+              <option value="supporting">Supporting record</option>
+              <option value="quality_flagged">Requires data verification</option>
+              <option value="contradicting">Conflicting record</option>
+              <option value="contextual">Background context</option>
             </select>
           </div>
           <div className="filter-field">
-            <label htmlFor="e-origin">Value Origin</label>
+            <label htmlFor="e-origin">Source Type</label>
             <select
               id="e-origin"
               value={valueOrigin}
@@ -309,9 +380,9 @@ export function EvidencePage() {
               }}
             >
               <option value="">All</option>
-              <option value="source_reported">source_reported</option>
-              <option value="derived_from_m2">derived_from_m2</option>
-              <option value="missing">missing</option>
+              <option value="source_reported">Reported in filing</option>
+              <option value="derived_from_m2">Calculated from reported figures</option>
+              <option value="missing">Not available</option>
             </select>
           </div>
           <div className="filter-field">
@@ -326,16 +397,16 @@ export function EvidencePage() {
             >
               <option value="">All</option>
               <option value="true">Primary</option>
-              <option value="false">Non-primary / Contextual</option>
+              <option value="false">Superseded / context</option>
             </select>
           </div>
-          <button className="btn" onClick={reset}>
+          <button type="button" className="btn" onClick={reset}>
             Clear filters
           </button>
         </div>
 
         {state.loading ? (
-          <LoadingState message="Loading evidence references..." />
+          <LoadingState message="Loading supporting evidence..." />
         ) : state.error ? (
           <ErrorState error={state.error} onRetry={state.reload} />
         ) : state.data ? (

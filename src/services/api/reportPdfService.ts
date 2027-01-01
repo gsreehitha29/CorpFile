@@ -81,7 +81,7 @@ export function buildReportPdfFilename(companyName: string): string {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 48);
-  return `corpfile-${slug || 'company'}-m4-report.pdf`;
+  return `corpfile-${slug || 'company'}-financial-report.pdf`;
 }
 
 function assertWithinBudget(

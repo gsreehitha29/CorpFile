@@ -22,6 +22,7 @@ export type DashboardRoute =
   | 'overview'
   | 'financial'
   | 'risk'
+  | 'timeline'
   | 'filings'
   | 'evidence'
   | 'report'
@@ -105,6 +106,7 @@ export interface RiskCategoriesPayload {
 }
 
 export interface FilingQueryOptions {
+  q?: string;
   financialYear?: string;
   filingType?: string;
   recordType?: 'financial' | 'non_financial';

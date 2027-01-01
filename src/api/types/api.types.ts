@@ -38,6 +38,7 @@ export interface PaginationParams {
 }
 
 export interface FilingFilterParams extends PaginationParams {
+  q?: string;
   financialYear?: string;
   filingType?: string;
   recordType?: 'financial' | 'non_financial';

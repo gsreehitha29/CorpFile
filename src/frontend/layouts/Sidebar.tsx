@@ -13,43 +13,49 @@ export const DASHBOARD_NAV: readonly NavItem[] = [
     id: 'overview',
     label: 'Overview',
     title: 'Company Intelligence Overview',
-    subtitle: 'Immediate view of financial health, composite risk score, and headline KPIs.',
+    subtitle: 'Headline financial position, risk assessment, and reporting reliability at a glance.',
   },
   {
     id: 'financial',
     label: 'Financial Performance',
     title: 'Financial Performance',
-    subtitle: 'Historical revenue, net profit, margins, YoY growth, and data-quality flags.',
+    subtitle: 'Historical revenue, net profit, margins, and year-on-year comparison reliability.',
   },
   {
     id: 'risk',
     label: 'Risk Assessment',
-    title: 'Risk Assessment',
-    subtitle: 'Six M3 risk categories, composite heuristic score, and warning indicators.',
+    title: 'Financial Risk Assessment',
+    subtitle: 'Qualitative risk ratings, overall composite score, and observable warning indicators.',
+  },
+  {
+    id: 'timeline',
+    label: 'Company Timeline',
+    title: 'Company Timeline',
+    subtitle: 'Historical milestones extracted directly from corporate filings, with source references.',
   },
   {
     id: 'filings',
     label: 'Filings Explorer',
     title: 'Filings Explorer',
-    subtitle: 'Searchable canonical filings preserving revision history and original dates.',
+    subtitle: 'Search filings by filing ID, director name, lender, or event type.',
   },
   {
     id: 'evidence',
     label: 'Evidence Explorer',
     title: 'Evidence Explorer',
-    subtitle: 'Filing-level traceability distinguishing source-reported vs M2-derived values.',
+    subtitle: 'Trace figures back to reported filings and clearly see calculated metrics.',
   },
   {
     id: 'report',
     label: 'Company Intelligence Report',
     title: 'Company Intelligence Report',
-    subtitle: 'Concise findings first, with complete original M4 explanations expandable per section.',
+    subtitle: 'Executive summary with expandable explanations and downloadable PDF report.',
   },
   {
     id: 'health',
     label: 'System Health',
-    title: 'System & Data Health',
-    subtitle: 'Live M5 API connectivity and validation status for M1–M4 source datasets.',
+    title: 'Data & Service Status',
+    subtitle: 'Availability and readiness check for company filing records and reports.',
   },
 ];
 
@@ -90,7 +96,7 @@ export function Sidebar({
         </div>
 
         <div>
-          <div className="nav-section-label">Intelligence Modules</div>
+          <div className="nav-section-label">Company Intelligence</div>
           <nav className="nav-list">
             {DASHBOARD_NAV.map((item) => (
               <button
@@ -114,7 +120,7 @@ export function Sidebar({
           <div className="sidebar-footer-title">
             {companyName ?? 'Loading company...'}
           </div>
-          <div>Read-only M5 API · Deterministic M1–M4 outputs · Zero frontend recalculation</div>
+          <div>Source-backed corporate filing history · Figures presented as reported</div>
         </div>
       </aside>
     </>
