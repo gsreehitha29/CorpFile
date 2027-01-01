@@ -64,6 +64,10 @@ interface ReportViewerProps {
   activeSection: ReportSection;
   onSelectSection?: (sectionId: string) => void;
   defaultDetailsExpanded?: boolean;
+  onDownloadPdf?: () => void;
+  isDownloadingPdf?: boolean;
+  pdfError?: string | null;
+  onDismissPdfError?: () => void;
 }
 
 /** Visual-first M4 report viewer: renders embedded charts/cards per section above expandable details. */
@@ -72,6 +76,10 @@ export function ReportViewer({
   activeSection,
   onSelectSection,
   defaultDetailsExpanded = false,
+  onDownloadPdf,
+  isDownloadingPdf = false,
+  pdfError = null,
+  onDismissPdfError,
 }: ReportViewerProps) {
   const chartSeries = buildOverviewChartSeries(report.financialOverview);
   const riskCategoryItems: RiskCategoryItem[] = report.riskNarrative.categories.map((c) => ({
@@ -291,8 +299,50 @@ export function ReportViewer({
               {activeSection.title}
             </h2>
           </div>
-          <StatusBadge label="Deterministic M4 Output" tone="neutral" />
+          <div className="pill-row">
+            <StatusBadge label="Deterministic M4 Output" tone="neutral" />
+            {onDownloadPdf ? (
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={onDownloadPdf}
+                disabled={isDownloadingPdf}
+                aria-busy={isDownloadingPdf}
+                data-testid="download-pdf-btn"
+              >
+                {isDownloadingPdf ? 'Generating PDF...' : 'Download PDF'}
+              </button>
+            ) : null}
+          </div>
         </div>
+
+        {pdfError ? (
+          <div
+            className="callout callout-error"
+            role="alert"
+            style={{
+              marginBottom: '1rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '0.75rem',
+            }}
+          >
+            <span>
+              <strong>PDF export failed:</strong> {pdfError}
+            </span>
+            {onDismissPdfError ? (
+              <button
+                type="button"
+                className="btn"
+                onClick={onDismissPdfError}
+                aria-label="Dismiss PDF error"
+              >
+                Dismiss
+              </button>
+            ) : null}
+          </div>
+        ) : null}
 
         {/* Visuals first */}
         {renderSectionVisuals()}
@@ -374,6 +424,8 @@ export function ReportViewer({
 
 export function ReportPage() {
   const [selectedSectionId, setSelectedSectionId] = useState<string>('executive-summary');
+  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
+  const [pdfError, setPdfError] = useState<string | null>(null);
 
   const reportState = useApiResource(() => apiClient.getReport(), []);
   const sectionState = useApiResource(
@@ -383,6 +435,32 @@ export function ReportPage() {
         : Promise.resolve(null),
     [selectedSectionId],
   );
+
+  const handleDownloadPdf = async () => {
+    if (isDownloadingPdf) return;
+    setIsDownloadingPdf(true);
+    setPdfError(null);
+    try {
+      const { blob, filename } = await apiClient.downloadReportPdf();
+      const objectUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = objectUrl;
+      anchor.download = filename;
+      anchor.style.display = 'none';
+      document.body.appendChild(anchor);
+      anchor.click();
+      document.body.removeChild(anchor);
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+    } catch (error) {
+      setPdfError(
+        error instanceof Error
+          ? error.message
+          : 'Unable to generate the PDF report. Please try again.',
+      );
+    } finally {
+      setIsDownloadingPdf(false);
+    }
+  };
 
   if (reportState.loading) return <LoadingState message="Loading M4 intelligence report..." />;
   if (reportState.error || !reportState.data) {
@@ -404,6 +482,10 @@ export function ReportPage() {
       report={reportState.data}
       activeSection={activeSection}
       onSelectSection={(id) => setSelectedSectionId(id)}
+      onDownloadPdf={() => void handleDownloadPdf()}
+      isDownloadingPdf={isDownloadingPdf}
+      pdfError={pdfError}
+      onDismissPdfError={() => setPdfError(null)}
     />
   );
 }

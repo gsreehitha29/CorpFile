@@ -29,6 +29,7 @@ import { SystemHealthView } from '../frontend/pages/SystemHealthPage.tsx';
 import {
   CorpFileApiError,
   createCorpFileApiClient,
+  parseContentDispositionFilename,
 } from '../frontend/services/apiClient.ts';
 import { splitIntoContiguousSegments } from '../frontend/utils/formatters.ts';
 
@@ -392,6 +393,78 @@ describe('M6 Frontend — API client, chart gaps, and dashboard module rendering
     );
     expect(evReportHtml).toContain('Evidence Role Breakdown');
     expect(evReportHtml).toContain('Value Origin Breakdown');
+
+    // Download PDF button states & error banner without blocking section navigation
+    const idleHtml = renderToStaticMarkup(
+      <ReportViewer report={report} activeSection={evSection} onDownloadPdf={() => undefined} />,
+    );
+    expect(idleHtml).toContain('Download PDF');
+    expect(idleHtml).toContain('data-testid="download-pdf-btn"');
+    expect(idleHtml).toContain('M4 Report Sections (10)');
+
+    const loadingHtml = renderToStaticMarkup(
+      <ReportViewer
+        report={report}
+        activeSection={evSection}
+        onDownloadPdf={() => undefined}
+        isDownloadingPdf
+      />,
+    );
+    expect(loadingHtml).toContain('Generating PDF...');
+    expect(loadingHtml).toContain('disabled=""');
+
+    const errorHtml = renderToStaticMarkup(
+      <ReportViewer
+        report={report}
+        activeSection={evSection}
+        onDownloadPdf={() => undefined}
+        pdfError="Backend unavailable."
+        onDismissPdfError={() => undefined}
+      />,
+    );
+    expect(errorHtml).toContain('PDF export failed:');
+    expect(errorHtml).toContain('Backend unavailable.');
+    expect(errorHtml).toContain('Dismiss');
+
+    // apiClient.downloadReportPdf() + safe Content-Disposition parsing & fallback
+    expect(
+      parseContentDispositionFilename(
+        'attachment; filename="corpfile-tarangini-packaging-m4-report.pdf"',
+      ),
+    ).toBe('corpfile-tarangini-packaging-m4-report.pdf');
+    expect(parseContentDispositionFilename('attachment; filename="not-a-pdf.exe"')).toBe(
+      'corpfile-executive-report.pdf',
+    );
+    expect(parseContentDispositionFilename(null)).toBe('corpfile-executive-report.pdf');
+
+    const downloaded = await client.downloadReportPdf();
+    expect(downloaded.filename).toBe('corpfile-tarangini-packaging-m4-report.pdf');
+    expect(downloaded.blob.type).toBe('application/pdf');
+    expect(downloaded.blob.size).toBeGreaterThan(20_000);
+
+    const offlineClient = createCorpFileApiClient({
+      baseUrl: 'http://127.0.0.1:1/api/v1',
+      fetchImpl: () => Promise.reject(new TypeError('fetch failed')),
+    });
+    await expect(offlineClient.downloadReportPdf()).rejects.toMatchObject({
+      name: 'CorpFileApiError',
+      code: 'NETWORK_UNAVAILABLE',
+    });
+
+    const wrongTypeClient = createCorpFileApiClient({
+      baseUrl,
+      fetchImpl: () =>
+        Promise.resolve(
+          new Response('<html>oops</html>', {
+            status: 200,
+            headers: { 'Content-Type': 'text/html' },
+          }),
+        ),
+    });
+    await expect(wrongTypeClient.downloadReportPdf()).rejects.toMatchObject({
+      name: 'CorpFileApiError',
+      code: 'INVALID_RESPONSE',
+    });
   });
 
   it('renders System Health showing API online and M1-M4 sources validated', async () => {

@@ -301,7 +301,50 @@ describe('M5 CorpFile Company Intelligence API', () => {
     const spec = await openapi.json();
     expect(spec.openapi).toBe('3.1.0');
     expect(spec.servers[0].url).toBe('/');
-    expect(Object.keys(spec.paths)).toHaveLength(16);
+    expect(Object.keys(spec.paths)).toHaveLength(17);
+  });
+
+  it('serves GET and HEAD /api/v1/report/pdf with valid PDF headers and 503 when M4 data is missing', async () => {
+    const getRes = await fetch(`${baseUrl}/api/v1/report/pdf`, {
+      headers: { Origin: 'http://localhost:5173' },
+    });
+    expect(getRes.status).toBe(200);
+    expect(getRes.headers.get('content-type')).toBe('application/pdf');
+    expect(getRes.headers.get('content-disposition')).toBe(
+      'attachment; filename="corpfile-tarangini-packaging-m4-report.pdf"',
+    );
+    expect(getRes.headers.get('cache-control')).toBe('no-store');
+    expect(getRes.headers.get('x-content-type-options')).toBe('nosniff');
+    expect(getRes.headers.get('x-frame-options')).toBe('DENY');
+    expect(getRes.headers.get('access-control-expose-headers')).toBe('Content-Disposition');
+
+    const pdfBytes = Buffer.from(await getRes.arrayBuffer());
+    expect(pdfBytes.byteLength).toBeGreaterThan(20_000);
+    expect(Number(getRes.headers.get('content-length'))).toBe(pdfBytes.byteLength);
+    expect(pdfBytes.subarray(0, 5).toString('latin1')).toBe('%PDF-');
+
+    const headRes = await fetch(`${baseUrl}/api/v1/report/pdf`, { method: 'HEAD' });
+    expect(headRes.status).toBe(200);
+    expect(headRes.headers.get('content-type')).toBe('application/pdf');
+    expect(headRes.headers.get('content-disposition')).toBe(
+      'attachment; filename="corpfile-tarangini-packaging-m4-report.pdf"',
+    );
+    expect(Number(headRes.headers.get('content-length'))).toBe(pdfBytes.byteLength);
+    expect((await headRes.arrayBuffer()).byteLength).toBe(0);
+
+    // Missing M4 report returns structured 503 safely
+    const missing = await startServer({
+      dataAccessConfig: { rootDir: path.resolve(process.cwd(), '__nonexistent_dir__') },
+    });
+    try {
+      const errRes = await fetch(`${missing.baseUrl}/api/v1/report/pdf`);
+      expect(errRes.status).toBe(503);
+      const errBody = await errRes.json();
+      expect(errBody.success).toBe(false);
+      expect(errBody.error.code).toBe('DATA_SOURCE_UNAVAILABLE');
+    } finally {
+      await stopServer(missing.server);
+    }
   });
 
   it('returns 400 INVALID_PARAMETER for malformed URL encoding while preserving 200 and 404 routes', async () => {

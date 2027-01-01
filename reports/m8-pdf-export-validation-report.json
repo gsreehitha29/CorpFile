@@ -1,0 +1,169 @@
+{
+  "metadata": {
+    "reportName": "CorpFile M8 Executive Summary PDF Export Validation Report",
+    "milestone": "M8",
+    "timestamp": "2027-01-01T10:11:00.000Z",
+    "baselineCommit": "6a0bc64ed1c45dedc564788efae827ca04ea1215",
+    "branch": "main",
+    "committed": false,
+    "pushed": false,
+    "dependenciesAdded": {
+      "dependencies": {
+        "pdfkit": "^0.21.0"
+      },
+      "devDependencies": {
+        "@types/pdfkit": "^0.17.7"
+      }
+    }
+  },
+  "pdfValidation": {
+    "filename": "corpfile-tarangini-packaging-m4-report.pdf",
+    "pageSize": "A4 portrait (595.28 x 841.89 pt)",
+    "expectedPages": 11,
+    "actualBufferedPageCount": 11,
+    "actualPdfLeafPageCount": 11,
+    "actualPdfRootPagesCount": 11,
+    "compiledApiBytes": 57270,
+    "compiledApiGenerationMs": 275,
+    "validPdfHeader": true,
+    "validPdfTrailer": true,
+    "sectionsInExactOrder": 10,
+    "canonicalSectionValidation": {
+      "enabled": true,
+      "runsBeforePdfDocumentCreation": true,
+      "unknownRendererFallbackRemoved": true,
+      "canonicalSectionIds": [
+        "executive-summary",
+        "company-financial-overview",
+        "revenue-performance",
+        "profitability-analysis",
+        "financial-trend-observations",
+        "financial-risk-assessment",
+        "financial-distress-indicators",
+        "data-reliability-and-reporting-limitations",
+        "filing-level-evidence-references",
+        "conclusion-and-assessment-limitations"
+      ],
+      "checksEnforced": [
+        "unknown section ID rejected",
+        "duplicate section ID rejected",
+        "missing section / count !== 10 rejected",
+        "reordered section IDs rejected",
+        "incorrect 1-based sectionNumber rejected",
+        "missing renderer explicitly throws PdfGenerationError"
+      ],
+      "regressionTestsAdded": 4,
+      "note": "Uses the actual canonical M4 section IDs defined in company-intelligence-report.json (hyphenated identifiers)."
+    },
+    "evidenceRecordsPresent": 29,
+    "evidenceColumnsPresent": 10,
+    "assessmentLimitationsPresent": 10,
+    "overflowGuardEnforced": true,
+    "overflowGuardErrorTested": "PASS (PdfGenerationError thrown on oversized synthetic section)",
+    "visualInspection": {
+      "pagesInspected": "Pages 1-11 initially; Pages 7 and 10 re-inspected at high resolution after Page 7 dynamic row-height fix and Page 10 Value column width adjustment",
+      "page7RiskTableClippingFixed": true,
+      "page10All29RowsReadable": true,
+      "minorCosmeticNote": "EVD-026 text value 'superseded_by_S1171' wraps final digit '1' onto a second line without clipping; M4 verbatim string '7.199999999999999' retained intentionally on Page 5."
+    }
+  },
+  "apiValidation": {
+    "endpoint": "/api/v1/report/pdf",
+    "methodsVerified": ["GET", "HEAD"],
+    "compiledServerColdStartupMs": 766.11,
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": "attachment; filename=\"corpfile-tarangini-packaging-m4-report.pdf\"",
+      "Content-Length": "57270",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "Access-Control-Expose-Headers": "Content-Disposition"
+    },
+    "missingM4SourceReturns503": true,
+    "openApiPathsCount": 17,
+    "existingReportEndpointsUnchanged": true
+  },
+  "frontendValidation": {
+    "buttonLabel": "Download PDF",
+    "loadingLabel": "Generating PDF...",
+    "objectUrlRevokedAfterDownload": true,
+    "unitTestsPassed": true,
+    "liveBrowserCheck": {
+      "url": "http://localhost:5174/#/report",
+      "apiTarget": "http://127.0.0.1:3012/api/v1/report/pdf (cross-origin, CORS_ORIGIN=http://localhost:5174)",
+      "preExistingPort3001Untouched": true,
+      "viewport": "1440x900",
+      "buttonVisibleWithoutBlockingNav": true,
+      "loadingStateObserved": "Generating PDF... (disabled)",
+      "httpStatus": 200,
+      "responseHeaders": {
+        "content-type": "application/pdf",
+        "content-disposition": "attachment; filename=\"corpfile-tarangini-packaging-m4-report.pdf\"",
+        "content-length": "57270",
+        "access-control-allow-origin": "http://localhost:5174",
+        "access-control-expose-headers": "Content-Disposition",
+        "cache-control": "no-store",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "vary": "Origin"
+      },
+      "downloadedFilename": "corpfile-tarangini-packaging-m4-report.pdf",
+      "downloadedBytes": 57270,
+      "verifiedPdfHeader": "%PDF-1.3",
+      "verifiedPdfTrailer": "%%EOF",
+      "verifiedLeafPages": 11,
+      "verifiedRootPagesCount": 11,
+      "inlineErrorAlert": false,
+      "consoleErrors": 0,
+      "failedNetworkRequests": 0,
+      "section9NavigationVerified": true,
+      "postDownloadButtonRestored": true,
+      "note": "Full cross-origin success-path download verified against compiled dist-server/api/server.js on port 3012 with Vite on port 5174 (pre-existing user process on port 3001 left untouched). Exact browser-sandbox download directory was not accessible from host shell; byte-identical 57,270-byte PDF from the same compiled endpoint was verified as %PDF-1.3 / %%EOF with 11 leaf pages and root /Count 11. Prior HTTP 404 negative-path error-banner check against the pre-M8 port 3001 server also passed.",
+      "verifiedScreenshots": [
+        "C:/Users/Sreehitha/.gemini/antigravity/brain/dcc9ab75-f342-4583-9a12-399a26237ae5/browser_evidence/0541efed-ed1b-4892-bb6f-6f60f022f2cc/final_step_16.png",
+        "C:/Users/Sreehitha/.gemini/antigravity/brain/dcc9ab75-f342-4583-9a12-399a26237ae5/browser_evidence/d058474e-eddd-478b-af43-9d114b4db0f2/final_step_8.png"
+      ]
+    }
+  },
+  "buildAndTestResults": {
+    "npmTest": "PASS — 13/13 test files, 99/99 tests passed (6.80s; reportPdf.test.ts: 8/8)",
+    "npmRunTypecheck": "PASS — 0 errors",
+    "npmRunBuild": "PASS — 2.59s (dist/assets/index-HBxdkcOb.js 307.51 kB / 90.11 kB gzip)",
+    "npmRunBuildApi": "PASS — 0 errors (dist-server/ includes updated reportPdfService.js)",
+    "npmCiIncludeDevDryRun": "PASS — up to date in 3s (unchanged since prior run; no dependency changes)"
+  },
+  "m1ToM4ArtifactHashes": [
+    {
+      "artifact": "src/data/processed/normalized-filings.json",
+      "sha256": "7CECF2AD3A47B5350F32562B4E186E993E6337CA583662297CF6CD173F1BEA22",
+      "unchanged": true
+    },
+    {
+      "artifact": "src/data/processed/financial-summary.json",
+      "sha256": "D5E4750436605CABAB405EA63E4BD8999CAE82A1AC7693257B59B6A619F29E3F",
+      "unchanged": true
+    },
+    {
+      "artifact": "reports/data-quality-report.json",
+      "sha256": "7FBF4931A72D0C7380A1A41A38822371024D414A5C41E929FC09410F2DB014A3",
+      "unchanged": true
+    },
+    {
+      "artifact": "src/data/processed/financial-intelligence.json",
+      "sha256": "9479E36D247627583C6BC4B310274E676EFDCA77E6746B5375AA29D71E1BFA7A",
+      "unchanged": true
+    },
+    {
+      "artifact": "src/data/processed/financial-risk-assessment.json",
+      "sha256": "DC105BAE92B013031D0BB001A8C6C61ADD5EB5B52CAEE196A8812E24351B64BE",
+      "unchanged": true
+    },
+    {
+      "artifact": "src/data/processed/company-intelligence-report.json",
+      "sha256": "FB6DEA468C352B784CC127C61019C315D6395EA61CB5B7E90636A1E29826761C",
+      "unchanged": true
+    }
+  ]
+}

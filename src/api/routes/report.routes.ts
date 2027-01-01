@@ -8,6 +8,11 @@ export function createReportRoutes(
     { method: 'GET', pattern: '/api/v1/report', handler: controller.getCompleteReport },
     {
       method: 'GET',
+      pattern: '/api/v1/report/pdf',
+      handler: controller.downloadReportPdf,
+    },
+    {
+      method: 'GET',
       pattern: '/api/v1/report/sections/:sectionId',
       handler: controller.getSectionById,
     },

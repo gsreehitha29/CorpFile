@@ -212,6 +212,22 @@ export const OPENAPI_SPEC = {
         responses: { '200': { description: 'Full M4 report' } },
       },
     },
+    '/api/v1/report/pdf': {
+      get: {
+        summary: 'Download the validated M4 company intelligence report as an 11-page A4 PDF',
+        responses: {
+          '200': {
+            description: 'Generated A4 PDF executive report (1 cover + 10 sections)',
+            content: {
+              'application/pdf': {
+                schema: { type: 'string', format: 'binary' },
+              },
+            },
+          },
+          '503': { description: 'Required M4 report data unavailable or invalid' },
+        },
+      },
+    },
     '/api/v1/report/sections/{sectionId}': {
       get: {
         summary: 'Retrieve a single structured report section by sectionId',

@@ -33,11 +33,13 @@ export function applyCorsHeaders(
       res.setHeader('Access-Control-Allow-Origin', normalizedRequestOrigin);
       res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
       res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept');
+      res.setHeader('Access-Control-Expose-Headers', 'Content-Disposition');
       res.setHeader('Access-Control-Max-Age', '600');
     }
   } else {
     res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept');
+    res.setHeader('Access-Control-Expose-Headers', 'Content-Disposition');
     res.setHeader('Access-Control-Max-Age', '600');
   }
 

@@ -56,6 +56,24 @@ export interface ApiClientOptions {
   fetchImpl?: typeof fetch;
 }
 
+const DEFAULT_PDF_FILENAME = 'corpfile-executive-report.pdf';
+
+/** Safely extract an attachment filename from a Content-Disposition header. */
+export function parseContentDispositionFilename(
+  headerValue: string | null | undefined,
+  fallback = DEFAULT_PDF_FILENAME,
+): string {
+  if (!headerValue) return fallback;
+  const quoted = /filename="([^"\r\n\\]+)"/i.exec(headerValue);
+  const unquoted = !quoted ? /filename=([^;\r\n\s]+)/i.exec(headerValue) : null;
+  const raw = (quoted?.[1] ?? unquoted?.[1] ?? '').trim();
+  const safe = raw.replace(/[^A-Za-z0-9._-]/g, '-').replace(/^\.+/, '');
+  if (!safe || !safe.toLowerCase().endsWith('.pdf')) {
+    return fallback;
+  }
+  return safe;
+}
+
 /**
  * Centralized read-only HTTP client for the M5 CorpFile Company Intelligence API.
  * Never fabricates fallback data when requests fail or the backend is offline.
@@ -163,6 +181,51 @@ export function createCorpFileApiClient(options: ApiClientOptions = {}) {
     getReport: () => request<CompanyIntelligenceReport>('/report'),
     getReportSection: (sectionId: string) =>
       request<ReportSection>(`/report/sections/${encodeURIComponent(sectionId)}`),
+    downloadReportPdf: async (): Promise<{ blob: Blob; filename: string }> => {
+      let response: Response;
+      try {
+        response = await fetchFn(`${baseUrl}/report/pdf`, {
+          method: 'GET',
+          headers: { Accept: 'application/pdf' },
+        });
+      } catch {
+        throw new CorpFileApiError(
+          0,
+          'NETWORK_UNAVAILABLE',
+          'Unable to reach the CorpFile M5 API server to generate the PDF. Ensure the backend is running and accessible.',
+        );
+      }
+
+      if (!response.ok) {
+        let code = `HTTP_${response.status}`;
+        let message = `PDF download failed with HTTP ${response.status}.`;
+        try {
+          const payload = (await response.json()) as {
+            error?: { code?: string; message?: string };
+          };
+          if (payload?.error?.code) code = payload.error.code;
+          if (payload?.error?.message) message = payload.error.message;
+        } catch {
+          // Keep HTTP status fallback when response is not JSON.
+        }
+        throw new CorpFileApiError(response.status, code, message);
+      }
+
+      const contentType = response.headers.get('content-type') ?? '';
+      if (!contentType.toLowerCase().includes('application/pdf')) {
+        throw new CorpFileApiError(
+          response.status,
+          'INVALID_RESPONSE',
+          `Expected a PDF response (application/pdf), received "${contentType || 'unknown'}".`,
+        );
+      }
+
+      const blob = await response.blob();
+      const filename = parseContentDispositionFilename(
+        response.headers.get('content-disposition'),
+      );
+      return { blob, filename };
+    },
   };
 }
 
