@@ -292,12 +292,31 @@ describe('M5 CorpFile Company Intelligence API', () => {
 
     const docsHtml = await fetch(`${baseUrl}/api/docs`);
     expect(docsHtml.status).toBe(200);
+    expect(docsHtml.headers.get('x-frame-options')).toBe('DENY');
     expect(await docsHtml.text()).toContain('CorpFile Company Intelligence API');
 
     const openapi = await fetch(`${baseUrl}/api/docs/openapi.json`);
     expect(openapi.status).toBe(200);
+    expect(openapi.headers.get('x-frame-options')).toBe('DENY');
     const spec = await openapi.json();
     expect(spec.openapi).toBe('3.1.0');
+    expect(spec.servers[0].url).toBe('/');
     expect(Object.keys(spec.paths)).toHaveLength(16);
+  });
+
+  it('returns 400 INVALID_PARAMETER for malformed URL encoding while preserving 200 and 404 routes', async () => {
+    const malformed = await fetch(`${baseUrl}/api/v1/filings/%E0%A4%A`);
+    expect(malformed.status).toBe(400);
+    const malformedBody = await malformed.json();
+    expect(malformedBody.success).toBe(false);
+    expect(malformedBody.error.code).toBe('INVALID_PARAMETER');
+    expect(malformedBody.error.message).toBe('Malformed URL encoding in route parameter.');
+
+    const valid = await fetch(`${baseUrl}/api/v1/filings/S1171`);
+    expect(valid.status).toBe(200);
+
+    const unknown = await fetch(`${baseUrl}/api/v1/unknown`);
+    expect(unknown.status).toBe(404);
+    expect((await unknown.json()).error.code).toBe('ENDPOINT_NOT_FOUND');
   });
 });

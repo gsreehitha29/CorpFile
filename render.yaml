@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: corpfile-api
+    runtime: node
+    plan: free
+    rootDir: .
+    # Install devDependencies so tsc is available to compile the backend to dist-server/
+    buildCommand: npm ci --include=dev && npm run build:api
+    startCommand: npm run start:api
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22.15.0"
+      - key: HOST
+        value: "0.0.0.0"
+      # Set this in the Render dashboard to your exact deployed Vercel origin
+      # (no trailing slash), e.g. https://your-project.vercel.app
+      # Multiple origins may be comma-separated.
+      - key: CORS_ORIGIN
+        sync: false

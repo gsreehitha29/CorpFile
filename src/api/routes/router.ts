@@ -1,3 +1,4 @@
+import { ApiError } from '../middleware/error.middleware.ts';
 import type { RouteDefinition } from '../types/api.types.ts';
 
 export interface MatchedRoute {
@@ -29,8 +30,11 @@ export function matchRoute(
         try {
           params[pSeg.slice(1)] = decodeURIComponent(uSeg);
         } catch {
-          matched = false;
-          break;
+          throw new ApiError(
+            400,
+            'INVALID_PARAMETER',
+            'Malformed URL encoding in route parameter.',
+          );
         }
       } else if (pSeg !== uSeg) {
         matched = false;

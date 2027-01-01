@@ -1,0 +1,101 @@
+{
+  "metadata": {
+    "reportName": "CorpFile M7 Security & Deployment Readiness Review",
+    "milestone": "M7",
+    "mode": "READ_ONLY_AUDIT",
+    "timestamp": "2027-01-01T05:56:00.000Z",
+    "overallAssessment": "READY WITH DOCUMENTED LIMITATIONS"
+  },
+  "checks": [
+    {
+      "testName": "Backend listening configuration",
+      "testObjective": "Review HOST/PORT binding in src/api/server.ts for local safety and cloud readiness.",
+      "expectedBehavior": "Safe local default; configurable via env for Render/containers.",
+      "actualBehavior": "Defaults to HOST='127.0.0.1' and PORT=3001 (safe for local dev, configurable via env). For Render/container hosting, HOST=0.0.0.0 must be explicitly set.",
+      "result": "PASS",
+      "evidence": "src/api/server.ts lines 3-4.",
+      "timestamp": "2027-01-01T05:47:30.000Z",
+      "limitations": "Deployment env blocker documented as M7-ISS-002."
+    },
+    {
+      "testName": "CORS allow-list & preflight behavior",
+      "testObjective": "Verify disallowed origins do not receive Access-Control-Allow-Origin.",
+      "expectedBehavior": "Only configured origins reflected; disallowed origins blocked by browsers.",
+      "actualBehavior": "Allowed origin http://localhost:5173 received Access-Control-Allow-Origin + Vary: Origin. Disallowed origin https://evil.example.com omitted Access-Control-Allow-Origin. Minor polish: Access-Control-Allow-Methods/Headers and OPTIONS 204 are still sent for disallowed origins.",
+      "result": "PASS",
+      "evidence": "src/api/middleware/cors.middleware.ts + live curl/fetch probe.",
+      "timestamp": "2027-01-01T05:48:52.000Z",
+      "limitations": "Logged as M7-ISS-005; production requires CORS_ORIGIN env var set to deployed Vercel domain (M7-ISS-002)."
+    },
+    {
+      "testName": "HTTP method restriction",
+      "testObjective": "Confirm read-only API rejects mutating HTTP methods.",
+      "expectedBehavior": "POST, PUT, DELETE, PATCH return 405 METHOD_NOT_ALLOWED.",
+      "actualBehavior": "All four methods returned 405 with standardized JSON error envelope.",
+      "result": "PASS",
+      "evidence": "Live probe on /api/v1/health, /api/v1/filings, /api/v1/filings/S1171, /api/v1/report.",
+      "timestamp": "2027-01-01T05:48:52.000Z",
+      "limitations": "None."
+    },
+    {
+      "testName": "Input validation & URL length guard",
+      "testObjective": "Verify query/path parameters are strictly validated and oversized URLs are rejected.",
+      "expectedBehavior": "400 on invalid enums, excessive limit, invalid FY format, invalid ID chars (../secret), and URL >2048 chars.",
+      "actualBehavior": "All tested invalid inputs returned 400 with safe JSON errors. Malformed percent-encoding returned 404 safely (M7-ISS-006).",
+      "result": "PASS",
+      "evidence": "src/api/validators/query.validator.ts + live probe results.",
+      "timestamp": "2027-01-01T05:48:52.000Z",
+      "limitations": "None."
+    },
+    {
+      "testName": "Error message exposure",
+      "testObjective": "Confirm no stack traces or host filesystem paths leak in API responses.",
+      "expectedBehavior": "Controlled codes and generic messages only.",
+      "actualBehavior": "sendErrorResponse emits safe ApiError code/message or generic INTERNAL_SERVER_ERROR; DataAccessService emits logical source keys only.",
+      "result": "PASS",
+      "evidence": "src/api/middleware/error.middleware.ts + src/services/api/dataAccessService.ts.",
+      "timestamp": "2027-01-01T05:48:00.000Z",
+      "limitations": "None."
+    },
+    {
+      "testName": "File access boundaries (path traversal protection)",
+      "testObjective": "Verify API cannot read arbitrary files outside approved M1–M4 outputs.",
+      "expectedBehavior": "Strict allow-list of 6 fixed relative paths; zero user-controlled path concatenation.",
+      "actualBehavior": "DataAccessService maps only 6 fixed logical keys inside DATA_SOURCES; ../secret rejected with HTTP 400 INVALID_PARAMETER.",
+      "result": "PASS",
+      "evidence": "src/services/api/dataAccessService.ts + GET /api/v1/filings/..%2Fsecret -> 400.",
+      "timestamp": "2027-01-01T05:48:52.000Z",
+      "limitations": "None."
+    },
+    {
+      "testName": "Security headers & API docs endpoints",
+      "testObjective": "Verify X-Content-Type-Options, X-Frame-Options, CSP, HSTS, and rate limiting.",
+      "expectedBehavior": "Consistent security headers across API and docs.",
+      "actualBehavior": "All /api/v1/* JSON responses send X-Content-Type-Options: nosniff and X-Frame-Options: DENY. /api/docs and /api/docs/openapi.json omit X-Frame-Options. No CSP, HSTS, or rate limiting (appropriate to configure at reverse proxy/CDN for public hosting). OPENAPI_SPEC.servers hardcodes http://127.0.0.1:3001.",
+      "result": "PASS",
+      "evidence": "Live probe headers + src/api/app.ts lines 79-93 + src/api/docs/openapi.ts line 10.",
+      "timestamp": "2027-01-01T05:48:52.000Z",
+      "limitations": "Logged as Low hardening item M7-ISS-005."
+    },
+    {
+      "testName": "Environment variable handling & frontend API base URL",
+      "testObjective": "Confirm no secrets committed and frontend URL is configurable via env.",
+      "expectedBehavior": "VITE_API_BASE_URL configures API host; zero hardcoded credentials.",
+      "actualBehavior": "apiClient.ts reads import.meta.env.VITE_API_BASE_URL with '/api/v1' fallback. Zero secrets found in repo. However, no .env.example exists to document required env vars.",
+      "result": "PASS",
+      "evidence": "src/frontend/services/apiClient.ts lines 35-42.",
+      "timestamp": "2027-01-01T05:48:00.000Z",
+      "limitations": "Missing .env.example documented under M7-ISS-001."
+    },
+    {
+      "testName": "Vercel (frontend) + Render (backend) deployment readiness",
+      "testObjective": "Verify repository includes required deployment manifests, rewrites, build scripts, and host/CORS setup.",
+      "expectedBehavior": "Ready-to-deploy configs for Vercel and Render.",
+      "actualBehavior": "BLOCKER/GAP: No vercel.json (SPA fallback/rewrites), no render.yaml or Dockerfile, no .env.example, and no compiled JS start script (`tsc` build + `node dist/...`). vite.config.ts /api proxy applies only in local dev. Render requires HOST=0.0.0.0, PORT from env, CORS_ORIGIN=<vercel-url>, and Vercel requires VITE_API_BASE_URL=<render-url>/api/v1.",
+      "result": "BLOCKED",
+      "evidence": "Top-level directory inspection + vite.config.ts + package.json + src/api/server.ts.",
+      "timestamp": "2027-01-01T05:56:00.000Z",
+      "limitations": "Logged as Medium deployment blockers M7-ISS-001 and M7-ISS-002. No deployment executed."
+    }
+  ]
+}

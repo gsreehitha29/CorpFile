@@ -1,0 +1,162 @@
+{
+  "metadata": {
+    "reportName": "CorpFile M7 Performance & Reliability Report",
+    "milestone": "M7",
+    "timestamp": "2027-01-01T05:56:00.000Z",
+    "environment": {
+      "os": "Windows",
+      "host": "127.0.0.1 loopback (single-user local benchmark)",
+      "dataset": "Tarangini Packaging Private Limited (synthetic, 19 raw records / 18 canonical / 29 evidence refs)"
+    },
+    "scaleDisclaimer": "All timings reflect a tiny synthetic 19-record dataset on local loopback. Do NOT extrapolate these numbers as production-scale throughput or latency guarantees."
+  },
+  "startupAndBuildMetrics": [
+    {
+      "testName": "Backend cold startup (npx tsx src/api/server.ts)",
+      "testObjective": "Measure time from process spawn until GET /api/v1/health returns HTTP 200.",
+      "expectedBehavior": "Starts reliably and begins serving /api/v1/health cleanly.",
+      "actualBehavior": "6085.43 ms (includes npx resolution + tsx runtime TypeScript transpilation overhead on Windows).",
+      "result": "PASS",
+      "evidence": "scratch/m7-api-consistency-results.json (port 3099).",
+      "timestamp": "2027-01-01T05:48:46.260Z",
+      "limitations": "Production deployments should pre-compile JS with tsc instead of running npx tsx at boot."
+    },
+    {
+      "testName": "Frontend dev server startup (npm run dev)",
+      "testObjective": "Measure Vite dev server readiness time.",
+      "expectedBehavior": "Ready quickly on localhost:5173.",
+      "actualBehavior": "892 ms (VITE v6.4.6).",
+      "result": "PASS",
+      "evidence": "Vite CLI startup log.",
+      "timestamp": "2027-01-01T05:49:45.000Z",
+      "limitations": "Dev server metric, not CDN static hosting metric."
+    },
+    {
+      "testName": "Production bundle build & asset sizes (npm run build)",
+      "testObjective": "Verify bundle build duration and output payload weight.",
+      "expectedBehavior": "Compact zero-bloat bundle.",
+      "actualBehavior": "2.23s build time; index.html 0.85 kB (gzip 0.46 kB), CSS 19.39 kB (gzip 4.53 kB), JS 305.10 kB (gzip 89.22 kB).",
+      "result": "PASS",
+      "evidence": "vite build stdout (60 modules transformed).",
+      "timestamp": "2027-01-01T05:48:18.000Z",
+      "limitations": "Single bundle without route-level code splitting (acceptable at 89 kB gzipped)."
+    },
+    {
+      "testName": "Vitest test suite runtime",
+      "testObjective": "Measure full automated regression suite duration.",
+      "expectedBehavior": "Fast, deterministic CI execution.",
+      "actualBehavior": "5.36s total (11 files, 82 tests, test execution 1.60s).",
+      "result": "PASS",
+      "evidence": "vitest run stdout.",
+      "timestamp": "2027-01-01T05:47:57.000Z",
+      "limitations": "None."
+    }
+  ],
+  "apiLatencyBenchmarks": {
+    "iterationsPerEndpoint": 15,
+    "cacheMechanism": "In-memory cache inside DataAccessService keyed by logical data source, invalidated automatically when file mtimeMs or size changes.",
+    "endpoints": [
+      {
+        "endpoint": "/api/v1/health",
+        "coldOrFirstMs": 3.76,
+        "minMs": 1.19,
+        "medianMs": 2.4,
+        "p95Ms": 3.76,
+        "maxMs": 3.76,
+        "avgMs": 2.28,
+        "warmAvgMs": 2.18,
+        "result": "PASS"
+      },
+      {
+        "endpoint": "/api/v1/health/data",
+        "coldOrFirstMs": 24.31,
+        "minMs": 19.17,
+        "medianMs": 23.19,
+        "p95Ms": 31.35,
+        "maxMs": 31.35,
+        "avgMs": 23.67,
+        "warmAvgMs": 23.62,
+        "note": "Intentionally re-reads and re-validates all 6 JSON files from disk on every health/data check (bypasses warm object cache).",
+        "result": "PASS"
+      },
+      {
+        "endpoint": "/api/v1/company",
+        "coldOrFirstMs": 6.09,
+        "minMs": 3.72,
+        "medianMs": 4.88,
+        "p95Ms": 6.61,
+        "maxMs": 6.61,
+        "avgMs": 5.1,
+        "warmAvgMs": 5.03,
+        "result": "PASS"
+      },
+      {
+        "endpoint": "/api/v1/financial/overview",
+        "coldOrFirstMs": 5.42,
+        "minMs": 3.06,
+        "medianMs": 4.54,
+        "p95Ms": 15.13,
+        "maxMs": 15.13,
+        "avgMs": 5.19,
+        "warmAvgMs": 5.18,
+        "result": "PASS"
+      },
+      {
+        "endpoint": "/api/v1/risk/assessment",
+        "coldOrFirstMs": 4.07,
+        "minMs": 4.07,
+        "medianMs": 5.21,
+        "p95Ms": 6.94,
+        "maxMs": 6.94,
+        "avgMs": 5.53,
+        "warmAvgMs": 5.64,
+        "payloadBytes": 37219,
+        "result": "PASS"
+      },
+      {
+        "endpoint": "/api/v1/filings?limit=20",
+        "coldOrFirstMs": 7.27,
+        "minMs": 4.04,
+        "medianMs": 5.41,
+        "p95Ms": 7.27,
+        "maxMs": 7.27,
+        "avgMs": 5.41,
+        "warmAvgMs": 5.27,
+        "result": "PASS"
+      },
+      {
+        "endpoint": "/api/v1/evidence?limit=100",
+        "coldOrFirstMs": 3.99,
+        "minMs": 3.86,
+        "medianMs": 4.69,
+        "p95Ms": 6.48,
+        "maxMs": 6.48,
+        "avgMs": 4.84,
+        "warmAvgMs": 4.9,
+        "result": "PASS"
+      },
+      {
+        "endpoint": "/api/v1/report",
+        "coldOrFirstMs": 8.85,
+        "minMs": 7.5,
+        "medianMs": 8.85,
+        "p95Ms": 13.73,
+        "maxMs": 13.73,
+        "avgMs": 9.44,
+        "warmAvgMs": 9.48,
+        "payloadBytes": 129552,
+        "result": "PASS"
+      }
+    ]
+  },
+  "cacheInvalidationTest": {
+    "testName": "Disk cache invalidation on modified mtimeMs/size",
+    "testObjective": "Verify DataAccessService reloads regenerated artifacts without server restart.",
+    "expectedBehavior": "Modified file triggers automatic reload; unchanged file serves from memory cache.",
+    "actualBehavior": "Source audit confirms stat()-based mtimeMs + size validation before cache hit, and invalidateCache() method exists. Live file-mutation test NOT executed under M7 change-freeze policy.",
+    "result": "NOT TESTED",
+    "evidence": "Read-only inspection of src/services/api/dataAccessService.ts lines 141-190.",
+    "timestamp": "2027-01-01T05:48:00.000Z",
+    "limitations": "Did not modify any processed JSON artifact to test live cache invalidation during freeze."
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "metadata": {
+    "reportName": "CorpFile M7 End-to-End Browser & Chart Validation Report",
+    "milestone": "M7",
+    "timestamp": "2027-01-01T05:56:00.000Z",
+    "frontendUrl": "http://localhost:5173",
+    "apiProxyTarget": "http://127.0.0.1:3001/api/v1",
+    "desktopViewport": "1440x900",
+    "mobileViewport": "390x844",
+    "verifiedScreenshot": "C:/Users/Sreehitha/.gemini/antigravity/brain/dcc9ab75-f342-4583-9a12-399a26237ae5/browser_evidence/461511d4-86b3-426e-94f3-e4efd595a18c/final_step_55.png",
+    "overallAssessment": "READY WITH DOCUMENTED LIMITATIONS"
+  },
+  "tests": [
+    {
+      "testName": "Overview page & hero summary (Dark theme, 1440x900)",
+      "testObjective": "Verify company identity, risk gauge, 6 KPI cards, side-by-side Revenue & Profit charts, risk snapshot bars, and expandable strengths/concerns.",
+      "expectedBehavior": "Tarangini Packaging Private Limited visible; 45/100 Moderate gauge; 3x2 KPI grid; broken 2020-21 gap; CF-011 markers; zero internal chart scrollbars.",
+      "actualBehavior": "All elements rendered cleanly: ₹1,124.60 L, ₹102.30 L, 9.10%, +12521.77% (CF-011 Caveat), 45/100, Moderate Reliability; charts fit containers with zero internal horizontal scrollbars; Key Strengths (4) and Key Concerns (4) expanded/collapsed cleanly.",
+      "result": "PASS",
+      "evidence": "Live browser verification + host-verified screenshot final_step_55.png.",
+      "timestamp": "2027-01-01T05:52:00.000Z",
+      "limitations": "Intermediate per-page screenshots are not persisted outside browser sandbox; only final_step_55.png is retained by host."
+    },
+    {
+      "testName": "Financial Performance Charts A–E & FY drilldown",
+      "testObjective": "Verify Charts A (Revenue), B (Profit/Loss), C (YoY Growth capped), D (Margin), E (Dual-panel comparison), tooltips, and missing-year click drilldown.",
+      "expectedBehavior": "All 5 charts display accurate units, legends, missing 2020-21 gaps, CF-011 amber markers, Chart C CAPPED badge, tooltip on hover, and non-zero missing detail for 2020-21.",
+      "actualBehavior": "Charts A–E rendered cleanly; Charts C & D aligned side-by-side (y=437.77) with zero internal horizontal scrollbars; Chart A FY 2023-24 hover tooltip displayed S1239, ₹8.91 L, CF-011; clicking FY 2020-21 showed 'Not comparable / Missing' (never zero); clicking FY 2024-25 loaded '+12521.77%', 'Growth', 'Profit Increased', 'Moderate Margin'.",
+      "result": "PASS",
+      "evidence": "Live browser verification across /#/financial.",
+      "timestamp": "2027-01-01T05:52:45.000Z",
+      "limitations": "Chart `isRecovery` marker on FY 2017-18 is hardcoded rather than driven from M2 lossRecoveryEvents (logged as M7-ISS-003). Dataset-specific copy in chart labels logged as M7-ISS-004."
+    },
+    {
+      "testName": "Risk Assessment page & category visualizations",
+      "testObjective": "Verify overall gauge, side-by-side horizontal risk bar chart and donut chart, 6 category cards with accordions, and distress warning table.",
+      "expectedBehavior": "6 categories displayed on 0-100 ordinal scale, donut shows 6 Categories (Moderate: 6), accordions expand full M3 details, RI-001..RI-004 visible.",
+      "actualBehavior": "All components rendered accurately. Expanding Profitability displayed scope, 24 Evidence IDs, FY 2020-21 gap note, and CF-011 caveat. RI-001..RI-004 table rendered.",
+      "result": "PASS",
+      "evidence": "Live browser verification across /#/risk.",
+      "timestamp": "2027-01-01T05:53:10.000Z",
+      "limitations": "None."
+    },
+    {
+      "testName": "Filings Explorer search, filters, pagination, and error state",
+      "testObjective": "Verify 18 canonical records, FY 2021-22 revision separation, pagination, detail panel, and unmatched filing ID error state.",
+      "expectedBehavior": "18 records total; FY 2021-22 shows S1166 Superseded and S1171 Revised Primary; pagination works; S9999 returns safe 404 UI error.",
+      "actualBehavior": "Showing 1–10 of 18, page 2 showed 11–18 of 18; FY 2021-22 returned S1166 (₹402.90 L / ₹31.50 L, Superseded) and S1171 (₹412.90 L / ₹29.80 L, Revised Primary); S1171 detail preserved original date and raw source index 13; S9999 displayed 'API Error (FILING_NOT_FOUND)'; Clear filters restored 18 records.",
+      "result": "PASS",
+      "evidence": "Live browser verification across /#/filings.",
+      "timestamp": "2027-01-01T05:53:35.000Z",
+      "limitations": "None."
+    },
+    {
+      "testName": "Evidence Explorer role/origin semantics & table layout",
+      "testObjective": "Verify 29 evidence refs, quality_flagged filter returns EVD-020..022, source_reported vs derived_from_m2 distinction, and clean 1440px table layout.",
+      "expectedBehavior": "EVD-020/021 marked Source Reported; EVD-022 marked Derived From M2 (Reported Value '—', Derived Value '8.64 percent'); zero clipping.",
+      "actualBehavior": "Filtering quality_flagged showed exactly 3 items (EVD-020, EVD-021, EVD-022 for S1239) with exact role/origin distinctions. Table width 1055px inside 1161px main with zero clipping.",
+      "result": "PASS",
+      "evidence": "Live browser verification across /#/evidence.",
+      "timestamp": "2027-01-01T05:54:00.000Z",
+      "limitations": "None."
+    },
+    {
+      "testName": "Company Intelligence Report embedded visuals & expandable content",
+      "testObjective": "Verify 10 report sections, embedded charts in Sections 1/6/9, and full M4 contentItems inside expandable disclosure.",
+      "expectedBehavior": "10 nav sections; Section 6 shows risk bar + donut; Section 9 shows Role (21/5/3) & Origin (20/8/1) donuts; Section 1 expands all 11 original M4 items.",
+      "actualBehavior": "All 10 sections present; Section 6 & 9 embedded charts matched API counts verbatim; expanding Section 1 revealed all 11 full M4 contentItems.",
+      "result": "PASS",
+      "evidence": "Live browser verification across /#/report.",
+      "timestamp": "2027-01-01T05:54:20.000Z",
+      "limitations": "None."
+    },
+    {
+      "testName": "System Health page",
+      "testObjective": "Verify API online status, M1–M4 milestone health, and 6-row source dataset validation matrix.",
+      "expectedBehavior": "API Online (1.0.0-m5), M1–M4 Healthy/OK, 6 sources Yes/Yes/Valid.",
+      "actualBehavior": "All health checks matched expected values. Note: 5 KPI cards sit in a 3-column grid (3+2 layout on desktop), logged as M7-ISS-007. M1/M2 show '—' for Last Generated timestamp (M7-ISS-008).",
+      "result": "PASS",
+      "evidence": "Live browser verification across /#/health.",
+      "timestamp": "2027-01-01T05:54:35.000Z",
+      "limitations": "Minor cosmetic 3+2 grid imbalance (M7-ISS-007)."
+    },
+    {
+      "testName": "Dark / Light theme toggle & reload persistence",
+      "testObjective": "Verify full dual-theme switching across sidebar, header, cards, badges, and SVG charts plus localStorage persistence on reload.",
+      "expectedBehavior": "Toggling switches data-theme='light' with readable contrast; reload retains light theme; toggling restores dark.",
+      "actualBehavior": "Confirmed across Overview and Financial Performance; page.reload() preserved data-theme='light' (localStorage key corpfile-theme); restored to dark theme.",
+      "result": "PASS",
+      "evidence": "Live browser toggle + reload test.",
+      "timestamp": "2027-01-01T05:54:50.000Z",
+      "limitations": "None."
+    },
+    {
+      "testName": "Responsive mobile viewport (390x844)",
+      "testObjective": "Verify usable mobile layout, hamburger menu, card stacking, and page-level overflow at 390px width.",
+      "expectedBehavior": "Single-column cards, accessible mobile menu, zero page horizontal overflow, readable header.",
+      "actualBehavior": "Mobile hamburger button visible, cards stacked cleanly, html/body/main width=375px (zero page overflow), wide charts scroll inside contained wrapper. Minor visual issue: top header wraps 'CORPFILE INTELLIGENCE · FY 2016-17 TO FY 2024-25' into a narrow vertical column and truncates company name to 'TARAN...' (logged as M7-ISS-010).",
+      "result": "PASS",
+      "evidence": "Live browser resize test at 390x844.",
+      "timestamp": "2027-01-01T05:55:00.000Z",
+      "limitations": "Header wrapping/truncation at 390px width logged as Low polish issue M7-ISS-010."
+    },
+    {
+      "testName": "Browser console & network integrity",
+      "testObjective": "Confirm zero unexpected runtime errors or failed network requests during full navigation.",
+      "expectedBehavior": "Zero console errors; zero unexpected HTTP 4xx/5xx responses.",
+      "actualBehavior": "Zero console errors. Only intentional HTTP 404 observed during S9999 negative search test.",
+      "result": "PASS",
+      "evidence": "Browser session console/network monitoring across all 7 modules.",
+      "timestamp": "2027-01-01T05:55:10.000Z",
+      "limitations": "None."
+    },
+    {
+      "testName": "Live frontend backend-outage error state (3001 down)",
+      "testObjective": "Verify user-facing error banner when M5 API server is stopped in a live browser.",
+      "expectedBehavior": "Displays clear NETWORK_UNAVAILABLE error state with retry button and zero fabricated data.",
+      "actualBehavior": "Not executed live because host port 3001 was already running a pre-existing user server process; stopping it would violate non-interference policy.",
+      "result": "NOT TESTED",
+      "evidence": "Covered via unit/integration test in src/tests/frontend.test.tsx ('apiClient handles network failures and HTTP errors without fabricating data').",
+      "timestamp": "2027-01-01T05:55:10.000Z",
+      "limitations": "Live outage simulation skipped to avoid killing pre-existing user process on port 3001."
+    },
+    {
+      "testName": "Frontend chart non-recalculation check (source audit)",
+      "testObjective": "Confirm charts visualize backend-provided values rather than recalculating financial metrics or risk scores.",
+      "expectedBehavior": "No growth/margin/risk formulas in frontend code.",
+      "actualBehavior": "Verified src/frontend/components/charts/chartUtils.ts extracts revenueGrowth, netProfitMarginPercent, risk classifications, and evidence role/origin counts verbatim from M5 API payloads.",
+      "result": "PASS",
+      "evidence": "Read-only audit of chartUtils.ts, OverviewPage.tsx, FinancialPerformancePage.tsx, RiskAssessmentPage.tsx.",
+      "timestamp": "2027-01-01T05:48:30.000Z",
+      "limitations": "Only presentation formatting (toFixed, visual ±500% height cap with exact label preserved) and hardcoded isRecovery year label (M7-ISS-003)."
+    }
+  ]
+}

@@ -7,7 +7,12 @@ export const OPENAPI_SPEC = {
     description:
       'Read-only API exposing approved M1–M4 corporate filing intelligence outputs for CorpFile. Zero independent financial metric or risk-score recalculation.',
   },
-  servers: [{ url: 'http://127.0.0.1:3001', description: 'Local development server' }],
+  servers: [
+    {
+      url: '/',
+      description: 'Current API host (relative; resolves to local dev or deployed backend host)',
+    },
+  ],
   components: {
     schemas: {
       ErrorEnvelope: {

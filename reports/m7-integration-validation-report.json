@@ -1,0 +1,198 @@
+{
+  "metadata": {
+    "reportName": "CorpFile M7 Integration Validation Report",
+    "milestone": "M7",
+    "mode": "READ_ONLY_VALIDATION",
+    "timestamp": "2027-01-01T05:56:00.000Z",
+    "gitState": {
+      "branch": "main",
+      "tracking": "origin/main",
+      "commitHash": "7ef329417dfd6ee9f623a0f077d6a58654a04657",
+      "commitDate": "2027-01-01T11:16:22+05:30",
+      "commitMessage": "feat: enhance visual-first financial dashboard",
+      "initialWorkingTreeClean": true
+    },
+    "overallAssessment": "READY WITH DOCUMENTED LIMITATIONS",
+    "approvedByUser": false
+  },
+  "baselineHashVerification": [
+    {
+      "artifact": "src/data/processed/normalized-filings.json",
+      "expectedSha256": "7CECF2AD3A47B5350F32562B4E186E993E6337CA583662297CF6CD173F1BEA22",
+      "actualSha256": "7CECF2AD3A47B5350F32562B4E186E993E6337CA583662297CF6CD173F1BEA22",
+      "result": "PASS"
+    },
+    {
+      "artifact": "src/data/processed/financial-summary.json",
+      "expectedSha256": "D5E4750436605CABAB405EA63E4BD8999CAE82A1AC7693257B59B6A619F29E3F",
+      "actualSha256": "D5E4750436605CABAB405EA63E4BD8999CAE82A1AC7693257B59B6A619F29E3F",
+      "result": "PASS"
+    },
+    {
+      "artifact": "reports/data-quality-report.json",
+      "expectedSha256": "7FBF4931A72D0C7380A1A41A38822371024D414A5C41E929FC09410F2DB014A3",
+      "actualSha256": "7FBF4931A72D0C7380A1A41A38822371024D414A5C41E929FC09410F2DB014A3",
+      "result": "PASS"
+    },
+    {
+      "artifact": "src/data/processed/financial-intelligence.json",
+      "expectedSha256": "9479E36D247627583C6BC4B310274E676EFDCA77E6746B5375AA29D71E1BFA7A",
+      "actualSha256": "9479E36D247627583C6BC4B310274E676EFDCA77E6746B5375AA29D71E1BFA7A",
+      "result": "PASS"
+    },
+    {
+      "artifact": "src/data/processed/financial-risk-assessment.json",
+      "expectedSha256": "DC105BAE92B013031D0BB001A8C6C61ADD5EB5B52CAEE196A8812E24351B64BE",
+      "actualSha256": "DC105BAE92B013031D0BB001A8C6C61ADD5EB5B52CAEE196A8812E24351B64BE",
+      "result": "PASS"
+    },
+    {
+      "artifact": "src/data/processed/company-intelligence-report.json",
+      "expectedSha256": "FB6DEA468C352B784CC127C61019C315D6395EA61CB5B7E90636A1E29826761C",
+      "actualSha256": "FB6DEA468C352B784CC127C61019C315D6395EA61CB5B7E90636A1E29826761C",
+      "result": "PASS"
+    }
+  ],
+  "tests": [
+    {
+      "testName": "Initial Git integrity check",
+      "testObjective": "Confirm clean working tree on main matching origin/main before running validation.",
+      "expectedBehavior": "Clean working tree on committed baseline with zero unstaged or untracked files.",
+      "actualBehavior": "On branch main tracking origin/main at commit 7ef329417dfd6ee9f623a0f077d6a58654a04657 ('feat: enhance visual-first financial dashboard'), clean tree. (Earlier pause caught uncommitted M6 files, which the user subsequently committed and pushed before resuming M7.)",
+      "result": "PASS",
+      "evidence": "git status --short --branch -> '## main...origin/main'",
+      "timestamp": "2027-01-01T05:47:30.000Z",
+      "limitations": "None."
+    },
+    {
+      "testName": "Regression suite (npm test)",
+      "testObjective": "Execute all existing Vitest unit and integration tests without modifying any file.",
+      "expectedBehavior": "All test files and test cases pass with exit code 0.",
+      "actualBehavior": "11/11 test files passed, 82/82 tests passed in 5.36s (exit code 0).",
+      "result": "PASS",
+      "evidence": "currencyUtils(9), dateUtils(7), deduplication(4), validation(10), integration(1), financialIntelligence(15), financialRisk(9), companyAssessment(1), companyIntelligence(6), api(9), frontend(11).",
+      "timestamp": "2027-01-01T05:47:57.000Z",
+      "limitations": "Uses synthetic 19-record dataset."
+    },
+    {
+      "testName": "TypeScript static typecheck (npm run typecheck)",
+      "testObjective": "Verify strict TypeScript compilation across pipeline, API, frontend, and tests.",
+      "expectedBehavior": "tsc --noEmit exits with 0 errors.",
+      "actualBehavior": "tsc --noEmit completed cleanly with 0 errors (exit code 0).",
+      "result": "PASS",
+      "evidence": "Command exit code 0.",
+      "timestamp": "2027-01-01T05:48:05.000Z",
+      "limitations": "None."
+    },
+    {
+      "testName": "Production frontend bundle build (npm run build)",
+      "testObjective": "Verify Vite production build succeeds cleanly into gitignored dist/.",
+      "expectedBehavior": "Build succeeds with zero errors.",
+      "actualBehavior": "Built 60 modules in 2.23s: dist/index.html (0.85 kB), dist/assets/index-BNwAyK2f.css (19.39 kB), dist/assets/index-CUr0wMS4.js (305.10 kB).",
+      "result": "PASS",
+      "evidence": "Command exit code 0; dist/ is gitignored in .gitignore.",
+      "timestamp": "2027-01-01T05:48:18.000Z",
+      "limitations": "Static bundle requires external M5 API host or serverless rewrite in production (see M7-ISS-001)."
+    },
+    {
+      "testName": "M1–M4 pipeline regeneration scripts safety check",
+      "testObjective": "Determine whether npm run process/analyze/assess/report overwrite approved baseline artifacts.",
+      "expectedBehavior": "Avoid executing overwriting scripts under M7 change-freeze policy.",
+      "actualBehavior": "Read-only inspection of scripts/processFilings.ts, analyzeFinances.ts, assessRisk.ts, and generateReport.ts confirmed all four overwrite approved JSON artifacts directly via writeFile(). None were executed.",
+      "result": "NOT TESTED",
+      "evidence": "scripts/*.ts write directly to src/data/processed/*.json and reports/data-quality-report.json.",
+      "timestamp": "2027-01-01T05:47:32.000Z",
+      "limitations": "Re-execution skipped intentionally to preserve M1–M4 baseline artifacts (see M7-ISS-009). SHA-256 hash parity and read-only cross-layer checks executed instead."
+    },
+    {
+      "testName": "M5 API route contract & validation coverage",
+      "testObjective": "Verify all 16 OpenAPI endpoints plus /api/docs, /api/docs/openapi.json, error envelopes, headers, pagination, filtering, methods, and CORS.",
+      "expectedBehavior": "Correct HTTP statuses, Content-Type headers, standardized {success,data/error,metadata} envelopes, 405 for write methods, 400 for invalid queries/params, 404 for unknown resources, 200 for valid GET/HEAD.",
+      "actualBehavior": "All 16 API endpoints, /api/docs (HTML 200), /api/docs/openapi.json (JSON 200), HEAD (200), POST/PUT/DELETE/PATCH (405 METHOD_NOT_ALLOWED), limit=999 (400), recordType=invalid (400), 2022-25 (400), ../secret (400), URL >2048 chars (400), S9999/EVD-999/non-existent section/2010-11/unknown endpoint (404), and CORS allow/block headers verified. Temporary server run on 127.0.0.1:3099.",
+      "result": "PASS",
+      "evidence": "49 HTTP probe scenarios executed cleanly via scratch/m7-api-and-consistency.mjs. Minor findings logged as M7-ISS-005 (CORS/header hardening) and M7-ISS-006 (malformed percent-encoding returns 404 instead of 400).",
+      "timestamp": "2027-01-01T05:48:53.000Z",
+      "limitations": "Live malformed-file 503 corruption path was not triggered on disk under freeze (covered by M5 unit tests in src/tests/api.test.ts)."
+    },
+    {
+      "testName": "Malformed percent-encoded route parameter handling",
+      "testObjective": "Verify /api/v1/filings/%E0%A4%A returns a client error cleanly without crashing.",
+      "expectedBehavior": "Prefer HTTP 400 INVALID_PARAMETER; must not return 500 or crash server.",
+      "actualBehavior": "Returned HTTP 404 ENDPOINT_NOT_FOUND cleanly without crashing (matchRoute treats decodeURIComponent failure as non-match).",
+      "result": "PASS",
+      "evidence": "GET /api/v1/filings/%E0%A4%A -> 404 {success:false,error:{code:'ENDPOINT_NOT_FOUND'}}.",
+      "timestamp": "2027-01-01T05:48:52.000Z",
+      "limitations": "Status semantics logged as Low improvement M7-ISS-006."
+    },
+    {
+      "testName": "Cross-layer financial value parity (M1 -> M2 -> M3 -> M4 -> M5)",
+      "testObjective": "Verify exact revenue, profit, margin, and coverage parity across all 9 FYs (2016-17 through 2024-25).",
+      "expectedBehavior": "Exact numeric and null equality across M2 JSON and M5 API overview/metrics.",
+      "actualBehavior": "9/9 FYs matched identically for revenueLakhs, profitLakhs, and netProfitMarginPercent (including null for 2020-21).",
+      "result": "PASS",
+      "evidence": "yearlyMetricParity: 9/9 revenueMatch=true, profitMatch=true, marginMatch=true.",
+      "timestamp": "2027-01-01T05:48:53.000Z",
+      "limitations": "None."
+    },
+    {
+      "testName": "Special case: Missing FY 2020-21",
+      "testObjective": "Confirm FY 2020-21 is never treated as zero across M1–M6.",
+      "expectedBehavior": "Null/not_available/not_comparable across all layers; visible gap in charts.",
+      "actualBehavior": "Omitted from M1 summary; M2 isMissingPeriod=true with nulls; M5 /overview filingId=null and /metrics/2020-21 not_comparable/not_available; M6 charts break line and table detail shows 'Not comparable / Missing'.",
+      "result": "PASS",
+      "evidence": "API /api/v1/financial/metrics/2020-21 + M6 browser click test on FY 2020-21.",
+      "timestamp": "2027-01-01T05:53:00.000Z",
+      "limitations": "None."
+    },
+    {
+      "testName": "Special case: CF-011 (S1239, FY 2023-24)",
+      "testObjective": "Confirm declared values are retained verbatim and flagged quality_flagged (never silently corrected).",
+      "expectedBehavior": "8.91 L revenue, 0.77 L profit, 8.641975308641975% derived margin; EVD-020..022 quality_flagged with EVD-022 derived_from_m2.",
+      "actualBehavior": "Exact values preserved across M1, M2, M4, M5, and M6. EVD-020/021 are source_reported; EVD-022 has reportedValue=null and derivedValue=8.641975308641975.",
+      "result": "PASS",
+      "evidence": "M5 /api/v1/filings/S1239, /api/v1/evidence?evidenceRole=quality_flagged, M6 Evidence Explorer & Chart A tooltip.",
+      "timestamp": "2027-01-01T05:53:30.000Z",
+      "limitations": "None."
+    },
+    {
+      "testName": "Special case: Filing revisions S1171 vs S1166 (FY 2021-22)",
+      "testObjective": "Confirm S1171 is revised primary and S1166 is preserved as superseded (not double-counted).",
+      "expectedBehavior": "S1171 revision.status='revised_primary', isPrimaryForYear=true; S1166 revision.status='superseded_by_revision', isPrimaryForYear=false; M1 summary uses S1171 only.",
+      "actualBehavior": "Confirmed identically in M1 JSON, M5 /api/v1/filings, and M6 Filings Explorer.",
+      "result": "PASS",
+      "evidence": "normalized-filings.json + GET /api/v1/filings?financialYear=2021-22 (2 distinct rows).",
+      "timestamp": "2027-01-01T05:48:53.000Z",
+      "limitations": "None."
+    },
+    {
+      "testName": "Special case: CF-012 loan chronology anomaly",
+      "testObjective": "Confirm S1102/S1190 remains an unresolved Warning chronology anomaly without fraud allegations.",
+      "expectedBehavior": "category='chronology_anomaly', severity='Warning', affectsFinancialCalculations=false, neutral wording.",
+      "actualBehavior": "Confirmed verbatim in reports/data-quality-report.json.",
+      "result": "PASS",
+      "evidence": "CF-012 issue record: S1190 (2019-06-30) precedes S1102 (2020-01-20), flagged for source document review.",
+      "timestamp": "2027-01-01T05:48:53.000Z",
+      "limitations": "None."
+    },
+    {
+      "testName": "Special case: Extreme FY 2024-25 revenue growth (+12521.77%)",
+      "testObjective": "Confirm M2 preserves exact growth percentage with CF-011 baseline caveat across M2/M5/M6.",
+      "expectedBehavior": "12521.773288439952% preserved with calculationStatus='affected_by_data_quality_issue'; visual chart caps bar height without altering exact label.",
+      "actualBehavior": "Confirmed across M2 JSON, M5 /metrics/2024-25, M6 Overview KPI ('+12521.77%' + 'CF-011 Caveat'), and Financial Performance Chart C ('CAPPED' badge + '+12521.8%*').",
+      "result": "PASS",
+      "evidence": "M5 OBS-006 + M6 browser verification.",
+      "timestamp": "2027-01-01T05:53:00.000Z",
+      "limitations": "None."
+    },
+    {
+      "testName": "Risk score & health classification alignment (M3 -> M4 -> M5 -> M6)",
+      "testObjective": "Confirm identical overall risk, composite score, health classification, and 6 category scores across layers.",
+      "expectedBehavior": "moderate / 45.00 / mixed_with_concerns across 6 categories (weights sum to 1.00, contributions sum to 45.00).",
+      "actualBehavior": "Exact match: profitability(45*0.25=11.25), revenue_stability(45*0.20=9.00), performance_deterioration(45*0.15=6.75), financial_distress(45*0.15=6.75), data_reliability(45*0.15=6.75), reporting_disclosure(45*0.10=4.50). Total=45.00.",
+      "result": "PASS",
+      "evidence": "riskScoreAlignment check across M3, M4, M5 /company, M5 /risk/summary, M5 /risk/categories, and M6 UI.",
+      "timestamp": "2027-01-01T05:48:53.000Z",
+      "limitations": "All 6 categories are currently scored 45 on this synthetic dataset; multi-company scoring spread was not tested."
+    }
+  ]
+}

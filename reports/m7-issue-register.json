@@ -1,0 +1,194 @@
+{
+  "metadata": {
+    "reportName": "CorpFile M7 Issue Register",
+    "milestone": "M7",
+    "timestamp": "2027-01-01T07:28:00.000Z",
+    "changeFreezeStatus": "TARGETED_M7_FIXES_APPLIED_AND_REVIEWED",
+    "cloudDeploymentExecuted": false,
+    "summaryCounts": {
+      "bySeverity": {
+        "Critical": 0,
+        "High": 0,
+        "Medium": 2,
+        "Low": 7,
+        "Informational": 1,
+        "total": 10
+      },
+      "byStatus": {
+        "resolved": 2,
+        "resolved_and_source_reviewed": 3,
+        "deferred": 4,
+        "deferred_informational": 1,
+        "open_blocking": 0
+      }
+    },
+    "hostingLevelFollowUpConsiderations": [
+      "CSP (Content-Security-Policy) — not implemented in app code; configure at hosting/CDN/proxy layer in production.",
+      "HSTS (Strict-Transport-Security) — not implemented in app code; enforce at HTTPS reverse proxy/hosting layer.",
+      "Rate limiting — not implemented in app code; configure at edge/proxy/API gateway if public traffic scales."
+    ]
+  },
+  "issues": [
+    {
+      "issueId": "M7-ISS-001",
+      "severity": "Medium",
+      "category": "deployment_readiness",
+      "affectedTarget": "tsconfig.server.json; package.json; .gitignore; .env.example; render.yaml; docs/deployment.md",
+      "observedBehavior": "No Vercel or Render deployment manifests, SPA rewrite config, expanded backend env documentation, or pre-compiled JS backend start script existed.",
+      "expectedBehavior": "Clear deployment manifests and production start scripts documenting how Vercel (frontend) connects to Render (backend) via VITE_API_BASE_URL and CORS_ORIGIN.",
+      "recommendedCorrection": "Add standalone backend TypeScript compilation (`build:api` -> `dist-server/`, `start:api` -> `node dist-server/api/server.js`), Node `>=22.0.0` engine requirement, `render.yaml`, expanded `.env.example`, and `docs/deployment.md`. Omit unnecessary `vercel.json` because frontend uses hash-based routing.",
+      "filesRequiringModification": [
+        "tsconfig.server.json (new)",
+        "render.yaml (new)",
+        "docs/deployment.md (new)",
+        "package.json",
+        ".gitignore",
+        ".env.example"
+      ],
+      "status": "resolved",
+      "resolutionNote": "Resolved — Render deployment configuration (render.yaml), backend build/start scripts (build:api, start:api via tsconfig.server.json -> dist-server/), Node >=22.0.0 engine requirement, expanded .env.example, and docs/deployment.md implemented and locally validated. Cloud deployment has NOT yet happened."
+    },
+    {
+      "issueId": "M7-ISS-002",
+      "severity": "Medium",
+      "category": "deployment_configuration",
+      "affectedTarget": "src/api/config.ts; src/api/server.ts; src/api/middleware/cors.middleware.ts; src/tests/serverConfig.test.ts",
+      "observedBehavior": "server.ts defaulted HOST to '127.0.0.1' without Render override config, used unvalidated Number(process.env.PORT ?? 3001), and lacked strict URL/dot-segment validation on CORS_ORIGIN.",
+      "expectedBehavior": "Preserve 127.0.0.1:3001 local defaults, support Render HOST=0.0.0.0 and PORT validation (1..65535), and strictly validate/normalize CORS_ORIGIN entries including rejecting wildcards, non-HTTP(S) schemes, credentials, queries, fragments, non-root paths, and raw/encoded dot-segments.",
+      "recommendedCorrection": "Add src/api/config.ts with resolveHost, resolvePort, validateAndNormalizeOrigin (including pre-URL raw structural check), and parseCorsOrigins; add idempotent SIGTERM/SIGINT handlers in server.ts; add focused regression tests in src/tests/serverConfig.test.ts.",
+      "filesRequiringModification": [
+        "src/api/config.ts (new)",
+        "src/api/server.ts",
+        "src/api/middleware/cors.middleware.ts",
+        "src/tests/serverConfig.test.ts (new)"
+      ],
+      "status": "resolved",
+      "resolutionNote": "Resolved — production host (HOST=0.0.0.0 via render.yaml, 127.0.0.1 local default), validated PORT parsing, idempotent SIGTERM/SIGINT shutdown (POSIX callback not tested on Windows), and strict URL + raw dot-segment CORS_ORIGIN validation implemented and locally validated. Cloud deployment env vars must be configured when provisioning Render/Vercel."
+    },
+    {
+      "issueId": "M7-ISS-003",
+      "severity": "Low",
+      "category": "maintainability_portability",
+      "affectedTarget": "src/frontend/pages/OverviewPage.tsx; src/frontend/pages/FinancialPerformancePage.tsx; src/frontend/components/charts/ComparisonBarChart.tsx; src/frontend/pages/ReportPage.tsx",
+      "observedBehavior": "Chart RECOVERY badge is hardcoded as `label === '2017-18'` in four frontend files instead of deriving from M2 lossRecoveryEvents via the API.",
+      "expectedBehavior": "Recovery marker year(s) should be driven dynamically from the M5 API trends/lossRecoveryEvents payload for multi-company reuse.",
+      "recommendedCorrection": "Expose lossRecoveryEvents (or a derived recovery-years Set from API trends) and replace all four hardcoded '2017-18' checks.",
+      "filesRequiringModification": [
+        "src/frontend/pages/OverviewPage.tsx",
+        "src/frontend/pages/FinancialPerformancePage.tsx",
+        "src/frontend/components/charts/ComparisonBarChart.tsx",
+        "src/frontend/pages/ReportPage.tsx",
+        "src/frontend/components/charts/chartUtils.ts"
+      ],
+      "status": "deferred"
+    },
+    {
+      "issueId": "M7-ISS-004",
+      "severity": "Low",
+      "category": "maintainability_portability",
+      "affectedTarget": "src/frontend/pages/OverviewPage.tsx; src/frontend/pages/FinancialPerformancePage.tsx; src/frontend/components/TrendLineChart.tsx; src/frontend/components/charts/DivergingBarChart.tsx; src/frontend/pages/ReportPage.tsx",
+      "observedBehavior": "Several chart subtitles, legends, and DataQualityWarning callouts hardcode Tarangini-specific strings ('FY 2020-21', 'CF-011', '₹8.91 L', '₹0.77 L', '+12,521.77%*').",
+      "expectedBehavior": "Chart captions and warning banners should interpolate dynamic values/issue IDs from API responses (or use generic wording) when supporting additional companies.",
+      "recommendedCorrection": "Replace static Tarangini text references with dynamic API values from overview/trends.",
+      "filesRequiringModification": [
+        "src/frontend/pages/OverviewPage.tsx",
+        "src/frontend/pages/FinancialPerformancePage.tsx",
+        "src/frontend/components/TrendLineChart.tsx",
+        "src/frontend/components/charts/DivergingBarChart.tsx",
+        "src/frontend/pages/ReportPage.tsx"
+      ],
+      "status": "deferred"
+    },
+    {
+      "issueId": "M7-ISS-005",
+      "severity": "Low",
+      "category": "security_hardening",
+      "affectedTarget": "src/api/app.ts; src/api/middleware/cors.middleware.ts; src/api/docs/openapi.ts",
+      "observedBehavior": "/api/docs and /api/docs/openapi.json omitted X-Frame-Options: DENY; applyCorsHeaders emitted Allow-Methods/Headers/Max-Age for disallowed origins; OPENAPI_SPEC.servers hardcoded http://127.0.0.1:3001.",
+      "expectedBehavior": "Consistent X-Frame-Options: DENY across docs routes, disallowed origins omit all Allow-* and Max-Age CORS headers while keeping Vary: Origin, and OpenAPI server URL is environment-independent.",
+      "recommendedCorrection": "Add X-Frame-Options: DENY to /api/docs routes, restrict Allow-* CORS headers to approved origins or no-Origin requests, and use relative server url '/' in openapi.ts. Configure CSP, HSTS, and rate limiting at the hosting/proxy layer.",
+      "filesRequiringModification": [
+        "src/api/app.ts",
+        "src/api/middleware/cors.middleware.ts",
+        "src/api/docs/openapi.ts",
+        "src/tests/api.test.ts",
+        "src/tests/serverConfig.test.ts"
+      ],
+      "status": "resolved_and_source_reviewed",
+      "resolutionNote": "Resolved and source-reviewed — X-Frame-Options: DENY added to /api/docs and /api/docs/openapi.json, disallowed CORS origins omit Allow-Origin/Allow-Methods/Allow-Headers/Max-Age while preserving Vary: Origin, and OpenAPI server URL updated to relative '/'. Edge-level CSP, HSTS, and rate limiting are NOT implemented in app code and remain hosting-level follow-up considerations."
+    },
+    {
+      "issueId": "M7-ISS-006",
+      "severity": "Low",
+      "category": "api_error_semantics",
+      "affectedTarget": "src/api/routes/router.ts",
+      "observedBehavior": "Malformed percent-encoding in route parameters (e.g., GET /api/v1/filings/%E0%A4%A) returned HTTP 404 ENDPOINT_NOT_FOUND because matchRoute swallowed decodeURIComponent errors as non-matches.",
+      "expectedBehavior": "HTTP 400 INVALID_PARAMETER with a clear, safe error message while preserving valid route 200 and genuinely unknown route 404 behavior.",
+      "recommendedCorrection": "Throw ApiError(400, 'INVALID_PARAMETER', 'Malformed URL encoding in route parameter.') when decodeURIComponent fails in matchRoute.",
+      "filesRequiringModification": [
+        "src/api/routes/router.ts",
+        "src/tests/api.test.ts"
+      ],
+      "status": "resolved_and_source_reviewed",
+      "resolutionNote": "Resolved and source-reviewed — malformed route parameter percent-encoding now returns HTTP 400 INVALID_PARAMETER with a safe message; valid route matching and 404 unknown routes remain unchanged."
+    },
+    {
+      "issueId": "M7-ISS-007",
+      "severity": "Low",
+      "category": "ui_layout_polish",
+      "affectedTarget": "src/frontend/pages/SystemHealthPage.tsx",
+      "observedBehavior": "5 KPI cards (M5 API Status + M1–M4 Data Outputs) render inside the 3-column `.kpi-grid`, producing an unbalanced 3+2 row layout on desktop.",
+      "expectedBehavior": "Balanced single row (5 columns on wide screens) or 4-card milestone row below API status banner.",
+      "recommendedCorrection": "Use a dedicated 5-column responsive grid class or place M5 API Status in a top banner above a `.kpi-grid-4` for M1–M4.",
+      "filesRequiringModification": [
+        "src/frontend/pages/SystemHealthPage.tsx",
+        "src/frontend/styles/dashboard.css"
+      ],
+      "status": "deferred"
+    },
+    {
+      "issueId": "M7-ISS-008",
+      "severity": "Low",
+      "category": "observability_metadata",
+      "affectedTarget": "src/services/api/dataAccessService.ts (M1/M2 artifact schemas)",
+      "observedBehavior": "GET /api/v1/health/data returns lastGeneratedAt: null for M1 (normalizedFilings, financialSummary, qualityReport) and M2 (financialIntelligence) because those approved artifacts do not carry a generatedAt timestamp.",
+      "expectedBehavior": "Uniform observability timestamps (or file mtime fallback) if operators monitor artifact freshness.",
+      "recommendedCorrection": "Optionally expose filesystem mtime ISO string as lastModifiedAt inside health/data without altering M1/M2 artifact hashes.",
+      "filesRequiringModification": [
+        "src/services/api/dataAccessService.ts",
+        "src/api/types/api.types.ts"
+      ],
+      "status": "deferred"
+    },
+    {
+      "issueId": "M7-ISS-010",
+      "severity": "Low",
+      "category": "responsive_ui_polish",
+      "affectedTarget": "src/frontend/styles/dashboard.css",
+      "observedBehavior": "At 390x844 mobile viewport, the top header wrapped 'CORPFILE INTELLIGENCE · FY 2016-17 TO FY 2024-25' into a narrow vertical column beside the 'Live M5 API' and 'Light' badges, and truncated the company name to 'TARAN...'.",
+      "expectedBehavior": "Full readable company name, clean metadata wrapping, accessible theme toggle, zero overlap, and zero horizontal overflow across 390x844, 768x1024, and 1440x900.",
+      "recommendedCorrection": "Add responsive media rules in src/frontend/styles/dashboard.css at <=900px and <=640px stacking the mobile header into two clean rows.",
+      "filesRequiringModification": [
+        "src/frontend/styles/dashboard.css"
+      ],
+      "status": "resolved_and_source_reviewed",
+      "resolutionNote": "Resolved and source-reviewed — responsive CSS rules added in src/frontend/styles/dashboard.css; verified at 1440x900, 768x1024, and 390x844 with full readable company name, zero overlap, zero horizontal overflow, and zero console errors."
+    },
+    {
+      "issueId": "M7-ISS-009",
+      "severity": "Informational",
+      "category": "validation_limitation",
+      "affectedTarget": "scripts/processFilings.ts; scripts/analyzeFinances.ts; scripts/assessRisk.ts; scripts/generateReport.ts",
+      "observedBehavior": "All four M1–M4 CLI scripts overwrite approved JSON artifacts in place, so they could not be executed during M7 under the strict change-freeze policy.",
+      "expectedBehavior": "Optionally support an `--output-dir <path>` flag in future milestones so CI can run determinism/reproducibility checks without overwriting committed baselines.",
+      "recommendedCorrection": "Add optional output-directory override flags to scripts/*.ts in a future approved maintenance pass.",
+      "filesRequiringModification": [
+        "scripts/processFilings.ts",
+        "scripts/analyzeFinances.ts",
+        "scripts/assessRisk.ts",
+        "scripts/generateReport.ts"
+      ],
+      "status": "deferred_informational"
+    }
+  ]
+}

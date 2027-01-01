@@ -83,6 +83,7 @@ export function createCorpFileApp(options: CorpFileAppOptions = {}): {
         res.statusCode = 200;
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
         res.setHeader('X-Content-Type-Options', 'nosniff');
+        res.setHeader('X-Frame-Options', 'DENY');
         res.end(renderDocsHtml());
         return;
       }
@@ -90,6 +91,7 @@ export function createCorpFileApp(options: CorpFileAppOptions = {}): {
         res.statusCode = 200;
         res.setHeader('Content-Type', 'application/json; charset=utf-8');
         res.setHeader('X-Content-Type-Options', 'nosniff');
+        res.setHeader('X-Frame-Options', 'DENY');
         res.end(`${JSON.stringify(OPENAPI_SPEC, null, 2)}\n`);
         return;
       }

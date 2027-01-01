@@ -1,15 +1,38 @@
 import { createCorpFileApp } from './app.ts';
+import { resolveServerConfig } from './config.ts';
 
-const PORT = Number(process.env.PORT ?? 3001);
-const HOST = process.env.HOST ?? '127.0.0.1';
-const ALLOWED_ORIGINS = process.env.CORS_ORIGIN
-  ? process.env.CORS_ORIGIN.split(',').map((s) => s.trim()).filter(Boolean)
-  : undefined;
+function main(): void {
+  const { host, port, allowedOrigins } = resolveServerConfig(process.env);
+  const { server } = createCorpFileApp({ allowedOrigins });
 
-const { server } = createCorpFileApp({ allowedOrigins: ALLOWED_ORIGINS });
+  let shuttingDown = false;
+  const shutdown = (signal: NodeJS.Signals): void => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    console.log(`Received ${signal}; shutting down CorpFile API server cleanly...`);
+    server.close((err) => {
+      if (err) {
+        console.error('Error while closing HTTP server:', err);
+        process.exitCode = 1;
+      }
+    });
+  };
 
-server.listen(PORT, HOST, () => {
-  console.log(`CorpFile Company Intelligence API listening at http://${HOST}:${PORT}`);
-  console.log(`API docs: http://${HOST}:${PORT}/api/docs`);
-  console.log(`OpenAPI JSON: http://${HOST}:${PORT}/api/docs/openapi.json`);
-});
+  process.once('SIGTERM', () => shutdown('SIGTERM'));
+  process.once('SIGINT', () => shutdown('SIGINT'));
+
+  server.listen(port, host, () => {
+    console.log(`CorpFile Company Intelligence API listening at http://${host}:${port}`);
+    console.log(`API docs: http://${host}:${port}/api/docs`);
+    console.log(`OpenAPI JSON: http://${host}:${port}/api/docs/openapi.json`);
+  });
+}
+
+try {
+  main();
+} catch (error) {
+  console.error(
+    `CorpFile API failed to start: ${error instanceof Error ? error.message : String(error)}`,
+  );
+  process.exit(1);
+}
