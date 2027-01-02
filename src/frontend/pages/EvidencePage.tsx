@@ -1,26 +1,19 @@
 import { useState } from 'react';
-import { DataQualityWarning } from '../components/DataQualityWarning.tsx';
 import { ExpandableDetails } from '../components/ExpandableDetails.tsx';
+import { FilterPanel } from '../components/FilterPanel.tsx';
 import { PaginationControls } from '../components/PaginationControls.tsx';
 import { EmptyState, ErrorState, LoadingState } from '../components/StatePanels.tsx';
 import { StatusBadge } from '../components/StatusBadge.tsx';
 import { useApiResource } from '../hooks/useApiResource.ts';
-import { apiClient } from '../services/apiClient.ts';
-import type {
-  FilingEvidenceReference,
-  PaginatedResult,
-} from '../types/frontend.types.ts';
+import { apiClient } from '../services/client.ts';
+import type { FilingEvidenceReference, PaginatedResult } from '../types/frontend.types.ts';
 import {
   formatEvidenceRoleLabel,
   formatMetricNameLabel,
   formatValueOriginLabel,
   sanitizeBusinessText,
 } from '../utils/businessCopy.ts';
-import {
-  formatLabel,
-  getEvidenceRoleTone,
-  getOriginTone,
-} from '../utils/formatters.ts';
+import { formatLabel, getEvidenceRoleTone, getOriginTone } from '../utils/formatters.ts';
 
 interface EvidenceTableViewProps {
   data: PaginatedResult<FilingEvidenceReference>;
@@ -89,7 +82,7 @@ export function EvidenceTableView({
                   <td>{formatMetricNameLabel(ref.metricOrFieldName)}</td>
                   <td className="mono">
                     {ref.valueOrigin === 'source_reported' && ref.reportedValue !== null
-                      ? `${String(ref.reportedValue)} ${ref.unit ?? ''}`
+                      ? `${typeof ref.reportedValue === 'number' ? ref.reportedValue.toLocaleString('en-IN') : ref.reportedValue} ${ref.unit ?? ''}`
                       : '—'}
                   </td>
                   <td className="mono">
@@ -129,7 +122,7 @@ export function EvidenceTableView({
           const isMissing = ref.valueOrigin === 'missing';
           const displayValue =
             ref.valueOrigin === 'source_reported' && ref.reportedValue !== null
-              ? `${String(ref.reportedValue)} ${ref.unit ?? ''}`
+              ? `${typeof ref.reportedValue === 'number' ? ref.reportedValue.toLocaleString('en-IN') : ref.reportedValue} ${ref.unit ?? ''}`
               : ref.valueOrigin === 'derived_from_m2' && ref.derivedValue !== null
                 ? `${Number(ref.derivedValue).toFixed(2)} ${ref.unit ?? ''}`
                 : 'Not available';
@@ -197,10 +190,7 @@ export function EvidenceTableView({
       {selectedEvidence ? (
         <div className="detail-panel">
           <strong>Evidence Detail — {selectedEvidence.evidenceId}</strong>
-          <ExpandableDetails
-            label="View full source reference & explanation"
-            defaultExpanded
-          >
+          <ExpandableDetails label="View full source reference & explanation" defaultExpanded>
             <div className="detail-grid" style={{ marginTop: 0 }}>
               <div className="detail-kv">
                 <div className="k">Source Reference</div>
@@ -256,8 +246,7 @@ export function EvidencePage() {
           undefined,
         valueOrigin:
           (valueOrigin as 'source_reported' | 'derived_from_m2' | 'missing') || undefined,
-        isPrimaryRecord:
-          isPrimaryRecord === '' ? undefined : isPrimaryRecord === 'true',
+        isPrimaryRecord: isPrimaryRecord === '' ? undefined : isPrimaryRecord === 'true',
         page,
         limit: 12,
       }),
@@ -268,6 +257,10 @@ export function EvidencePage() {
     () => (selectedId ? apiClient.getEvidenceById(selectedId) : Promise.resolve(null)),
     [selectedId],
   );
+
+  const activeFilters = [financialYear, metric, evidenceRole, valueOrigin, isPrimaryRecord].filter(
+    Boolean,
+  ).length;
 
   const reset = () => {
     setFilingId('');
@@ -281,14 +274,10 @@ export function EvidencePage() {
 
   return (
     <>
-      <DataQualityWarning title="How to Read Supporting Evidence" tone="info">
-        <strong>Reported in filing</strong> values come directly from filed company statements.{' '}
-        <strong>Calculated from reported figures</strong> metrics (such as net profit margin) are
-        derived from those statements and kept separate from reported values.{' '}
-        <strong>Requires data verification</strong> records (such as{' '}
-        <span className="mono">S1239</span>) remain primary filings pending confirmation of the
-        reporting unit.
-      </DataQualityWarning>
+      <p className="page-note">
+        <strong>Reported</strong> figures come straight from a filing. <strong>Calculated</strong>{' '}
+        figures, such as profit margin, are worked out from them.
+      </p>
 
       <section className="card">
         <div className="filters-bar">
@@ -297,112 +286,116 @@ export function EvidencePage() {
             <input
               id="e-fid"
               type="text"
-              placeholder="e.g. S1239"
+              placeholder="Full ID, such as S1239"
+              maxLength={20}
               value={filingId}
               onChange={(e) => {
-                setFilingId(e.target.value);
+                // IDs are letters and digits, so drop anything the API would reject.
+                setFilingId(e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, ''));
                 setPage(1);
               }}
             />
           </div>
-          <div className="filter-field">
-            <label htmlFor="e-fy">Financial Year</label>
-            <select
-              id="e-fy"
-              value={financialYear}
-              onChange={(e) => {
-                setFinancialYear(e.target.value);
-                setPage(1);
-              }}
-            >
-              <option value="">All</option>
-              {[
-                '2016-17',
-                '2017-18',
-                '2018-19',
-                '2019-20',
-                '2020-21',
-                '2021-22',
-                '2022-23',
-                '2023-24',
-                '2024-25',
-              ].map((fy) => (
-                <option key={fy} value={fy}>
-                  {fy}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="filter-field">
-            <label htmlFor="e-metric">Metric</label>
-            <select
-              id="e-metric"
-              value={metric}
-              onChange={(e) => {
-                setMetric(e.target.value);
-                setPage(1);
-              }}
-            >
-              <option value="">All</option>
-              <option value="revenue">Revenue</option>
-              <option value="profit">Net profit</option>
-              <option value="netProfitMarginPercent">Net profit margin</option>
-              <option value="financial_year">Reporting year</option>
-              <option value="revision_status">Filing revision status</option>
-              <option value="filed">Filing date</option>
-            </select>
-          </div>
-          <div className="filter-field">
-            <label htmlFor="e-role">Verification Status</label>
-            <select
-              id="e-role"
-              value={evidenceRole}
-              onChange={(e) => {
-                setEvidenceRole(e.target.value);
-                setPage(1);
-              }}
-            >
-              <option value="">All</option>
-              <option value="supporting">Supporting record</option>
-              <option value="quality_flagged">Requires data verification</option>
-              <option value="contradicting">Conflicting record</option>
-              <option value="contextual">Background context</option>
-            </select>
-          </div>
-          <div className="filter-field">
-            <label htmlFor="e-origin">Source Type</label>
-            <select
-              id="e-origin"
-              value={valueOrigin}
-              onChange={(e) => {
-                setValueOrigin(e.target.value);
-                setPage(1);
-              }}
-            >
-              <option value="">All</option>
-              <option value="source_reported">Reported in filing</option>
-              <option value="derived_from_m2">Calculated from reported figures</option>
-              <option value="missing">Not available</option>
-            </select>
-          </div>
-          <div className="filter-field">
-            <label htmlFor="e-pri">Primary Status</label>
-            <select
-              id="e-pri"
-              value={isPrimaryRecord}
-              onChange={(e) => {
-                setIsPrimaryRecord(e.target.value);
-                setPage(1);
-              }}
-            >
-              <option value="">All</option>
-              <option value="true">Primary</option>
-              <option value="false">Superseded / context</option>
-            </select>
-          </div>
-          <button type="button" className="btn" onClick={reset}>
-            Clear filters
-          </button>
+          <FilterPanel activeCount={activeFilters}>
+            <div className="filter-field">
+              <label htmlFor="e-fy">Financial Year</label>
+              <select
+                id="e-fy"
+                value={financialYear}
+                onChange={(e) => {
+                  setFinancialYear(e.target.value);
+                  setPage(1);
+                }}
+              >
+                <option value="">All</option>
+                {[
+                  '2016-17',
+                  '2017-18',
+                  '2018-19',
+                  '2019-20',
+                  '2020-21',
+                  '2021-22',
+                  '2022-23',
+                  '2023-24',
+                  '2024-25',
+                ].map((fy) => (
+                  <option key={fy} value={fy}>
+                    {fy}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="filter-field">
+              <label htmlFor="e-metric">Metric</label>
+              <select
+                id="e-metric"
+                value={metric}
+                onChange={(e) => {
+                  setMetric(e.target.value);
+                  setPage(1);
+                }}
+              >
+                <option value="">All</option>
+                <option value="revenue">Revenue</option>
+                <option value="profit">Net profit</option>
+                <option value="netProfitMarginPercent">Net profit margin</option>
+                <option value="financial_year">Reporting year</option>
+                <option value="revision_status">Filing revision status</option>
+                <option value="filed">Filing date</option>
+              </select>
+            </div>
+            <div className="filter-field">
+              <label htmlFor="e-role">Verification Status</label>
+              <select
+                id="e-role"
+                value={evidenceRole}
+                onChange={(e) => {
+                  setEvidenceRole(e.target.value);
+                  setPage(1);
+                }}
+              >
+                <option value="">All</option>
+                <option value="supporting">Supporting record</option>
+                <option value="quality_flagged">Requires data verification</option>
+                <option value="contradicting">Conflicting record</option>
+                <option value="contextual">Background context</option>
+              </select>
+            </div>
+            <div className="filter-field">
+              <label htmlFor="e-origin">Source Type</label>
+              <select
+                id="e-origin"
+                value={valueOrigin}
+                onChange={(e) => {
+                  setValueOrigin(e.target.value);
+                  setPage(1);
+                }}
+              >
+                <option value="">All</option>
+                <option value="source_reported">Reported in filing</option>
+                <option value="derived_from_m2">Calculated from reported figures</option>
+                <option value="missing">Not available</option>
+              </select>
+            </div>
+            <div className="filter-field">
+              <label htmlFor="e-pri">Primary Status</label>
+              <select
+                id="e-pri"
+                value={isPrimaryRecord}
+                onChange={(e) => {
+                  setIsPrimaryRecord(e.target.value);
+                  setPage(1);
+                }}
+              >
+                <option value="">All</option>
+                <option value="true">Primary</option>
+                <option value="false">Superseded / context</option>
+              </select>
+            </div>
+            <button type="button" className="btn" onClick={reset}>
+              Clear filters
+            </button>
+          </FilterPanel>
         </div>
 
         {state.loading ? (

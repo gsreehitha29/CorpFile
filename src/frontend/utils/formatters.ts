@@ -23,9 +23,7 @@ export function formatMarginPercent(value: number | null | undefined): string {
 
 export function formatLabel(raw: string | null | undefined): string {
   if (!raw) return 'Unavailable';
-  return raw
-    .replace(/_/g, ' ')
-    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+  return raw.replace(/_/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase());
 }
 
 export interface ChartPoint {
@@ -35,6 +33,8 @@ export interface ChartPoint {
   hasWarning: boolean;
   filingId: string | null;
   note?: string;
+  /** Value under the unit that would fit the neighbouring years. Never replaces `value`. */
+  likelyValue?: number;
 }
 
 /**
@@ -64,13 +64,7 @@ export function splitIntoContiguousSegments(
   return segments;
 }
 
-export type BadgeTone =
-  | 'positive'
-  | 'negative'
-  | 'warning'
-  | 'neutral'
-  | 'info'
-  | 'missing';
+export type BadgeTone = 'positive' | 'negative' | 'warning' | 'neutral' | 'info' | 'missing';
 
 export function getRiskTone(level: string | null | undefined): BadgeTone {
   switch (level) {

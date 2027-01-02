@@ -4,84 +4,71 @@ import { ApplicationLayout } from './layouts/ApplicationLayout.tsx';
 import { EvidencePage } from './pages/EvidencePage.tsx';
 import { FilingsPage } from './pages/FilingsPage.tsx';
 import { FinancialPerformancePage } from './pages/FinancialPerformancePage.tsx';
+import { NotFoundPage } from './pages/NotFoundPage.tsx';
 import { OverviewPage } from './pages/OverviewPage.tsx';
 import { ReportPage } from './pages/ReportPage.tsx';
 import { RiskAssessmentPage } from './pages/RiskAssessmentPage.tsx';
 import { SystemHealthPage } from './pages/SystemHealthPage.tsx';
 import { TimelinePage } from './pages/TimelinePage.tsx';
-import { apiClient } from './services/apiClient.ts';
+import { apiClient } from './services/client.ts';
 import type { DashboardRoute } from './types/frontend.types.ts';
+import { parseHash, type Location } from './utils/router.ts';
 
-const VALID_ROUTES = new Set<DashboardRoute>([
-  'overview',
-  'financial',
-  'risk',
-  'timeline',
-  'filings',
-  'evidence',
-  'report',
-  'health',
-]);
-
-function readRouteFromHash(): DashboardRoute {
-  const raw = window.location.hash.replace(/^#\/?/, '').trim() as DashboardRoute;
-  return VALID_ROUTES.has(raw) ? raw : 'overview';
+function renderPage({ route, path, query }: Location) {
+  switch (route) {
+    case 'overview':
+      return <OverviewPage />;
+    case 'financial':
+      return <FinancialPerformancePage />;
+    case 'risk':
+      return <RiskAssessmentPage />;
+    case 'timeline':
+      return <TimelinePage />;
+    case 'filings':
+      return <FilingsPage key={query} initialSearch={query} />;
+    case 'evidence':
+      return <EvidencePage />;
+    case 'report':
+      return <ReportPage />;
+    case 'health':
+      return <SystemHealthPage />;
+    case null:
+      return <NotFoundPage path={path} />;
+  }
 }
 
 export function App() {
-  const [route, setRoute] = useState<DashboardRoute>(() => readRouteFromHash());
-  const [companyMeta, setCompanyMeta] = useState<{
-    companyName?: string;
-    reportingPeriod?: string;
-  }>({});
+  const [location, setLocation] = useState(() => parseHash(window.location.hash));
+  const [companyName, setCompanyName] = useState<string>();
 
   useEffect(() => {
-    const onHashChange = () => setRoute(readRouteFromHash());
+    const onHashChange = () => {
+      setLocation(parseHash(window.location.hash));
+      window.scrollTo(0, 0);
+    };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
   useEffect(() => {
-    let active = true;
-    apiClient
-      .getCompany()
-      .then((info) => {
-        if (active) {
-          setCompanyMeta({
-            companyName: info.companyName,
-            reportingPeriod: info.reportingPeriod,
-          });
-        }
-      })
-      .catch(() => {
-        // Error states are surfaced directly inside each module page.
-      });
-    return () => {
-      active = false;
-    };
+    apiClient.getCompany().then(
+      (info) => setCompanyName(info.companyName),
+      () => undefined, // Each page shows its own error.
+    );
   }, []);
 
   const navigate = (next: DashboardRoute) => {
-    setRoute(next);
     window.location.hash = `#/${next}`;
   };
 
   return (
     <ThemeProvider>
       <ApplicationLayout
-        activeRoute={route}
+        activeRoute={location.route}
         onNavigate={navigate}
-        companyName={companyMeta.companyName}
-        reportingPeriod={companyMeta.reportingPeriod}
+        companyName={companyName}
       >
-        {route === 'overview' ? <OverviewPage onNavigate={navigate} /> : null}
-        {route === 'financial' ? <FinancialPerformancePage /> : null}
-        {route === 'risk' ? <RiskAssessmentPage /> : null}
-        {route === 'timeline' ? <TimelinePage onNavigate={navigate} /> : null}
-        {route === 'filings' ? <FilingsPage /> : null}
-        {route === 'evidence' ? <EvidencePage /> : null}
-        {route === 'report' ? <ReportPage /> : null}
-        {route === 'health' ? <SystemHealthPage /> : null}
+        {renderPage(location)}
       </ApplicationLayout>
     </ThemeProvider>
   );

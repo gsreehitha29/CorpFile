@@ -1,124 +1,60 @@
 # CorpFile
 
-**Beyond Filings. Into Insights.**
+CorpFile turns a company's filings into a page a CA, lawyer or business owner can read in a minute: how the company is doing, what to check first, and the filing behind every figure.
 
-CorpFile is a deterministic corporate filing intelligence platform that transforms raw company filings into normalized financial records, trend and risk assessments, evidence-backed executive reports, a read-only REST API, a downloadable 11-page PDF report, and a responsive business dashboard.
+**Live app: https://corp-file.vercel.app**
 
-Company dataset: **Tarangini Packaging Private Limited** (synthetic corporate filing dataset).
+API: [health check](https://corpfile-api.onrender.com/api/v1/health) · [docs](https://corpfile-api.onrender.com/api/docs). The API sleeps when idle; the app keeps working while it wakes up.
 
----
+How AI was used: [ai-chats/README.md](ai-chats/README.md) · How it is built and why: [docs/architecture.md](docs/architecture.md)
 
-## Live Application
+![Overview on a laptop](docs/screenshots/overview-desktop.png)
 
-- **Production Frontend (Vercel):** https://corp-file-a9b3ps9ud-sreehitha5.vercel.app
-- **Backend Health Endpoint (Render):** https://corpfile-api.onrender.com/api/v1/health
+The data is the made-up company supplied with the assignment, Tarangini Packaging Private Limited.
 
-> **Note:** The URLs above point to the currently deployed production build. Local improvements made after commit `44b85ac` will appear on those URLs only after a new deployment is triggered.
+## What it found in the filings
 
----
-
-## Key Capabilities
-
-- **Normalized Financial Analysis:** Converts reported rupee, lakh, and crore values into comparable INR lakhs with Indian number formatting (e.g., `₹102.30 L`, `-₹3.10 L`, `₹0.00 L`), detects exact duplicates, and resolves revised filings (`S1171` active vs. `S1166` superseded).
-- **Missing-Year & Reliability-Aware Comparisons:** Keeps missing periods (`FY 2020-21`) explicitly blank rather than zero, breaks chart lines across reporting gaps, and marks unreliable year-on-year comparisons (`FY 2023-24` / `FY 2024-25`) as *Not reliably comparable* while preserving original reported figures.
-- **Qualitative Risk Assessment:** Evaluates six financial and reporting-reliability areas using qualitative ratings and evidence-backed explanations, summarizing overall risk as **Moderate** (clearly distinguished from a credit score or probability of default).
-- **Company History & Timeline:** Displays chronological corporate events extracted strictly from canonical filings (incorporation, director changes, share allotment, annual returns, loan registrations/repayments, and accounts filings), including neutral chronology notices where filing dates appear out of order.
-- **Unified Filing Search:** Case-insensitive, trimmed partial search across filing IDs, director names, lenders, and event types with 100-character input validation and friendly empty/error states.
-- **Executive Intelligence Report & 11-Page PDF Export:** Generates a deterministic, print-ready A4 PDF (`corpfile-tarangini-packaging-financial-report.pdf`) with 1 cover page, 10 report section pages, 29 traceable evidence records, and 10 assessment limitations using plain business language.
-
----
-
-## Screenshots
-
-*(Captured from the latest local build at `1440×900` desktop and `390×844` mobile viewports.)*
-
-### Overview
-![CorpFile Overview Desktop](docs/screenshots/overview-desktop.png)
-
-### Financial Performance
-![CorpFile Financial Performance](docs/screenshots/financial-performance-desktop.png)
-
-### Risk Assessment
-![CorpFile Risk Assessment](docs/screenshots/risk-assessment-desktop.png)
-
-### Company Timeline
-![CorpFile Company Timeline](docs/screenshots/company-timeline-desktop.png)
-
-### Filings Explorer
-![CorpFile Filings Explorer](docs/screenshots/filings-explorer-desktop.png)
-
-### Company Intelligence Report & PDF Export
-![CorpFile Company Intelligence Report](docs/screenshots/company-intelligence-report-desktop.png)
-
-### Responsive Mobile View (`390×844`)
-![CorpFile Overview Mobile](docs/screenshots/overview-mobile.png)
-
----
-
-## Dashboard Modules
-
-- **Overview (`#/overview`):** Headline financial position, key performance metrics, revenue and profit trend charts, qualitative risk snapshot, and plain-language data notices.
-- **Financial Performance (`#/financial`):** Revenue, net profit/loss, margin, and reliable year-on-year growth charts, aligned revenue-vs-profit comparison, and year-by-year summary cards/table.
-- **Risk Assessment (`#/risk`):** Overall financial risk rating, six qualitative category cards with full explanations, observable warning indicators (responsive table on desktop/tablet, stacked cards on mobile), and scope limitations.
-- **Company Timeline (`#/timeline`):** Filterable chronological timeline built from canonical filing records (`All events`, `Directors`, `Shareholders`, `Loans`, `Financial filings`, `Other corporate events`).
-- **Filings Explorer (`#/filings`):** Debounced unified search (max 100 characters), multi-facet filters, revised vs. superseded filing badges, and expandable filed records.
-- **Evidence Explorer (`#/evidence`):** Traceable references separating values *Reported in filing*, *Calculated from reported figures*, and *Not available*, plus verification status filters.
-- **Company Intelligence Report (`#/report`):** Interactive 10-section report with embedded charts, expandable detailed explanations, linked evidence references, and one-click PDF download.
-
-*(Internal API health endpoints `/api/v1/health` and `/api/v1/health/data` remain active for monitoring and deployment checks, while developer diagnostics are excluded from customer-facing navigation.)*
-
----
-
-## Technology Stack
-
-| Layer | Technology |
+| In the data | What CorpFile does |
 |---|---|
-| Frontend | React 19, TypeScript, Vite 6, custom CSS (dark & light themes) |
-| Backend API | Node.js built-in `node:http`, TypeScript (`tsc -p tsconfig.server.json`) |
-| PDF Generation | PDFKit (deterministic server-side A4 vector rendering) |
-| Data Pipeline | Deterministic TypeScript scripts (zero LLM calculations) |
-| Testing | Vitest (unit, API, PDF text-extraction, and SSR frontend tests) |
-| Hosting Targets | Vercel (frontend) & Render (backend API) |
+| FY 2023-24 says ₹8.91 **lakh** between years of ₹638 L and ₹1,124.60 L | Shows it as filed, and says it would be ₹891 L if the filing meant crores. Leaves it out of growth |
+| No accounts for FY 2020-21 | Leaves the year blank, never zero, and does not calculate growth across it |
+| A loan repaid (30 Jun 2019) before it was registered (20 Jan 2020) | Flags the date order as a question for the lender |
+| No annual return for 6 of 9 years | Warns that the shareholder count may be out of date |
+| FY 2021-22 accounts filed twice, the second marked "Revised" | Uses S1171 and keeps S1166 visible as replaced |
+| S1081 appears twice with different date formats | Removes the exact duplicate |
+| Amounts in rupees, lakhs and crores | Converts to lakhs and keeps the original beside it |
 
----
+## Pages
 
-## Architecture Overview
+- **Overview:** the headline, four key figures, what to check, charts and company facts.
+- **Financial Performance:** revenue, profit, growth and margin for each year.
+- **Risk Assessment:** six areas rated in words, with the reason and source filings. Not a credit score.
+- **Company Timeline:** every filing in date order.
+- **Filings Explorer:** search by ID, person, lender or type. Links such as `/#/filings?q=S1239` open one filing.
+- **Evidence Explorer:** the source of each figure, and whether it was reported or calculated.
+- **Company Intelligence Report:** ten sections, also as an 11-page PDF.
+
+| Phone | Filings |
+|---|---|
+| <img src="docs/screenshots/overview-mobile.png" alt="Overview on a phone" width="260"> | <img src="docs/screenshots/filings-explorer-desktop.png" alt="Filings Explorer" width="560"> |
+
+## How it works
 
 ```text
-Raw Filings JSON (public/data/filings.json)
-        │
-        ▼
-Deterministic Processing & Validation Pipeline (npm run process / analyze / assess / report)
-  ├── Normalized Filings & Financial Summary
-  ├── Data Quality Report
-  ├── Financial Intelligence Metrics & Trends
-  ├── Financial Risk Assessment
-  └── Company Intelligence Report
-        │
-        ▼
-Read-Only REST API (Node.js + TypeScript, /api/v1)
-  ├── Company, Financial, Risk, Filings, Evidence & Report endpoints
-  ├── Server-side 11-page PDF export (GET /api/v1/report/pdf)
-  └── Health & OpenAPI documentation endpoints (/api/docs)
-        │
-        ▼
-React Dashboard (Vite + TypeScript)
-  └── Visual-first charts, unified search, timeline, evidence explorer & PDF download
+public/data/filings.json
+        |   npm run process / analyze / assess / report
+        v
+src/data/processed/*.json          cleaned, checked, committed
+        |
+        v
+src/services/api/*                 one set of query services
+     |                     |
+Node API (Render)     bundled copy (browser)
+     |                     |
+     +---- React app ------+       API first; the copy if it is asleep for 2.5 s
 ```
 
----
-
-## Data Reliability & Evidence Traceability
-
-CorpFile never modifies source filing figures silently and never substitutes guesses for missing or questionable data:
-
-- **Missing reporting period (`FY 2020-21`):** Preserved as missing (`null`) rather than zero; consecutive trend lines break across the gap.
-- **Reporting-unit inconsistency (`S1239`, `FY 2023-24`):** Original declared values (`₹8.91 L` revenue, `₹0.77 L` profit) are retained without rescaling. Year-on-year growth against adjacent years is flagged *Not reliably comparable*.
-- **Revised filings (`FY 2021-22`):** Only the revised primary filing (`S1171`) is used in financial summaries; the superseded original (`S1166`) remains visible for auditability.
-- **Loan filing chronology (`S1190` / `S1102`):** Unexpected filing-date order is flagged neutrally as requiring clarification — filing dates may differ from actual transaction dates, and this is not presented as evidence of misconduct.
-- **Reported vs. calculated values:** Every figure in the Evidence Explorer and PDF distinguishes values reported directly in filings from calculated ratios such as net profit margin.
-
----
+React 19, TypeScript, Vite, a Node API with no framework, PDFKit and Vitest. No AI runs in the product: every figure comes from tested rules.
 
 ## Local Setup
 
@@ -152,6 +88,7 @@ npm run process   # Normalization, deduplication, revision resolution & validati
 npm run analyze   # Financial growth, margins, trends & anomaly flags
 npm run assess    # Risk assessment & company financial health
 npm run report    # Evidence-backed company intelligence report
+npm run report:pdf # Static PDF used when the API is asleep
 ```
 
 ### 4. Start Backend API (Terminal 1)

@@ -1,25 +1,20 @@
 import { DataQualityWarning } from '../components/DataQualityWarning.tsx';
 import { ExpandableDetails } from '../components/ExpandableDetails.tsx';
 import { KeyFindingsList } from '../components/KeyFindingsList.tsx';
-import { MetricCard } from '../components/MetricCard.tsx';
-import { RiskScoreDisplay } from '../components/RiskScoreDisplay.tsx';
 import { SectionCard } from '../components/SectionCard.tsx';
 import { ErrorState, LoadingState } from '../components/StatePanels.tsx';
 import { StatusBadge } from '../components/StatusBadge.tsx';
-import { DonutChart } from '../components/charts/DonutChart.tsx';
-import { HorizontalRiskBarChart } from '../components/charts/HorizontalRiskBarChart.tsx';
-import { extractRiskDistribution } from '../components/charts/chartUtils.ts';
+import { RiskRatingList } from '../components/RiskRatingList.tsx';
 import { useApiResource } from '../hooks/useApiResource.ts';
-import { apiClient } from '../services/apiClient.ts';
+import { apiClient } from '../services/client.ts';
 import type {
   FinancialRiskAssessmentOutput,
   RiskCategoriesPayload,
   RiskSummaryPayload,
 } from '../types/frontend.types.ts';
 import {
-  formatHealthLabel,
+  PLAIN_EXPLANATIONS,
   getRiskCategoryDisplayName,
-  getShortRiskReason,
   sanitizeBusinessText,
 } from '../utils/businessCopy.ts';
 import { formatLabel, getRiskTone } from '../utils/formatters.ts';
@@ -30,159 +25,38 @@ interface RiskAssessmentViewProps {
   assessment: FinancialRiskAssessmentOutput;
 }
 
-export function RiskAssessmentView({
-  summary,
-  categories,
-  assessment,
-}: RiskAssessmentViewProps) {
-  const distribution = extractRiskDistribution(categories.categories);
-
+export function RiskAssessmentView({ summary, categories, assessment }: RiskAssessmentViewProps) {
   return (
     <>
-      <section className="hero-card">
-        <div>
-          <div className="hero-eyebrow">Financial Risk Assessment</div>
-          <h2 className="hero-company">
-            Overall Financial Risk: {formatLabel(summary.overallRiskClassification)}
-          </h2>
-          <p className="hero-meta">
-            Company Financial Health:{' '}
-            <strong>{formatHealthLabel(summary.financialHealthClassification)}</strong>
-            {' · '}
-            This is a rules-based financial risk assessment derived from available historical
-            filings. It is not a credit score or probability of default.
-          </p>
-          <KeyFindingsList
-            items={summary.mainRiskObservations.slice(0, 3).map(sanitizeBusinessText)}
-          />
-          <ExpandableDetails label="View detailed explanation">
-            <p style={{ margin: '0 0 0.55rem' }}>{sanitizeBusinessText(summary.explanation)}</p>
-            <p style={{ margin: '0 0 0.55rem', color: 'var(--text-muted)' }}>
-              {sanitizeBusinessText(assessment.overallRiskAssessment.aggregationMethodology)}
-            </p>
-            <KeyFindingsList items={summary.mainRiskObservations.map(sanitizeBusinessText)} />
-          </ExpandableDetails>
-        </div>
-
-        <RiskScoreDisplay
-          classification={summary.overallRiskClassification}
-          caption="Overall Financial Risk"
+      <section className="card">
+        <h2 className="summary-headline">
+          Overall Financial Risk: {formatLabel(summary.overallRiskClassification)}
+        </h2>
+        <p className="summary-meta">
+          {PLAIN_EXPLANATIONS.riskMethodology} Not a credit score or a prediction of default.
+        </p>
+        <KeyFindingsList
+          items={summary.mainRiskObservations.slice(0, 3).map(sanitizeBusinessText)}
         />
       </section>
 
-      {/* Qualitative Risk Ratings & Distribution */}
-      <div className="grid-2">
-        <HorizontalRiskBarChart categories={categories.categories} />
-        <DonutChart
-          title="Risk Rating Distribution"
-          subtitle="Count of the six assessment areas by current qualitative rating."
-          centerLabel="Areas"
-          slices={distribution}
-        />
-      </div>
-
-      <div className="kpi-grid-4">
-        <MetricCard
-          label="Overall Financial Risk"
-          value={formatLabel(summary.overallRiskClassification)}
-          subtext="Rules-based historical summary"
-          badge={<StatusBadge label="Rating" tone={getRiskTone(summary.overallRiskClassification)} />}
-        />
-        <MetricCard
-          label="Assessment Basis"
-          value="6 Areas"
-          subtext="Performance & reporting reliability"
-        />
-        <MetricCard
-          label="Financial Health"
-          value={formatHealthLabel(summary.financialHealthClassification)}
-          subtext="Strengths weighed vs losses & gaps"
-          badge={
-            <StatusBadge
-              label="Health"
-              tone={getRiskTone(summary.financialHealthClassification)}
-            />
-          }
-        />
-        <MetricCard
-          label="Warning Indicators"
-          value={assessment.riskIndicators.length}
-          subtext="Observable historical signals"
-        />
-      </div>
-
-      {/* Six Qualitative Risk Category Cards (No fabricated or repetitive numeric category scores) */}
-      <div className="grid-2">
-        {categories.categories.map((cat) => (
-          <SectionCard
-            key={cat.category}
-            title={getRiskCategoryDisplayName(cat.category)}
-            right={
-              <StatusBadge
-                label={`Rating: ${formatLabel(cat.classification)}`}
-                tone={getRiskTone(cat.classification)}
-              />
-            }
-          >
-            <p style={{ margin: '0 0 0.65rem', fontSize: '0.88rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
-              <strong>Summary:</strong> {getShortRiskReason(cat.explanation, cat.category)}
-            </p>
-
-            {cat.supportingFilingIds.length > 0 ? (
-              <div className="pill-row" style={{ marginBottom: '0.5rem' }}>
-                <span style={{ fontSize: '0.73rem', color: 'var(--text-muted)', fontWeight: 600 }}>
-                  Source filings:
-                </span>
-                {cat.supportingFilingIds.slice(0, 6).map((fid) => (
-                  <span key={fid} className="badge badge-neutral mono">
-                    {fid}
-                  </span>
-                ))}
-                {cat.supportingFilingIds.length > 6 ? (
-                  <span className="badge badge-neutral">
-                    +{cat.supportingFilingIds.length - 6} more
-                  </span>
-                ) : null}
-              </div>
-            ) : null}
-
-            <ExpandableDetails label="View full explanation & evidence">
-              <p style={{ margin: '0 0 0.55rem' }}>{sanitizeBusinessText(cat.explanation)}</p>
-              <p style={{ margin: '0 0 0.55rem', color: 'var(--text-muted)' }}>
-                <strong>What this evaluates:</strong> {sanitizeBusinessText(cat.categoryDefinition)}
-              </p>
-              {cat.supportingFilingIds.length > 0 ? (
-                <div style={{ fontSize: '0.78rem', marginBottom: '0.45rem' }}>
-                  <strong>All referenced filings:</strong>{' '}
-                  <span className="mono">{cat.supportingFilingIds.join(', ')}</span>
-                </div>
-              ) : null}
-              {cat.limitations.length > 0 ? (
-                <KeyFindingsList items={cat.limitations.map(sanitizeBusinessText)} />
-              ) : null}
-            </ExpandableDetails>
-          </SectionCard>
-        ))}
-      </div>
+      <SectionCard title="Six areas and why">
+        <RiskRatingList categories={categories.categories} />
+      </SectionCard>
 
       <SectionCard
-        title="Observable Warning Indicators"
-        subtitle="Historical signals derived from reported revenue, profit, and margin filings. These do not predict insolvency or default."
-        right={<StatusBadge label="Historical Only" tone="info" />}
+        title="Warning signs"
+        subtitle="Patterns in past filings. They do not predict what happens next."
       >
-        <div className="table-scroll-hint" aria-hidden="true">
-          Scroll horizontally to view all columns →
-        </div>
-
         {/* Desktop & Tablet Table */}
         <div className="table-wrap desktop-only">
           <table>
             <thead>
               <tr>
-                <th>Indicator</th>
+                <th>Sign</th>
                 <th>Severity</th>
                 <th>Years</th>
-                <th>Supporting Evidence & Notice</th>
+                <th>Evidence</th>
               </tr>
             </thead>
             <tbody>
@@ -224,10 +98,7 @@ export function RiskAssessmentView({
                 <strong style={{ fontSize: '0.92rem', lineHeight: 1.35 }}>
                   {sanitizeBusinessText(ind.indicatorName)}
                 </strong>
-                <StatusBadge
-                  label={formatLabel(ind.severity)}
-                  tone={getRiskTone(ind.severity)}
-                />
+                <StatusBadge label={formatLabel(ind.severity)} tone={getRiskTone(ind.severity)} />
               </div>
               <div style={{ marginBottom: '0.45rem' }}>
                 <span
@@ -269,8 +140,8 @@ export function RiskAssessmentView({
         </div>
       </SectionCard>
 
-      <DataQualityWarning title="Assessment Scope Limitations" tone="info">
-        <ExpandableDetails label={`View all scope limitations (${summary.importantLimitations.length})`}>
+      <DataQualityWarning title="What this rating cannot tell you" tone="info">
+        <ExpandableDetails label={`Show all limits (${summary.importantLimitations.length})`}>
           <KeyFindingsList
             items={summary.importantLimitations.map((lim) => (
               <span>

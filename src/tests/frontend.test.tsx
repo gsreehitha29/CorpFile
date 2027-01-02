@@ -3,15 +3,12 @@ import type { AddressInfo } from 'node:net';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createCorpFileApp } from '../api/app.ts';
-import { ComparisonBarChart } from '../frontend/components/charts/ComparisonBarChart.tsx';
 import { DivergingBarChart } from '../frontend/components/charts/DivergingBarChart.tsx';
-import { DonutChart } from '../frontend/components/charts/DonutChart.tsx';
-import { HorizontalRiskBarChart } from '../frontend/components/charts/HorizontalRiskBarChart.tsx';
+import { RiskRatingList } from '../frontend/components/RiskRatingList.tsx';
 import {
-  extractEvidenceOriginDistribution,
-  extractEvidenceRoleDistribution,
+  countEvidenceByOrigin,
+  countEvidenceByRole,
   extractRevenueGrowthSeries,
-  extractRiskDistribution,
 } from '../frontend/components/charts/chartUtils.ts';
 import { ExpandableDetails } from '../frontend/components/ExpandableDetails.tsx';
 import { RiskScoreDisplay } from '../frontend/components/RiskScoreDisplay.tsx';
@@ -148,23 +145,23 @@ describe('CorpFile Frontend — customer-facing copy, charts, search, timeline, 
   });
 
   it('renders Overview in plain business language without misleading growth % or internal codes', async () => {
-    const [company, summary, overview, riskCategories, trends] = await Promise.all([
+    const [company, overview, riskCategories, trends, filings] = await Promise.all([
       client.getCompany(),
-      client.getCompanySummary(),
       client.getFinancialOverview(),
       client.getRiskCategories(),
       client.getFinancialTrends(),
+      client.getFilings({ limit: 100 }),
     ]);
     const html = renderToStaticMarkup(
       <OverviewView
         company={company}
-        summary={summary}
+        filings={filings.items}
         overview={overview}
         riskCategories={riskCategories}
         trends={trends}
       />,
     );
-    expect(html).toContain('Tarangini Packaging Private Limited');
+    expect(html).toContain('Profitable in the last 4 years with accounts');
     expect(html).toContain('Mixed financial performance');
     expect(html).toContain('Moderate');
     expect(html).toContain('Not reliably comparable');
@@ -192,6 +189,13 @@ describe('CorpFile Frontend — customer-facing copy, charts, search, timeline, 
     );
     expect(html).toContain('unexpected order');
     expect(html).toContain('Financial information for FY 2020-21 is unavailable');
+    // The reader sees the figure as filed and the unconfirmed alternative, in that order.
+    expect(html).toContain('It states ₹8.91 L of revenue');
+    expect(html).toContain('revenue would be ₹891.00 L');
+    expect(html).toContain('have not changed it');
+    expect(html).toContain('No annual return for 6 of 9 years');
+    expect(html).toContain('Meera Joshi, Farah Khan');
+    expect(html).toContain('href="#/filings?q=S1239"');
   });
 
   it('renders Financial Performance with missing gap, unreliable growth warning, and separate reported values', async () => {
@@ -220,7 +224,7 @@ describe('CorpFile Frontend — customer-facing copy, charts, search, timeline, 
     expect(html).not.toContain('CAPPED');
   });
 
-  it('renders Risk Assessment with overall 45/100 score and qualitative category cards (no repetitive 45)', async () => {
+  it('renders Risk Assessment with word ratings and no numeric score', async () => {
     const [summary, categories, assessment] = await Promise.all([
       client.getRiskSummary(),
       client.getRiskCategories(),
@@ -251,13 +255,12 @@ describe('CorpFile Frontend — customer-facing copy, charts, search, timeline, 
     expect(html).not.toContain('CF-011');
     expect(html).not.toMatch(/ordinal score/i);
     expect(html).not.toContain('unresolved financial issue(s)');
-    expect(html).toMatch(/some financial information requires further verification/i);
     expect(html).toContain('mobile-only mobile-card-list');
 
     const riskBarHtml = renderToStaticMarkup(
-      <HorizontalRiskBarChart categories={categories.categories} />,
+      <RiskRatingList categories={categories.categories} />,
     );
-    expect(riskBarHtml).toContain('Rating:');
+    expect(riskBarHtml).toContain('Moderate');
     expect(riskBarHtml).not.toContain('>45<');
     expect(riskBarHtml).not.toContain('45 / 100');
     // No misleading equal-length progress bars and no mid-word truncation
@@ -351,7 +354,8 @@ describe('CorpFile Frontend — customer-facing copy, charts, search, timeline, 
     );
     expect(collapsedHtml).toContain('Report Sections (10)');
     expect(collapsedHtml).toContain('Executive Summary');
-    expect(collapsedHtml).toContain('Verified Filing Report');
+    // Nobody has verified this report, so it must not say so.
+    expect(collapsedHtml).not.toContain('Verified Filing Report');
     expect(collapsedHtml).toContain('Download PDF');
     expect(collapsedHtml).toContain('data-testid="download-pdf-btn"');
     expect(collapsedHtml).toContain('aria-expanded="false"');
@@ -393,7 +397,6 @@ describe('CorpFile Frontend — customer-facing copy, charts, search, timeline, 
       <ThemeProvider initialTheme="dark">
         <TopHeader
           companyName="Tarangini Packaging Private Limited"
-          reportingPeriod="FY 2016-17 to FY 2024-25"
           onToggleMenu={() => undefined}
         />
       </ThemeProvider>,
@@ -431,10 +434,9 @@ describe('CorpFile Frontend — customer-facing copy, charts, search, timeline, 
   });
 
   it('excludes unreliable revenue growth percentages from chart bars and preserves PDF download contract', async () => {
-    const [overview, trends, categories, report] = await Promise.all([
+    const [overview, trends, report] = await Promise.all([
       client.getFinancialOverview(),
       client.getFinancialTrends(),
-      client.getRiskCategories(),
       client.getReport(),
     ]);
 
@@ -463,7 +465,6 @@ describe('CorpFile Frontend — customer-facing copy, charts, search, timeline, 
     const growthHtml = renderToStaticMarkup(
       <DivergingBarChart
         title="Revenue Growth"
-        unitLabel="Percent (%)"
         points={growthSeries.map((g) => ({
           label: g.label,
           value: g.value,
@@ -482,39 +483,23 @@ describe('CorpFile Frontend — customer-facing copy, charts, search, timeline, 
     expect(growthHtml).not.toContain('CF-011');
     expect(growthHtml).not.toContain('CAPPED');
 
-    const compHtml = renderToStaticMarkup(
-      <ComparisonBarChart overview={overview} recoveryYears={new Set(['2017-18'])} />,
-    );
-    expect(compHtml).toContain('Revenue vs. Net Profit — Revenue (INR Lakhs)');
-    expect(compHtml).toContain('Net Profit');
-    expect(compHtml).toContain('RECOVERY');
-    expect(compHtml).toContain('MISSING');
+    const total = (rows: { count: number }[]) => rows.reduce((sum, row) => sum + row.count, 0);
+    const byRole = countEvidenceByRole(report.evidenceReferences);
+    expect(total(byRole)).toBe(29);
+    expect(byRole.find((row) => row.label === 'Requires data verification')?.count).toBe(3);
 
-    const riskDist = extractRiskDistribution(categories.categories);
-    expect(riskDist.reduce((sum, s) => sum + s.count, 0)).toBe(6);
-
-    const roleDist = extractEvidenceRoleDistribution(report.evidenceReferences);
-    expect(roleDist.reduce((sum, s) => sum + s.count, 0)).toBe(29);
-    expect(roleDist.find((s) => s.label === 'Requires data verification')?.count).toBe(3);
-
-    const originDist = extractEvidenceOriginDistribution(report.evidenceReferences);
-    expect(originDist.reduce((sum, s) => sum + s.count, 0)).toBe(29);
-    expect(originDist.find((s) => s.label === 'Calculated from reported figures')?.count).toBe(8);
-
-    const donutHtml = renderToStaticMarkup(
-      <DonutChart title="Evidence Roles" centerLabel="Evidence" slices={roleDist} />,
-    );
-    expect(donutHtml).toContain('29');
-    expect(donutHtml).toContain('Requires data verification');
+    const byOrigin = countEvidenceByOrigin(report.evidenceReferences);
+    expect(total(byOrigin)).toBe(29);
+    expect(byOrigin.find((row) => row.label === 'Calculated from reported figures')?.count).toBe(8);
 
     const fpHtml = renderToStaticMarkup(
       <FinancialPerformanceView overview={overview} trends={trends} />,
     );
-    expect(fpHtml).toContain('Revenue Trend (INR Lakhs)');
-    expect(fpHtml).toContain('Net Profit &amp; Loss Trend (INR Lakhs)');
-    expect(fpHtml).toContain('Year-on-Year Revenue Growth (%)');
-    expect(fpHtml).toContain('Net Profit Margin Trend (%)');
-    expect(fpHtml).toContain('Revenue vs. Net Profit');
+
+    expect(fpHtml).toContain('Revenue (₹ lakh)');
+    expect(fpHtml).toContain('Net profit or loss (₹ lakh)');
+    expect(fpHtml).toContain('Revenue growth on the year before (%)');
+    expect(fpHtml).toContain('Net profit margin (%)');
 
     const riskSection = report.reportSections.find(
       (s) => s.sectionId === 'financial-risk-assessment',

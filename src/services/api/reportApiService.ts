@@ -1,8 +1,8 @@
 import { ApiError } from '../../api/middleware/error.middleware.ts';
-import type { DataAccessService } from './dataAccessService.ts';
+import type { CompanyDataSource } from './companyDataSource.ts';
 
 export class ReportApiService {
-  constructor(private readonly dataAccess: DataAccessService) {}
+  constructor(private readonly dataAccess: CompanyDataSource) {}
 
   public async getCompleteReport() {
     return this.dataAccess.getCompanyReport();

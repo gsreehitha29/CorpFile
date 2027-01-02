@@ -2,7 +2,7 @@
 
 > **Record type:** Conversation transcript (based on the messages visible in this ChatGPT conversation)
 >
-> **Purpose:** Academic project submission evidence. This record documents the discussion about exporting Antigravity agent conversations and publishing them through GitHub.
+> **Purpose:** This record documents the discussion about exporting Antigravity agent conversations and publishing them through GitHub.
 >
 > **Scope note:** This file records the visible conversation in this chat about conversation export. It is not an export of the separate Antigravity agent conversations, and it does not include messages that are not visible in this ChatGPT thread.
 

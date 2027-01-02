@@ -2,7 +2,7 @@ import { ApiError } from '../../api/middleware/error.middleware.ts';
 import { paginate } from '../../api/middleware/response.helper.ts';
 import type { FilingFilterParams } from '../../api/types/api.types.ts';
 import type { NormalizedFilingRecord } from '../../types/filing.types.ts';
-import type { DataAccessService } from './dataAccessService.ts';
+import type { CompanyDataSource } from './companyDataSource.ts';
 
 function isPrimaryFiling(record: NormalizedFilingRecord): boolean {
   if (record.recordType === 'financial') {
@@ -50,7 +50,7 @@ function matchesSearchQuery(record: NormalizedFilingRecord, normalizedQuery: str
 }
 
 export class FilingApiService {
-  constructor(private readonly dataAccess: DataAccessService) {}
+  constructor(private readonly dataAccess: CompanyDataSource) {}
 
   public async listFilings(filters: FilingFilterParams) {
     const normalized = await this.dataAccess.getNormalizedFilings();

@@ -51,8 +51,18 @@ export function formatDisplayDate(isoDate: string | null | undefined): string {
   const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
   if (!parts) return isoDate;
   const months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
   ];
   const mIdx = Number(parts[2]) - 1;
   const month = months[mIdx] ?? parts[2];
@@ -80,13 +90,10 @@ export function getLatestRevenueComparisonReliability(
   overview: FinancialOverview,
   trends?: FinancialTrendsPayload | null,
 ): ComparisonReliabilitySummary {
-  const latestRow = [...overview.yearlySnapshot]
-    .filter((s) => s.filingId !== null)
-    .pop();
+  const latestRow = [...overview.yearlySnapshot].filter((s) => s.filingId !== null).pop();
   const yoyObs =
-    trends?.revenueTrends.filter(
-      (o) => o.topic === 'yoy_change' && o.financialYears.length >= 2,
-    ) ?? [];
+    trends?.revenueTrends.filter((o) => o.topic === 'yoy_change' && o.financialYears.length >= 2) ??
+    [];
   const latestObs = latestRow
     ? yoyObs.find((o) => o.financialYears[1] === latestRow.financialYear)
     : yoyObs[yoyObs.length - 1];
@@ -141,8 +148,7 @@ export function getLatestRevenueComparisonReliability(
     currentRevenueLakhs: currRow?.revenueLakhs ?? null,
     previousFilingId: prevRow?.filingId ?? latestObs.supportingFilingIds[0] ?? null,
     currentFilingId: currRow?.filingId ?? latestObs.supportingFilingIds[1] ?? null,
-    headline:
-      pct !== null ? `${pct > 0 ? '+' : ''}${pct.toFixed(2)}%` : 'Not available',
+    headline: pct !== null ? `${pct > 0 ? '+' : ''}${pct.toFixed(2)}%` : 'Not available',
     explanation: `Year-on-year comparison from FY ${prevFy} to FY ${currFy}.`,
     indicatorText: 'Comparable consecutive filings.',
   };
@@ -163,21 +169,4 @@ export function getShortRiskReason(explanation: string, category?: string): stri
   }
   const cleaned = sanitizeCustomerText(explanation);
   return cleaned.includes('—') ? cleaned.split('—').slice(1).join('—').trim() : cleaned;
-}
-
-/** Extract set of FY labels that represent loss-to-profit recovery events from API data. */
-export function getRecoveryYearsFromTrends(
-  trends?: FinancialTrendsPayload | null,
-): Set<string> {
-  const years = new Set<string>();
-  if (!trends) return years;
-  for (const obs of trends.recoveryAndDeterioration) {
-    if (
-      obs.title.toLowerCase().includes('recovery') &&
-      obs.financialYears.length > 0
-    ) {
-      years.add(obs.financialYears[obs.financialYears.length - 1]);
-    }
-  }
-  return years;
 }

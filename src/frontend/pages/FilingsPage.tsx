@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react';
 import { ExpandableDetails } from '../components/ExpandableDetails.tsx';
+import { FilterPanel } from '../components/FilterPanel.tsx';
 import { PaginationControls } from '../components/PaginationControls.tsx';
 import { EmptyState, ErrorState, LoadingState } from '../components/StatePanels.tsx';
 import { StatusBadge } from '../components/StatusBadge.tsx';
 import { useApiResource } from '../hooks/useApiResource.ts';
-import { apiClient } from '../services/apiClient.ts';
-import type {
-  NormalizedFilingRecord,
-  PaginatedResult,
-} from '../types/frontend.types.ts';
+import { apiClient } from '../services/client.ts';
+import type { NormalizedFilingRecord, PaginatedResult } from '../types/frontend.types.ts';
+import type { NormalizedFinancialFiling } from '../../types/filing.types.ts';
 import {
   formatDisplayDate,
   formatFilingStatusLabel,
@@ -26,15 +25,24 @@ interface FilingsViewProps {
   onPageChange?: (page: number) => void;
 }
 
-function getReviewBadgeLabel(rec: NormalizedFilingRecord): string | null {
-  if (rec.issueIds.length === 0) return null;
-  if (rec.recordType === 'financial' && rec.revision.status === 'superseded_by_revision') {
-    return 'Superseded';
-  }
-  const cat = (rec.filingCategory ?? '').toLowerCase();
-  if (cat.includes('loan')) return 'Check filing dates';
-  if (rec.issueIds.some((id) => id === 'CF-011')) return 'Needs verification';
-  return 'Data review note';
+interface FilingNote {
+  label: string;
+  /** Warnings need the reader to act. Everything else is background. */
+  tone: 'warning' | 'neutral';
+}
+
+const NOTES_BY_ISSUE: Record<string, FilingNote> = {
+  'CF-011': { label: 'Check the unit', tone: 'warning' },
+  'CF-012': { label: 'Check filing dates', tone: 'warning' },
+  'CF-006': { label: 'Filed later than usual', tone: 'neutral' },
+  'CF-002': { label: 'Converted from rupees', tone: 'neutral' },
+  'CF-007': { label: 'Converted from crores', tone: 'neutral' },
+  'CF-001': { label: 'Duplicate copy removed', tone: 'neutral' },
+};
+
+function getFilingNote(rec: NormalizedFilingRecord): FilingNote | null {
+  const id = Object.keys(NOTES_BY_ISSUE).find((key) => rec.issueIds.includes(key));
+  return id ? NOTES_BY_ISSUE[id] : null;
 }
 
 function getRecordStatusInfo(rec: NormalizedFilingRecord): {
@@ -86,6 +94,21 @@ function renderEventSummary(rec: NormalizedFilingRecord): string | null {
   return rec.note ? sanitizeBusinessText(rec.note) : null;
 }
 
+function describeVersion(revision: NormalizedFinancialFiling['revision']): string {
+  if (revision.status === 'revised_primary') {
+    return `Replaces ${revision.supersedesFilingIds.join(', ')}. We use this version.`;
+  }
+  if (revision.status === 'superseded_by_revision') {
+    return `Replaced by ${revision.supersededByFilingId}. Kept for reference, not used in totals.`;
+  }
+  return 'The only accounts filed for this year.';
+}
+
+/** The detail opens below the list, which can be off screen on a phone. */
+function scrollIntoViewOnMount(element: HTMLElement | null) {
+  element?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
 export function FilingsTableView({
   data,
   isSearching = false,
@@ -97,7 +120,7 @@ export function FilingsTableView({
   if (data.items.length === 0) {
     return (
       <EmptyState
-        title={isSearching ? 'No matching records found.' : 'No matching filings'}
+        title={isSearching ? 'Nothing matches that search' : 'No matching filings'}
         description={
           isSearching
             ? 'No matching records found. Try another name or filing ID.'
@@ -121,19 +144,19 @@ export function FilingsTableView({
               <th>FY</th>
               <th>Filing Date</th>
               <th>Status</th>
-              <th>Financial / Event Summary</th>
-              <th>Review Note</th>
+              <th>What it says</th>
+              <th>Note</th>
             </tr>
           </thead>
           <tbody>
             {data.items.map((rec) => {
               const status = getRecordStatusInfo(rec);
-              const reviewLabel = getReviewBadgeLabel(rec);
+              const note = getFilingNote(rec);
               const eventSummary = renderEventSummary(rec);
               return (
                 <tr
                   key={`${rec.originalFilingId}-${rec.traceability.rawRecordIndex}`}
-                  className={rec.issueIds.length > 0 ? 'row-flagged' : ''}
+                  className={note?.tone === 'warning' ? 'row-flagged' : ''}
                 >
                   <td className="nowrap">
                     {onSelectFiling && rec.originalFilingId ? (
@@ -166,11 +189,16 @@ export function FilingsTableView({
                   <td style={{ fontSize: '0.82rem' }}>
                     {rec.recordType === 'financial' ? (
                       <span>
-                        Rev: <strong>{formatLakhs(rec.normalizedFinancials.revenue.normalizedValue)}</strong>
-                        {' · '}Net profit:{' '}
-                        <strong>{formatLakhs(rec.normalizedFinancials.profit.normalizedValue)}</strong>
+                        Revenue{' '}
+                        <strong>
+                          {formatLakhs(rec.normalizedFinancials.revenue.normalizedValue)}
+                        </strong>
+                        {' · '}Net profit{' '}
+                        <strong>
+                          {formatLakhs(rec.normalizedFinancials.profit.normalizedValue)}
+                        </strong>
                         <div style={{ color: 'var(--text-muted)', fontSize: '0.73rem' }}>
-                          Reported: {String(rec.originalFinancialValues.revenue)} /{' '}
+                          As filed: {String(rec.originalFinancialValues.revenue)} /{' '}
                           {String(rec.originalFinancialValues.profit)} {rec.originalFinancialUnit}
                         </div>
                       </span>
@@ -181,8 +209,8 @@ export function FilingsTableView({
                     )}
                   </td>
                   <td>
-                    {reviewLabel ? (
-                      <StatusBadge label={reviewLabel} tone="warning" />
+                    {note ? (
+                      <StatusBadge label={note.label} tone={note.tone} />
                     ) : (
                       <span style={{ color: 'var(--text-muted)' }}>—</span>
                     )}
@@ -198,12 +226,12 @@ export function FilingsTableView({
       <div className="mobile-only mobile-card-list">
         {data.items.map((rec) => {
           const status = getRecordStatusInfo(rec);
-          const reviewLabel = getReviewBadgeLabel(rec);
+          const note = getFilingNote(rec);
           const eventSummary = renderEventSummary(rec);
           return (
             <article
               key={`mob-${rec.originalFilingId}-${rec.traceability.rawRecordIndex}`}
-              className={`mobile-data-card ${rec.issueIds.length > 0 ? 'row-flagged' : ''}`}
+              className={`mobile-data-card ${note?.tone === 'warning' ? 'row-flagged' : ''}`}
             >
               <div className="mobile-card-top">
                 <div className="pill-row">
@@ -218,9 +246,7 @@ export function FilingsTableView({
                   ) : (
                     <span className="mono">{rec.originalFilingId ?? 'Not available'}</span>
                   )}
-                  <strong style={{ fontSize: '0.9rem' }}>
-                    {rec.filingCategory ?? 'Filing'}
-                  </strong>
+                  <strong style={{ fontSize: '0.9rem' }}>{rec.filingCategory ?? 'Filing'}</strong>
                 </div>
                 <StatusBadge label={status.label} tone={status.tone} />
               </div>
@@ -261,9 +287,9 @@ export function FilingsTableView({
                 ) : null}
               </div>
 
-              {reviewLabel ? (
+              {note ? (
                 <div style={{ marginTop: '0.5rem' }}>
-                  <StatusBadge label={reviewLabel} tone="warning" />
+                  <StatusBadge label={note.label} tone={note.tone} />
                 </div>
               ) : null}
             </article>
@@ -282,7 +308,11 @@ export function FilingsTableView({
       ) : null}
 
       {selectedFiling ? (
-        <div className="detail-panel">
+        <div
+          className="detail-panel"
+          ref={scrollIntoViewOnMount}
+          key={selectedFiling.originalFilingId}
+        >
           <div className="pill-row" style={{ justifyContent: 'space-between' }}>
             <strong>Filing Detail — {selectedFiling.originalFilingId}</strong>
             <StatusBadge
@@ -314,12 +344,15 @@ export function FilingsTableView({
           </div>
 
           {selectedFiling.recordType === 'financial' ? (
-            <p style={{ margin: '0.65rem 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-              <strong>Filing note:</strong>{' '}
-              {sanitizeBusinessText(selectedFiling.revision.selectionReason)}
+            <p
+              style={{ margin: '0.65rem 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)' }}
+            >
+              <strong>Filing note:</strong> {describeVersion(selectedFiling.revision)}
             </p>
           ) : renderEventSummary(selectedFiling) ? (
-            <p style={{ margin: '0.65rem 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+            <p
+              style={{ margin: '0.65rem 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)' }}
+            >
               <strong>Details:</strong> {renderEventSummary(selectedFiling)}
             </p>
           ) : null}
@@ -337,9 +370,9 @@ export function FilingsTableView({
 
 const MAX_SEARCH_LENGTH = 100;
 
-export function FilingsPage() {
-  const [searchInput, setSearchInput] = useState('');
-  const [debouncedQuery, setDebouncedQuery] = useState('');
+export function FilingsPage({ initialSearch = '' }: { initialSearch?: string }) {
+  const [searchInput, setSearchInput] = useState(initialSearch);
+  const [debouncedQuery, setDebouncedQuery] = useState(initialSearch.trim());
   const [searchValidationError, setSearchValidationError] = useState<string | null>(null);
   const [financialYear, setFinancialYear] = useState('');
   const [filingType, setFilingType] = useState('');
@@ -347,7 +380,10 @@ export function FilingsPage() {
   const [revisionStatus, setRevisionStatus] = useState('');
   const [isPrimary, setIsPrimary] = useState('');
   const [page, setPage] = useState(1);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  // A link such as #/filings?q=S1239 should land on the filing, not just a filtered list.
+  const [selectedId, setSelectedId] = useState<string | null>(
+    /^S\d+$/i.test(initialSearch) ? initialSearch : null,
+  );
 
   useEffect(() => {
     const trimmed = searchInput.trim();
@@ -362,12 +398,9 @@ export function FilingsPage() {
     return () => clearTimeout(timer);
   }, [searchInput]);
 
-  const hasActiveFilters =
-    financialYear !== '' ||
-    filingType !== '' ||
-    recordType !== '' ||
-    revisionStatus !== '' ||
-    isPrimary !== '';
+  const activeFilters = [financialYear, filingType, recordType, revisionStatus, isPrimary].filter(
+    Boolean,
+  ).length;
 
   const state = useApiResource(
     () =>
@@ -397,6 +430,7 @@ export function FilingsPage() {
     setRecordType('');
     setRevisionStatus('');
     setIsPrimary('');
+    setSelectedId(null);
     setPage(1);
   };
 
@@ -404,13 +438,13 @@ export function FilingsPage() {
     <section className="card">
       <div className="filters-bar">
         <div className="filter-field filter-field-search">
-          <label htmlFor="f-search">Search Filing ID, Director, or Lender</label>
+          <label htmlFor="f-search">Search filings</label>
           <div className="search-input-wrap">
             <input
               id="f-search"
               type="search"
               maxLength={MAX_SEARCH_LENGTH}
-              placeholder="e.g. s1081, S108, Meera, Farah, Sample Bank"
+              placeholder="Try S1239, Farah Khan or loan"
               value={searchInput}
               onChange={(e) => {
                 const next = e.target.value;
@@ -423,6 +457,7 @@ export function FilingsPage() {
                   setSearchValidationError(null);
                   setSearchInput(next);
                 }
+                setSelectedId(null);
                 setPage(1);
               }}
               aria-label="Search company filings"
@@ -449,112 +484,121 @@ export function FilingsPage() {
             className={`search-hint ${searchValidationError || searchInput.length >= 90 ? 'search-hint-warn' : ''}`}
           >
             {searchValidationError ??
-              `Up to ${MAX_SEARCH_LENGTH} characters${searchInput.length > 0 ? ` (${searchInput.length}/${MAX_SEARCH_LENGTH})` : ''}`}
+              (searchInput.length >= 90
+                ? `${searchInput.length} of ${MAX_SEARCH_LENGTH} characters used`
+                : 'Filing ID, director, lender, type or year')}
           </span>
         </div>
-        <div className="filter-field">
-          <label htmlFor="f-fy">Financial Year</label>
-          <select
-            id="f-fy"
-            value={financialYear}
-            onChange={(e) => {
-              setFinancialYear(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="">All</option>
-            {['2016-17', '2017-18', '2018-19', '2019-20', '2021-22', '2022-23', '2023-24', '2024-25'].map(
-              (fy) => (
+        <FilterPanel activeCount={activeFilters}>
+          <div className="filter-field">
+            <label htmlFor="f-fy">Financial Year</label>
+            <select
+              id="f-fy"
+              value={financialYear}
+              onChange={(e) => {
+                setFinancialYear(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">All</option>
+              {[
+                '2016-17',
+                '2017-18',
+                '2018-19',
+                '2019-20',
+                '2021-22',
+                '2022-23',
+                '2023-24',
+                '2024-25',
+              ].map((fy) => (
                 <option key={fy} value={fy}>
                   {fy}
                 </option>
-              ),
-            )}
-          </select>
-        </div>
-        <div className="filter-field">
-          <label htmlFor="f-type">Filing Type</label>
-          <select
-            id="f-type"
-            value={filingType}
-            onChange={(e) => {
-              setFilingType(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="">All</option>
-            {[
-              'Accounts',
-              'Annual return',
-              'Incorporation',
-              'Share allotment',
-              'Loan registered',
-              'Loan repaid',
-              'Director left',
-              'Director joined',
-            ].map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="filter-field">
-          <label htmlFor="f-rec">Record Type</label>
-          <select
-            id="f-rec"
-            value={recordType}
-            onChange={(e) => {
-              setRecordType(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="">All</option>
-            <option value="financial">Financial</option>
-            <option value="non_financial">Corporate event</option>
-          </select>
-        </div>
-        <div className="filter-field">
-          <label htmlFor="f-rev">Filing Status</label>
-          <select
-            id="f-rev"
-            value={revisionStatus}
-            onChange={(e) => {
-              setRevisionStatus(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="">All</option>
-            <option value="single">Filed</option>
-            <option value="revised_primary">Revised filing</option>
-            <option value="superseded_by_revision">Superseded</option>
-          </select>
-        </div>
-        <div className="filter-field">
-          <label htmlFor="f-pri">Primary Filings</label>
-          <select
-            id="f-pri"
-            value={isPrimary}
-            onChange={(e) => {
-              setIsPrimary(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="">All</option>
-            <option value="true">Primary only</option>
-            <option value="false">Superseded / non-primary</option>
-          </select>
-        </div>
-        <button type="button" className="btn" onClick={resetFilters}>
-          Clear filters
-        </button>
+              ))}
+            </select>
+          </div>
+          <div className="filter-field">
+            <label htmlFor="f-type">Filing Type</label>
+            <select
+              id="f-type"
+              value={filingType}
+              onChange={(e) => {
+                setFilingType(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">All</option>
+              {[
+                'Accounts',
+                'Annual return',
+                'Incorporation',
+                'Share allotment',
+                'Loan registered',
+                'Loan repaid',
+                'Director left',
+                'Director joined',
+              ].map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="filter-field">
+            <label htmlFor="f-rec">Record Type</label>
+            <select
+              id="f-rec"
+              value={recordType}
+              onChange={(e) => {
+                setRecordType(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">All</option>
+              <option value="financial">Financial</option>
+              <option value="non_financial">Corporate event</option>
+            </select>
+          </div>
+          <div className="filter-field">
+            <label htmlFor="f-rev">Filing Status</label>
+            <select
+              id="f-rev"
+              value={revisionStatus}
+              onChange={(e) => {
+                setRevisionStatus(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">All</option>
+              <option value="single">Filed</option>
+              <option value="revised_primary">Revised filing</option>
+              <option value="superseded_by_revision">Superseded</option>
+            </select>
+          </div>
+          <div className="filter-field">
+            <label htmlFor="f-pri">Primary Filings</label>
+            <select
+              id="f-pri"
+              value={isPrimary}
+              onChange={(e) => {
+                setIsPrimary(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">All</option>
+              <option value="true">Primary only</option>
+              <option value="false">Superseded / non-primary</option>
+            </select>
+          </div>
+          <button type="button" className="btn" onClick={resetFilters}>
+            Clear filters
+          </button>
+        </FilterPanel>
       </div>
 
       {state.loading ? (
         <LoadingState
-          message={
-            debouncedQuery ? 'Searching company records...' : 'Loading company filings...'
-          }
+          message={debouncedQuery ? 'Searching company records...' : 'Loading company filings...'}
         />
       ) : state.error ? (
         <ErrorState
@@ -569,7 +613,7 @@ export function FilingsPage() {
         <FilingsTableView
           data={state.data}
           isSearching={debouncedQuery !== ''}
-          hasActiveFilters={hasActiveFilters}
+          hasActiveFilters={activeFilters > 0}
           selectedFiling={detailState.data}
           onSelectFiling={(id) => setSelectedId(id)}
           onPageChange={setPage}

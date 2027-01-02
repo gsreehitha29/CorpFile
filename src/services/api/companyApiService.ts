@@ -1,7 +1,7 @@
-import type { DataAccessService } from './dataAccessService.ts';
+import type { CompanyDataSource } from './companyDataSource.ts';
 
 export class CompanyApiService {
-  constructor(private readonly dataAccess: DataAccessService) {}
+  constructor(private readonly dataAccess: CompanyDataSource) {}
 
   public async getCompanyInfo() {
     const [normalized, report, risk] = await Promise.all([

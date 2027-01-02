@@ -3,11 +3,8 @@ import { SectionCard } from '../components/SectionCard.tsx';
 import { ErrorState, LoadingState } from '../components/StatePanels.tsx';
 import { StatusBadge } from '../components/StatusBadge.tsx';
 import { useApiResource } from '../hooks/useApiResource.ts';
-import { apiClient } from '../services/apiClient.ts';
-import type {
-  ApiHealthPayload,
-  DataHealthPayload,
-} from '../types/frontend.types.ts';
+import { apiClient } from '../services/client.ts';
+import type { ApiHealthPayload, DataHealthPayload } from '../types/frontend.types.ts';
 
 interface SystemHealthViewProps {
   apiHealth: ApiHealthPayload;
@@ -22,11 +19,7 @@ const DATASET_LABELS: Record<'M1' | 'M2' | 'M3' | 'M4', string> = {
   M4: 'Intelligence Report',
 };
 
-export function SystemHealthView({
-  apiHealth,
-  dataHealth,
-  onRefresh,
-}: SystemHealthViewProps) {
+export function SystemHealthView({ apiHealth, dataHealth, onRefresh }: SystemHealthViewProps) {
   return (
     <>
       <div className="kpi-grid">
@@ -51,10 +44,7 @@ export function SystemHealthView({
               value={ok ? 'Ready' : 'Unavailable'}
               subtext={ok ? 'Records verified and readable' : 'Action required'}
               badge={
-                <StatusBadge
-                  label={ok ? 'OK' : 'Issue'}
-                  tone={ok ? 'positive' : 'negative'}
-                />
+                <StatusBadge label={ok ? 'OK' : 'Issue'} tone={ok ? 'positive' : 'negative'} />
               }
             />
           );
@@ -142,7 +132,9 @@ export function SystemHealthView({
                 </div>
                 <div>
                   <span className="k">Last Updated</span>
-                  <span className="mono">{src.lastGeneratedAt ? src.lastGeneratedAt.slice(0, 10) : '—'}</span>
+                  <span className="mono">
+                    {src.lastGeneratedAt ? src.lastGeneratedAt.slice(0, 10) : '—'}
+                  </span>
                 </div>
               </div>
             </article>

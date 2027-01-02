@@ -1,25 +1,17 @@
 import { useState } from 'react';
 import { DataQualityWarning } from '../components/DataQualityWarning.tsx';
 import { ExpandableDetails } from '../components/ExpandableDetails.tsx';
+import { FilingLink } from '../components/FilingLink.tsx';
 import { EmptyState, ErrorState, LoadingState } from '../components/StatePanels.tsx';
 import { StatusBadge } from '../components/StatusBadge.tsx';
 import { useApiResource } from '../hooks/useApiResource.ts';
-import { apiClient } from '../services/apiClient.ts';
-import type { DashboardRoute, NormalizedFilingRecord } from '../types/frontend.types.ts';
-import {
-  formatDisplayDate,
-  formatInrAmount,
-  sanitizeBusinessText,
-} from '../utils/businessCopy.ts';
+import { apiClient } from '../services/client.ts';
+import type { NormalizedFilingRecord } from '../types/frontend.types.ts';
+import { formatDisplayDate, formatInrAmount, sanitizeBusinessText } from '../utils/businessCopy.ts';
 import { formatLakhs, type BadgeTone } from '../utils/formatters.ts';
 
 export type TimelineCategory =
-  | 'all'
-  | 'directors'
-  | 'shareholders'
-  | 'loans'
-  | 'financial'
-  | 'other';
+  'all' | 'directors' | 'shareholders' | 'loans' | 'financial' | 'other';
 
 export interface TimelineEvent {
   id: string;
@@ -228,9 +220,7 @@ export function buildCompanyTimeline(records: readonly NormalizedFilingRecord[])
       filedDate,
       financialYear: rec.financialYear,
       title: sanitizeBusinessText(form),
-      description: rec.note
-        ? sanitizeBusinessText(rec.note)
-        : 'Recorded from source filing.',
+      description: rec.note ? sanitizeBusinessText(rec.note) : 'Recorded from source filing.',
       hasChronologyWarning: false,
       hasQualityWarning: rec.issueIds.length > 0,
       warningText: null,
@@ -249,35 +239,32 @@ export function buildCompanyTimeline(records: readonly NormalizedFilingRecord[])
 
 interface TimelineViewProps {
   records: readonly NormalizedFilingRecord[];
-  onInspectFiling?: (filingId: string) => void;
 }
 
-export function TimelineView({ records, onInspectFiling }: TimelineViewProps) {
+export function TimelineView({ records }: TimelineViewProps) {
   const [filter, setFilter] = useState<TimelineCategory>('all');
   const allEvents = buildCompanyTimeline(records);
-  const filtered =
-    filter === 'all' ? allEvents : allEvents.filter((ev) => ev.category === filter);
+  const filtered = filter === 'all' ? allEvents : allEvents.filter((ev) => ev.category === filter);
   const hasChronologyAlert = allEvents.some((ev) => ev.hasChronologyWarning);
 
   return (
     <>
-      <DataQualityWarning title="About Filing Dates & History" tone="info">
-        Every event below comes directly from an available corporate filing. Dates shown are{' '}
-        <strong>filing dates</strong>, which may differ from actual board, allotment, or
-        transaction dates.
-      </DataQualityWarning>
-
       {hasChronologyAlert ? (
         <DataQualityWarning title="Loan Chronology Requires Verification" tone="warning">
-          Loan repayment filing <span className="mono">S1190</span> (30 Jun 2019) carries an
-          earlier filing date than loan registration filing <span className="mono">S1102</span> (20
-          Jan 2020) for the same lender and amount. Filing dates do not necessarily reflect actual
+          Loan repayment filing <span className="mono">S1190</span> (30 Jun 2019) carries an earlier
+          filing date than loan registration filing <span className="mono">S1102</span> (20 Jan
+          2020) for the same lender and amount. Filing dates do not necessarily reflect actual
           transaction dates; this is noted for source-document review, not as proof of misconduct.
         </DataQualityWarning>
       ) : null}
 
       <section className="card">
-        <div className="pill-row" style={{ marginBottom: '1.15rem' }} role="tablist" aria-label="Timeline category filters">
+        <div
+          className="pill-row"
+          style={{ marginBottom: '1.15rem' }}
+          role="tablist"
+          aria-label="Timeline category filters"
+        >
           {TIMELINE_FILTERS.map((tab) => {
             const count =
               tab.id === 'all'
@@ -321,17 +308,7 @@ export function TimelineView({ records, onInspectFiling }: TimelineViewProps) {
                       <span className="badge badge-neutral mono">FY {ev.financialYear}</span>
                     ) : null}
                     <StatusBadge label={ev.categoryLabel} tone={ev.tone} />
-                    {onInspectFiling ? (
-                      <button
-                        type="button"
-                        className="chip-btn"
-                        onClick={() => onInspectFiling(ev.filingId)}
-                      >
-                        Source: {ev.filingId}
-                      </button>
-                    ) : (
-                      <span className="badge badge-neutral mono">Source: {ev.filingId}</span>
-                    )}
+                    <FilingLink id={ev.filingId} />
                   </div>
 
                   <h3 className="timeline-title">{ev.title}</h3>
@@ -358,7 +335,7 @@ export function TimelineView({ records, onInspectFiling }: TimelineViewProps) {
   );
 }
 
-export function TimelinePage({ onNavigate }: { onNavigate?: (route: DashboardRoute) => void }) {
+export function TimelinePage() {
   const state = useApiResource(() => apiClient.getFilings({ limit: 100 }), []);
 
   if (state.loading) return <LoadingState message="Loading company timeline..." />;
@@ -371,10 +348,5 @@ export function TimelinePage({ onNavigate }: { onNavigate?: (route: DashboardRou
     );
   }
 
-  return (
-    <TimelineView
-      records={state.data.items}
-      onInspectFiling={onNavigate ? () => onNavigate('filings') : undefined}
-    />
-  );
+  return <TimelineView records={state.data.items} />;
 }

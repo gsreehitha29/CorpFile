@@ -17,6 +17,7 @@
     "analyze": "tsx scripts/analyzeFinances.ts",
     "assess": "tsx scripts/assessRisk.ts",
     "report": "tsx scripts/generateReport.ts",
+    "report:pdf": "tsx scripts/exportPdf.ts",
     "api": "tsx src/api/server.ts",
     "test": "vitest run",
     "test:watch": "vitest"

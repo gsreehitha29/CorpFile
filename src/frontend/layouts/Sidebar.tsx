@@ -12,62 +12,56 @@ export const DASHBOARD_NAV: readonly NavItem[] = [
   {
     id: 'overview',
     label: 'Overview',
-    title: 'Company Intelligence Overview',
-    subtitle: 'Headline financial position, risk assessment, and reporting reliability at a glance.',
+    title: 'Overview',
+    subtitle: 'How the company is doing, and what to check before you rely on it.',
   },
   {
     id: 'financial',
     label: 'Financial Performance',
     title: 'Financial Performance',
-    subtitle: 'Historical revenue, net profit, margins, and year-on-year comparison reliability.',
+    subtitle: 'Revenue, profit and margin for each year with filed accounts.',
   },
   {
     id: 'risk',
     label: 'Risk Assessment',
-    title: 'Financial Risk Assessment',
-    subtitle: 'Qualitative risk ratings, overall composite score, and observable warning indicators.',
+    title: 'Risk Assessment',
+    subtitle: "How we rated six areas, based on the company's filings.",
   },
   {
     id: 'timeline',
     label: 'Company Timeline',
     title: 'Company Timeline',
-    subtitle: 'Historical milestones extracted directly from corporate filings, with source references.',
+    subtitle: 'Every filing in date order. Dates are when it was filed, not when it happened.',
   },
   {
     id: 'filings',
     label: 'Filings Explorer',
     title: 'Filings Explorer',
-    subtitle: 'Search filings by filing ID, director name, lender, or event type.',
+    subtitle: 'Search by filing ID, director, lender or type of filing.',
   },
   {
     id: 'evidence',
     label: 'Evidence Explorer',
     title: 'Evidence Explorer',
-    subtitle: 'Trace figures back to reported filings and clearly see calculated metrics.',
+    subtitle: 'The filing behind every figure, and which figures we calculated.',
   },
   {
     id: 'report',
     label: 'Company Intelligence Report',
     title: 'Company Intelligence Report',
-    subtitle: 'Executive summary with expandable explanations and downloadable PDF report.',
+    subtitle: 'The full report in ten sections, also available as a PDF.',
   },
 ];
 
 interface SidebarProps {
-  activeRoute: DashboardRoute;
+  activeRoute: DashboardRoute | null;
   onNavigate: (route: DashboardRoute) => void;
   companyName?: string;
   open: boolean;
   onClose: () => void;
 }
 
-export function Sidebar({
-  activeRoute,
-  onNavigate,
-  companyName,
-  open,
-  onClose,
-}: SidebarProps) {
+export function Sidebar({ activeRoute, onNavigate, companyName, open, onClose }: SidebarProps) {
   return (
     <>
       <div
@@ -75,10 +69,7 @@ export function Sidebar({
         onClick={onClose}
         aria-hidden="true"
       />
-      <aside
-        className={`sidebar ${open ? 'open' : ''}`}
-        aria-label="CorpFile navigation"
-      >
+      <aside className={`sidebar ${open ? 'open' : ''}`} aria-label="CorpFile navigation">
         <div className="brand">
           <div className="brand-title">
             <span className="brand-mark" aria-hidden="true">
@@ -111,10 +102,8 @@ export function Sidebar({
         </div>
 
         <div className="sidebar-footer">
-          <div className="sidebar-footer-title">
-            {companyName ?? 'Loading company...'}
-          </div>
-          <div>Source-backed corporate filing history · Figures presented as reported</div>
+          <div className="sidebar-footer-title">{companyName ?? 'Loading company...'}</div>
+          <div>Sample company with made-up figures. Shown as filed.</div>
         </div>
       </aside>
     </>

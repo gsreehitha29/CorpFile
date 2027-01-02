@@ -1,19 +1,22 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CorpFile — Company Intelligence Dashboard</title>
+    <title>CorpFile</title>
+    <meta name="description" content="A company's filings turned into a clear picture: revenue, profit, directors, loans, and what to check before you rely on them." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script>
       (function () {
         try {
           var saved = window.localStorage.getItem('corpfile-theme');
+          var device = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
           document.documentElement.setAttribute(
             'data-theme',
-            saved === 'light' || saved === 'dark' ? saved : 'dark'
+            saved === 'light' || saved === 'dark' ? saved : device
           );
         } catch (e) {
-          document.documentElement.setAttribute('data-theme', 'dark');
+          document.documentElement.setAttribute('data-theme', 'light');
         }
       })();
     </script>

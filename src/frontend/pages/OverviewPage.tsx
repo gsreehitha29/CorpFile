@@ -1,323 +1,193 @@
-import { DataQualityWarning } from '../components/DataQualityWarning.tsx';
-import { ExpandableDetails } from '../components/ExpandableDetails.tsx';
+import { FilingLink } from '../components/FilingLink.tsx';
 import { KeyFindingsList } from '../components/KeyFindingsList.tsx';
 import { MetricCard } from '../components/MetricCard.tsx';
-import { RiskScoreDisplay } from '../components/RiskScoreDisplay.tsx';
+import { RiskRatingList } from '../components/RiskRatingList.tsx';
 import { SectionCard } from '../components/SectionCard.tsx';
 import { ErrorState, LoadingState } from '../components/StatePanels.tsx';
 import { StatusBadge } from '../components/StatusBadge.tsx';
 import { TrendLineChart } from '../components/TrendLineChart.tsx';
-import { buildOverviewChartSeries } from '../components/charts/chartUtils.ts';
+import { buildOverviewChartSeries, shortNumber } from '../components/charts/chartUtils.ts';
 import { DivergingBarChart } from '../components/charts/DivergingBarChart.tsx';
-import { HorizontalRiskBarChart } from '../components/charts/HorizontalRiskBarChart.tsx';
 import { useApiResource } from '../hooks/useApiResource.ts';
-import { apiClient } from '../services/apiClient.ts';
+import { apiClient } from '../services/client.ts';
 import type {
   CompanyInfoPayload,
-  DashboardRoute,
-  ExecutiveSummary,
   FinancialOverview,
   FinancialTrendsPayload,
+  NormalizedFilingRecord,
   RiskCategoriesPayload,
 } from '../types/frontend.types.ts';
 import {
+  PLAIN_EXPLANATIONS,
   formatHealthLabel,
   getLatestRevenueComparisonReliability,
-  getRecoveryYearsFromTrends,
-  sanitizeBusinessText,
 } from '../utils/businessCopy.ts';
 import {
-  formatLabel,
-  formatLakhs,
-  formatMarginPercent,
-  getRiskTone,
-} from '../utils/formatters.ts';
-
-function splitHeadline(text: string): string {
-  const cleaned = sanitizeBusinessText(text);
-  const idx = cleaned.indexOf(':');
-  return idx > 0 && idx < 90 ? cleaned.slice(0, idx).trim() : cleaned;
-}
+  buildCompanyFacts,
+  buildHeadline,
+  buildHighlights,
+  buildReviewItems,
+} from '../utils/companyFacts.ts';
+import { formatLabel, formatLakhs, formatMarginPercent, getRiskTone } from '../utils/formatters.ts';
 
 interface OverviewViewProps {
   company: CompanyInfoPayload;
-  summary: ExecutiveSummary;
   overview: FinancialOverview;
   trends?: FinancialTrendsPayload | null;
   riskCategories: RiskCategoriesPayload;
-  onNavigate?: (route: DashboardRoute) => void;
+  filings: readonly NormalizedFilingRecord[];
 }
 
-/** Business-friendly Overview: Hero -> 6 KPIs -> Revenue & Profit Charts -> Risk Ratings -> Findings. */
+/** Answer first: how big, is it profitable, what needs checking. Detail is one link away. */
 export function OverviewView({
   company,
-  summary,
   overview,
   trends,
   riskCategories,
-  onNavigate,
+  filings,
 }: OverviewViewProps) {
-  const latestAvailable = [...overview.yearlySnapshot]
-    .filter((s) => s.filingId !== null)
-    .pop();
-  const dataReliability = riskCategories.categories.find(
-    (c) => c.category === 'data_reliability',
-  );
-
-  const chartSeries = buildOverviewChartSeries(overview);
-  const recoveryYears = getRecoveryYearsFromTrends(trends);
-  const revReliability = getLatestRevenueComparisonReliability(overview, trends);
-
-  const profitBarPoints = chartSeries.profit.map((p) => ({
-    ...p,
-    isRecovery: recoveryYears.has(p.label),
-    displayLabel:
-      p.value !== null
-        ? `${p.value.toFixed(Math.abs(p.value) < 10 ? 2 : 1)}`
-        : 'MISSING',
-  }));
-
-  const cleanSummaryText = sanitizeBusinessText(summary.summaryText);
-  const cleanStrengths = summary.majorPositiveObservations.map(sanitizeBusinessText);
-  const cleanConcerns = summary.majorNegativeObservations.map(sanitizeBusinessText);
-  const cleanWarnings = summary.importantDataReliabilityWarnings.map(sanitizeBusinessText);
+  const latest = overview.yearlySnapshot.filter((s) => s.filingId !== null).at(-1);
+  const series = buildOverviewChartSeries(overview);
+  const growth = getLatestRevenueComparisonReliability(overview, trends);
+  const reviewItems = buildReviewItems(company, overview, filings);
+  const highlights = buildHighlights(overview);
+  const facts = buildCompanyFacts(filings);
 
   return (
     <>
-      {/* 1. Central Hero Summary */}
-      <section className="hero-card" aria-label="Company financial intelligence summary">
-        <div>
-          <div className="hero-eyebrow">Corporate Filing Profile</div>
-          <h2 className="hero-company">{company.companyName}</h2>
-          <p className="hero-meta">
-            {company.reportingPeriod} · {company.currency} (in {company.normalizedUnit}) ·{' '}
-            {company.totalCanonicalFilings} filings reviewed ·{' '}
-            {company.availableFinancialYears.length} reported financial years
-          </p>
+      <section className="summary" aria-label="Summary">
+        <p className="summary-headline">{buildHeadline(overview)}</p>
+        <p className="summary-meta">
+          {company.reportingPeriod} · {filings.length || company.totalCanonicalFilings} filings ·{' '}
+          {company.availableFinancialYears.length} years of accounts · ₹1 lakh (L) = ₹1,00,000
+        </p>
+      </section>
 
-          <div className="hero-badges">
-            <StatusBadge
-              label={`Financial Risk: ${formatLabel(company.overallRiskClassification)}`}
-              tone={getRiskTone(company.overallRiskClassification)}
-            />
+      <div className="kpi-grid-4">
+        <MetricCard
+          label={`Revenue, FY ${latest?.financialYear ?? 'N/A'}`}
+          value={formatLakhs(latest?.revenueLakhs)}
+          subtext={latest?.filingId ? <>From filing {latest.filingId}</> : 'Not available'}
+        />
+        <MetricCard
+          label={`Net profit, FY ${latest?.financialYear ?? 'N/A'}`}
+          value={formatLakhs(latest?.profitLakhs)}
+          subtext={`${formatMarginPercent(latest?.netProfitMarginPercent)} of revenue`}
+        />
+        <MetricCard
+          label="Revenue growth"
+          value={
+            <span className={growth.isUnreliable ? 'kpi-words' : undefined}>{growth.headline}</span>
+          }
+          subtext={
+            growth.isUnreliable
+              ? `FY ${growth.previousYear} needs checking first`
+              : growth.explanation
+          }
+        />
+        <MetricCard
+          label="Overall financial risk"
+          value={formatLabel(company.overallRiskClassification)}
+          subtext={formatHealthLabel(company.financialHealthClassification)}
+        />
+      </div>
+
+      {reviewItems.length > 0 ? (
+        <SectionCard
+          title={`${reviewItems.length} things to check before relying on these figures`}
+          subtitle="Found by comparing the filings with each other. They are questions to ask, not proof of wrongdoing."
+        >
+          <ol className="review-list">
+            {reviewItems.map((item) => (
+              <li key={item.title}>
+                <h4>{item.title}</h4>
+                <p>{item.detail}</p>
+                <p className="review-action">
+                  <strong>What to do:</strong> {item.action}{' '}
+                  {item.filingIds.map((id) => (
+                    <FilingLink key={id} id={id} />
+                  ))}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </SectionCard>
+      ) : null}
+
+      <div className="grid-2">
+        <TrendLineChart
+          title="Revenue (₹ lakh)"
+          points={series.revenue}
+          valueFormatter={formatLakhs}
+          compactFormatter={shortNumber}
+        />
+        <DivergingBarChart
+          title="Net profit or loss (₹ lakh)"
+          points={series.profit.map((p) => ({
+            ...p,
+            displayLabel: p.value === null ? undefined : shortNumber(p.value),
+          }))}
+          valueFormatter={formatLakhs}
+        />
+      </div>
+
+      {facts.length > 0 ? (
+        <SectionCard title="Company facts" right={<a href="#/timeline">See full timeline</a>}>
+          <dl className="fact-grid">
+            {facts.map((fact) => (
+              <div key={fact.label}>
+                <dt>{fact.label}</dt>
+                <dd>{fact.value}</dd>
+                <dd className="fact-note">{fact.note}</dd>
+                <dd className="pill-row">
+                  {fact.filingIds.map((id) => (
+                    <FilingLink key={id} id={id} />
+                  ))}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </SectionCard>
+      ) : null}
+
+      <div className="grid-2">
+        <SectionCard
+          title="Risk by area"
+          subtitle={`${PLAIN_EXPLANATIONS.riskMethodology} Not a credit score.`}
+          right={<a href="#/risk">See reasons</a>}
+        >
+          <RiskRatingList categories={riskCategories.categories} compact />
+        </SectionCard>
+
+        <SectionCard
+          title="What stands out"
+          right={
             <StatusBadge
               label={formatHealthLabel(company.financialHealthClassification)}
               tone={getRiskTone(company.financialHealthClassification)}
             />
-            <StatusBadge
-              label={`Data Reliability: ${formatLabel(dataReliability?.classification ?? 'unavailable')}`}
-              tone={getRiskTone(dataReliability?.classification)}
-            />
-          </div>
-
-          <p className="hero-summary">{cleanSummaryText}</p>
-
-          {onNavigate ? (
-            <div className="pill-row" style={{ marginTop: '1rem' }}>
-              <button className="btn btn-primary" onClick={() => onNavigate('financial')}>
-                Financial Charts
-              </button>
-              <button className="btn" onClick={() => onNavigate('risk')}>
-                Risk Assessment
-              </button>
-              <button className="btn" onClick={() => onNavigate('timeline')}>
-                Company Timeline
-              </button>
-              <button className="btn" onClick={() => onNavigate('report')}>
-                Intelligence Report
-              </button>
-              <button className="btn" onClick={() => onNavigate('evidence')}>
-                Evidence Explorer
-              </button>
-            </div>
-          ) : null}
-        </div>
-
-        <RiskScoreDisplay
-          classification={company.overallRiskClassification}
-          caption="Overall Financial Risk"
-        />
-      </section>
-
-      {/* 2. Balanced 3×2 Financial KPI Cards */}
-      <div className="kpi-grid">
-        <MetricCard
-          label={`Latest Revenue (FY ${latestAvailable?.financialYear ?? 'N/A'})`}
-          value={formatLakhs(latestAvailable?.revenueLakhs)}
-          subtext={
-            latestAvailable?.filingId ? `Filing ${latestAvailable.filingId}` : 'Not available'
           }
-          accent
-        />
-        <MetricCard
-          label={`Latest Net Profit (FY ${latestAvailable?.financialYear ?? 'N/A'})`}
-          value={formatLakhs(latestAvailable?.profitLakhs)}
-          subtext="Reported in INR lakhs"
-        />
-        <MetricCard
-          label="Net Profit Margin"
-          value={formatMarginPercent(latestAvailable?.netProfitMarginPercent)}
-          subtext="Calculated from reported figures"
-          badge={<StatusBadge label="Calculated" tone="info" />}
-        />
-        <MetricCard
-          label="Revenue Growth"
-          value={
-            <span
-              style={{
-                fontSize: revReliability.isUnreliable ? '1.05rem' : undefined,
-                lineHeight: 1.25,
-              }}
-            >
-              {revReliability.headline}
-            </span>
-          }
-          subtext={revReliability.indicatorText}
-          badge={
-            <StatusBadge
-              label={revReliability.isUnreliable ? 'Needs Verification' : 'YoY'}
-              tone={revReliability.isUnreliable ? 'warning' : 'info'}
-            />
-          }
-        />
-        <MetricCard
-          label="Overall Financial Risk"
-          value={formatLabel(company.overallRiskClassification)}
-          subtext="Six performance & reliability areas"
-          badge={
-            <StatusBadge
-              label="Risk Rating"
-              tone={getRiskTone(company.overallRiskClassification)}
-            />
-          }
-        />
-        <MetricCard
-          label="Data Reliability"
-          value={formatLabel(dataReliability?.classification ?? 'unavailable')}
-          subtext={
-            company.missingFinancialYears.length > 0
-              ? `Missing FY ${company.missingFinancialYears.join(', ')}`
-              : 'No missing financial years'
-          }
-          badge={
-            <StatusBadge
-              label={company.missingFinancialYears.length > 0 ? 'Data Notice' : 'Complete'}
-              tone={getRiskTone(dataReliability?.classification)}
-            />
-          }
-        />
-      </div>
-
-      {/* Transparent separate values note whenever latest YoY revenue growth is unreliable */}
-      {revReliability.isUnreliable ? (
-        <DataQualityWarning title="Why Revenue Growth Is Marked Not Reliably Comparable" tone="info">
-          <p style={{ margin: '0 0 0.45rem' }}>{revReliability.explanation}</p>
-          <div className="pill-row" style={{ gap: '0.65rem' }}>
-            {revReliability.previousYear ? (
-              <span className="badge badge-warning">
-                FY {revReliability.previousYear}: {formatLakhs(revReliability.previousRevenueLakhs)}{' '}
-                {revReliability.previousFilingId ? `(Filing ${revReliability.previousFilingId})` : ''}
-              </span>
-            ) : null}
-            {revReliability.currentYear ? (
-              <span className="badge badge-neutral">
-                FY {revReliability.currentYear}: {formatLakhs(revReliability.currentRevenueLakhs)}{' '}
-                {revReliability.currentFilingId ? `(Filing ${revReliability.currentFilingId})` : ''}
-              </span>
-            ) : null}
-          </div>
-        </DataQualityWarning>
-      ) : null}
-
-      {/* 3. Multi-Year Financial Trend Charts */}
-      <div className="grid-2">
-        <TrendLineChart
-          title="Revenue Trend (INR Lakhs)"
-          subtitle="Lines break where an annual filing is missing. Amber marks a filing requiring verification."
-          unitLabel="INR Lakhs"
-          points={chartSeries.revenue}
-          strokeColor="var(--chart-rev)"
-          valueFormatter={formatLakhs}
-        />
-        <DivergingBarChart
-          title="Net Profit & Loss Trend (INR Lakhs)"
-          subtitle="Green above zero shows profit; red below zero shows loss; missing years remain empty."
-          unitLabel="INR Lakhs"
-          points={profitBarPoints}
-          valueFormatter={formatLakhs}
-        />
-      </div>
-
-      {/* 4. Data Quality Notices + Qualitative Risk Summary */}
-      {cleanWarnings.length > 0 ? (
-        <DataQualityWarning
-          title={`Important Data Notices (${cleanWarnings.length})`}
         >
-          <KeyFindingsList items={cleanWarnings} />
-        </DataQualityWarning>
-      ) : null}
-
-      <div className="grid-2">
-        <HorizontalRiskBarChart
-          categories={riskCategories.categories}
-          title="Risk Category Snapshot"
-          subtitle="Qualitative ratings derived from available historical filings."
-        />
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
-          <SectionCard
-            title="Key Strengths"
-            right={
-              <StatusBadge
-                label={`${cleanStrengths.length}`}
-                tone="positive"
-              />
-            }
-          >
-            <KeyFindingsList
-              items={cleanStrengths.map((o) => (
-                <strong>{splitHeadline(o)}</strong>
-              ))}
-            />
-            <ExpandableDetails label="View detailed explanation">
-              <KeyFindingsList items={cleanStrengths} />
-            </ExpandableDetails>
-          </SectionCard>
-
-          <SectionCard
-            title="Key Concerns"
-            right={
-              <StatusBadge
-                label={`${cleanConcerns.length}`}
-                tone="warning"
-              />
-            }
-          >
-            <KeyFindingsList
-              items={cleanConcerns.map((o) => (
-                <strong>{splitHeadline(o)}</strong>
-              ))}
-            />
-            <ExpandableDetails label="View detailed explanation">
-              <KeyFindingsList items={cleanConcerns} />
-            </ExpandableDetails>
-          </SectionCard>
-        </div>
+          <h4 className="list-heading">Strengths</h4>
+          <KeyFindingsList items={highlights.strengths} />
+          <h4 className="list-heading">Concerns</h4>
+          <KeyFindingsList items={highlights.concerns} />
+        </SectionCard>
       </div>
     </>
   );
 }
 
-export function OverviewPage({ onNavigate }: { onNavigate: (route: DashboardRoute) => void }) {
+export function OverviewPage() {
   const state = useApiResource(async () => {
-    const [company, summary, overview, trends, riskCategories] = await Promise.all([
+    const [company, overview, trends, riskCategories, filings] = await Promise.all([
       apiClient.getCompany(),
-      apiClient.getCompanySummary(),
       apiClient.getFinancialOverview(),
       apiClient.getFinancialTrends(),
       apiClient.getRiskCategories(),
+      apiClient.getFilings({ limit: 100 }),
     ]);
-    return { company, summary, overview, trends, riskCategories };
+    return { company, overview, trends, riskCategories, filings: filings.items };
   }, []);
 
   if (state.loading) return <LoadingState message="Loading company overview..." />;
@@ -330,5 +200,5 @@ export function OverviewPage({ onNavigate }: { onNavigate: (route: DashboardRout
     );
   }
 
-  return <OverviewView {...state.data} onNavigate={onNavigate} />;
+  return <OverviewView {...state.data} />;
 }

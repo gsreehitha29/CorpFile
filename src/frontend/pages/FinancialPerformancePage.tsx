@@ -7,14 +7,14 @@ import { SectionCard } from '../components/SectionCard.tsx';
 import { ErrorState, LoadingState } from '../components/StatePanels.tsx';
 import { StatusBadge } from '../components/StatusBadge.tsx';
 import { TrendLineChart } from '../components/TrendLineChart.tsx';
-import { ComparisonBarChart } from '../components/charts/ComparisonBarChart.tsx';
 import { DivergingBarChart } from '../components/charts/DivergingBarChart.tsx';
 import {
   buildOverviewChartSeries,
   extractRevenueGrowthSeries,
+  shortNumber,
 } from '../components/charts/chartUtils.ts';
 import { useApiResource } from '../hooks/useApiResource.ts';
-import { apiClient } from '../services/apiClient.ts';
+import { apiClient } from '../services/client.ts';
 import type {
   FinancialMetricByYearPayload,
   FinancialOverview,
@@ -23,7 +23,6 @@ import type {
 import {
   formatFilingStatusLabel,
   getLatestRevenueComparisonReliability,
-  getRecoveryYearsFromTrends,
   sanitizeBusinessText,
 } from '../utils/businessCopy.ts';
 import {
@@ -32,6 +31,13 @@ import {
   formatMarginPercent,
   formatPercent,
 } from '../utils/formatters.ts';
+
+function yearStatusLabel(row: FinancialOverview['yearlySnapshot'][number]): string {
+  if (row.filingId === null || row.m1IssueIds.length > 0) {
+    return formatFilingStatusLabel(row.calculationStatus);
+  }
+  return (row.profitLakhs ?? 0) < 0 ? 'Loss' : 'Profit';
+}
 
 interface FinancialPerformanceViewProps {
   overview: FinancialOverview;
@@ -51,17 +57,12 @@ export function FinancialPerformanceView({
   const latest = [...overview.yearlySnapshot].filter((s) => s.filingId !== null).pop();
   const series = buildOverviewChartSeries(overview);
   const growthSeries = extractRevenueGrowthSeries(overview, trends);
-  const recoveryYears = getRecoveryYearsFromTrends(trends);
   const revReliability = getLatestRevenueComparisonReliability(overview, trends);
   const hasFlaggedFiling = overview.yearlySnapshot.some((s) => s.m1IssueIds.length > 0);
 
   const profitBarPoints = series.profit.map((p) => ({
     ...p,
-    isRecovery: recoveryYears.has(p.label),
-    displayLabel:
-      p.value !== null
-        ? `${p.value.toFixed(Math.abs(p.value) < 10 ? 2 : 1)}`
-        : 'MISSING',
+    displayLabel: p.value === null ? undefined : shortNumber(p.value),
   }));
 
   const growthBarPoints = growthSeries.map((g) => ({
@@ -86,55 +87,47 @@ export function FinancialPerformanceView({
     <>
       <div className="kpi-grid-4">
         <MetricCard
-          label={`Latest Revenue (FY ${latest?.financialYear ?? 'N/A'})`}
+          label={`Revenue, FY ${latest?.financialYear ?? 'N/A'}`}
           value={formatLakhs(latest?.revenueLakhs)}
-          subtext={latest?.filingId ? `Filing ${latest.filingId}` : 'Not available'}
-          accent
+          subtext={latest?.filingId ? `From filing ${latest.filingId}` : 'Not available'}
         />
         <MetricCard
-          label={`Latest Net Profit (FY ${latest?.financialYear ?? 'N/A'})`}
+          label={`Net profit, FY ${latest?.financialYear ?? 'N/A'}`}
           value={formatLakhs(latest?.profitLakhs)}
-          subtext="Reported in INR lakhs"
+          subtext="As stated in the same filing"
         />
         <MetricCard
-          label="Net Profit Margin"
+          label="Net profit margin"
           value={formatMarginPercent(latest?.netProfitMarginPercent)}
-          subtext="Calculated from reported figures"
-          badge={<StatusBadge label="Calculated" tone="info" />}
+          subtext="Profit divided by revenue"
         />
         <MetricCard
-          label="Revenue Growth"
+          label="Revenue growth"
           value={
-            <span
-              style={{
-                fontSize: revReliability.isUnreliable ? '1rem' : undefined,
-                lineHeight: 1.2,
-              }}
-            >
+            <span className={revReliability.isUnreliable ? 'kpi-words' : undefined}>
               {revReliability.headline}
             </span>
           }
-          subtext={revReliability.indicatorText}
-          badge={
-            <StatusBadge
-              label={revReliability.isUnreliable ? 'Verify Unit' : 'YoY'}
-              tone={revReliability.isUnreliable ? 'warning' : 'info'}
-            />
+          subtext={
+            revReliability.isUnreliable
+              ? `FY ${revReliability.previousYear} needs checking first`
+              : revReliability.explanation
           }
         />
       </div>
 
       {overview.missingAccountsYears.length > 0 || hasFlaggedFiling ? (
-        <DataQualityWarning title="Important Reporting Notes">
+        <DataQualityWarning title="Before you read the charts">
           {overview.missingAccountsYears.length > 0 ? (
             <p style={{ margin: '0 0 0.35rem' }}>
-              Annual accounts for <strong>FY {overview.missingAccountsYears.join(', ')}</strong> are
-              missing. Missing periods are never treated as zero and intentionally break trend lines.
+              There are no accounts for{' '}
+              <strong>FY {overview.missingAccountsYears.join(', ')}</strong>. We leave the year
+              blank rather than show zero.
             </p>
           ) : null}
           {revReliability.isUnreliable ? (
             <p style={{ margin: 0 }}>
-              {revReliability.explanation} Original reported figures are preserved separately:{' '}
+              {revReliability.explanation} As filed:{' '}
               {revReliability.previousYear ? (
                 <>
                   <strong>FY {revReliability.previousYear}:</strong>{' '}
@@ -155,56 +148,43 @@ export function FinancialPerformanceView({
         </DataQualityWarning>
       ) : null}
 
-      {/* Chart A — Revenue Trend */}
-      <TrendLineChart
-        title="Revenue Trend (INR Lakhs)"
-        subtitle="Annual accounts filings shown as reported. Revised filings supersede earlier drafts."
-        unitLabel="INR Lakhs"
-        points={series.revenue}
-        strokeColor="var(--chart-rev)"
-        valueFormatter={formatLakhs}
-      />
-
-      {/* Chart B — Net Profit & Loss Trend */}
-      <DivergingBarChart
-        title="Net Profit & Loss Trend (INR Lakhs)"
-        subtitle="Positive profits appear above zero (green); net losses appear below zero (red)."
-        unitLabel="INR Lakhs"
-        points={profitBarPoints}
-        valueFormatter={formatLakhs}
-      />
-
-      {/* Chart C & D — Reliable Revenue Growth & Net Profit Margin */}
       <div className="grid-2">
+        <TrendLineChart
+          title="Revenue (₹ lakh)"
+          subtitle="The line stops where accounts are missing."
+          points={series.revenue}
+          valueFormatter={formatLakhs}
+          compactFormatter={shortNumber}
+        />
         <DivergingBarChart
-          title="Year-on-Year Revenue Growth (%)"
-          subtitle="Displays reliable consecutive-year comparisons only. Unreliable periods are marked N/C."
-          unitLabel="Percent (%)"
+          title="Net profit or loss (₹ lakh)"
+          subtitle="Bars below the line are losses."
+          points={profitBarPoints}
+          valueFormatter={formatLakhs}
+        />
+        <DivergingBarChart
+          title="Revenue growth on the year before (%)"
+          subtitle="Only where both years can be compared."
           points={growthBarPoints}
           positiveColor="var(--chart-rev)"
-          negativeColor="var(--negative-solid)"
+          positiveLabel="Growth"
+          negativeLabel="Decline"
           valueFormatter={formatPercent}
         />
         <TrendLineChart
-          title="Net Profit Margin Trend (%)"
-          subtitle="Calculated from reported figures; negative values represent net-loss years."
-          unitLabel="Percent (%)"
+          title="Net profit margin (%)"
+          subtitle="Profit as a share of revenue. Not affected by the unit."
           points={series.margin}
           strokeColor="var(--chart-margin)"
-          showZeroLine
-          highlightLosses
           valueFormatter={formatMarginPercent}
           compactFormatter={(v) => `${v.toFixed(1)}%`}
         />
       </div>
 
-      {/* Chart E — Aligned Dual-Scale Revenue vs Net Profit Comparison */}
-      <ComparisonBarChart overview={overview} recoveryYears={recoveryYears} />
-
       {/* Yearly Snapshot Table + Mobile Cards */}
       <SectionCard
         title="Year-by-Year Financial Summary"
-        subtitle="Select any financial year to inspect its year-on-year comparison details."
+        subtitle="Choose a year to compare it with the year before."
         right={
           <StatusBadge
             label={`Overall pattern: ${formatLabel(trends.m2FinancialTrends.overallClassification)}`}
@@ -259,7 +239,7 @@ export function FinancialPerformanceView({
                     </td>
                     <td>
                       <StatusBadge
-                        label={formatFilingStatusLabel(row.calculationStatus)}
+                        label={yearStatusLabel(row)}
                         tone={
                           isMissing
                             ? 'missing'
@@ -291,7 +271,7 @@ export function FinancialPerformanceView({
                 <div className="mobile-card-top">
                   <strong>FY {row.financialYear}</strong>
                   <StatusBadge
-                    label={formatFilingStatusLabel(row.calculationStatus)}
+                    label={yearStatusLabel(row)}
                     tone={
                       isMissing
                         ? 'missing'
@@ -310,11 +290,15 @@ export function FinancialPerformanceView({
                   </div>
                   <div>
                     <span className="k">Revenue</span>
-                    <span className="mono">{isMissing ? 'Missing' : formatLakhs(row.revenueLakhs)}</span>
+                    <span className="mono">
+                      {isMissing ? 'Missing' : formatLakhs(row.revenueLakhs)}
+                    </span>
                   </div>
                   <div>
                     <span className="k">Net Profit</span>
-                    <span className="mono">{isMissing ? 'Missing' : formatLakhs(row.profitLakhs)}</span>
+                    <span className="mono">
+                      {isMissing ? 'Missing' : formatLakhs(row.profitLakhs)}
+                    </span>
                   </div>
                   <div>
                     <span className="k">Net Margin</span>
@@ -374,7 +358,13 @@ export function FinancialPerformanceView({
               </div>
             </div>
             {selectedMetricDetail.revenueGrowth?.skipReason ? (
-              <p style={{ margin: '0.6rem 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+              <p
+                style={{
+                  margin: '0.6rem 0 0',
+                  fontSize: '0.84rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
                 {sanitizeBusinessText(selectedMetricDetail.revenueGrowth.skipReason)}
               </p>
             ) : null}
@@ -397,9 +387,7 @@ export function FinancialPerformanceView({
                 <strong>{sanitizeBusinessText(obs.title)}</strong>{' '}
                 <StatusBadge
                   label={
-                    obs.reliabilityQualification === 'low'
-                      ? 'Requires verification'
-                      : 'Comparable'
+                    obs.reliabilityQualification === 'low' ? 'Requires verification' : 'Comparable'
                   }
                   tone={obs.reliabilityQualification === 'low' ? 'warning' : 'positive'}
                 />
@@ -466,9 +454,7 @@ export function FinancialPerformancePage() {
 
   const detailState = useApiResource(
     () =>
-      selectedYear
-        ? apiClient.getFinancialMetricsByYear(selectedYear)
-        : Promise.resolve(null),
+      selectedYear ? apiClient.getFinancialMetricsByYear(selectedYear) : Promise.resolve(null),
     [selectedYear],
   );
 

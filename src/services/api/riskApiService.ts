@@ -1,7 +1,7 @@
-import type { DataAccessService } from './dataAccessService.ts';
+import type { CompanyDataSource } from './companyDataSource.ts';
 
 export class RiskApiService {
-  constructor(private readonly dataAccess: DataAccessService) {}
+  constructor(private readonly dataAccess: CompanyDataSource) {}
 
   public async getAssessment() {
     return this.dataAccess.getRiskAssessment();

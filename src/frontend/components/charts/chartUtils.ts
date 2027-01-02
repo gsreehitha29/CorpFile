@@ -2,7 +2,6 @@ import type {
   FilingEvidenceReference,
   FinancialOverview,
   FinancialTrendsPayload,
-  RiskCategoryItem,
 } from '../../types/frontend.types.ts';
 import {
   formatEvidenceRoleLabel,
@@ -10,6 +9,7 @@ import {
   sanitizeBusinessText,
 } from '../../utils/businessCopy.ts';
 import type { ChartPoint } from '../../utils/formatters.ts';
+import { findUnitAlternatives, type UnitAlternative } from '../../../utils/unitPlausibility.ts';
 
 export interface GrowthBarPoint {
   label: string;
@@ -48,9 +48,7 @@ export function extractRevenueGrowthSeries(
     }
     const currFy = obs.financialYears[1];
     const pct =
-      typeof obs.metrics.growthPercentage === 'number'
-        ? obs.metrics.growthPercentage
-        : null;
+      typeof obs.metrics.growthPercentage === 'number' ? obs.metrics.growthPercentage : null;
     growthByYear.set(currFy, {
       pct,
       isLowReliability: obs.reliabilityQualification === 'low',
@@ -128,144 +126,70 @@ export function extractRevenueGrowthSeries(
   });
 }
 
-export interface DonutSlice {
+export interface LabelledCount {
   label: string;
   count: number;
-  color: string;
 }
 
-/** Normalize risk category classifications into display distribution buckets. */
-export function extractRiskDistribution(
-  categories: readonly RiskCategoryItem[],
-): DonutSlice[] {
-  const counts = {
-    low: 0,
-    moderate: 0,
-    high: 0,
-    critical: 0,
-    insufficient: 0,
-  };
-
-  for (const cat of categories) {
-    switch (cat.classification) {
-      case 'low':
-      case 'stable':
-      case 'high_reliability':
-        counts.low += 1;
-        break;
-      case 'moderate':
-      case 'moderately_volatile':
-      case 'moderate_reliability':
-        counts.moderate += 1;
-        break;
-      case 'high':
-      case 'highly_volatile':
-      case 'declining':
-      case 'low_reliability':
-        counts.high += 1;
-        break;
-      case 'critical':
-        counts.critical += 1;
-        break;
-      default:
-        counts.insufficient += 1;
-        break;
-    }
-  }
-
-  return [
-    { label: 'Low / Stable', count: counts.low, color: 'var(--positive-solid)' },
-    { label: 'Moderate', count: counts.moderate, color: 'var(--warning-solid)' },
-    { label: 'High / Volatile', count: counts.high, color: '#f97316' },
-    { label: 'Critical', count: counts.critical, color: 'var(--negative-solid)' },
-    { label: 'Limited Data', count: counts.insufficient, color: 'var(--chart-missing)' },
-  ].filter((s) => s.count > 0);
+function countBy<T>(items: readonly T[], labelOf: (item: T) => string): LabelledCount[] {
+  const counts = new Map<string, number>();
+  for (const item of items) counts.set(labelOf(item), (counts.get(labelOf(item)) ?? 0) + 1);
+  return [...counts].map(([label, count]) => ({ label, count }));
 }
 
-/** Count evidence reference roles with business-friendly labels. */
-export function extractEvidenceRoleDistribution(
+export function countEvidenceByRole(evidence: readonly FilingEvidenceReference[]): LabelledCount[] {
+  return countBy(evidence, (ref) => formatEvidenceRoleLabel(ref.evidenceRole));
+}
+
+export function countEvidenceByOrigin(
   evidence: readonly FilingEvidenceReference[],
-): DonutSlice[] {
-  const counts: Record<string, number> = {};
-  for (const ref of evidence) {
-    counts[ref.evidenceRole] = (counts[ref.evidenceRole] ?? 0) + 1;
-  }
-  const colors: Record<string, string> = {
-    supporting: 'var(--positive-solid)',
-    quality_flagged: 'var(--warning-solid)',
-    contextual: 'var(--chart-rev)',
-    contradicting: 'var(--negative-solid)',
-  };
-  return Object.entries(counts)
-    .filter(([, count]) => count > 0)
-    .map(([role, count]) => ({
-      label: formatEvidenceRoleLabel(role),
-      count,
-      color: colors[role] ?? 'var(--chart-missing)',
-    }));
+): LabelledCount[] {
+  return countBy(evidence, (ref) => formatValueOriginLabel(ref.valueOrigin));
 }
 
-/** Count evidence value origins with business-friendly labels. */
-export function extractEvidenceOriginDistribution(
-  evidence: readonly FilingEvidenceReference[],
-): DonutSlice[] {
-  const counts: Record<string, number> = {};
-  for (const ref of evidence) {
-    counts[ref.valueOrigin] = (counts[ref.valueOrigin] ?? 0) + 1;
-  }
-  const colors: Record<string, string> = {
-    source_reported: 'var(--positive-solid)',
-    derived_from_m2: 'var(--chart-margin)',
-    missing: 'var(--chart-missing)',
-  };
-  return Object.entries(counts)
-    .filter(([, count]) => count > 0)
-    .map(([origin, count]) => ({
-      label: formatValueOriginLabel(origin),
-      count,
-      color: colors[origin] ?? 'var(--chart-missing)',
-    }));
-}
-
-/** Build ChartPoint arrays for Revenue, Profit, and Margin from FinancialOverview. */
+/** Build ChartPoint arrays for revenue, profit and margin from the financial overview. */
 export function buildOverviewChartSeries(overview: FinancialOverview): {
   revenue: ChartPoint[];
   profit: ChartPoint[];
   margin: ChartPoint[];
 } {
+  const alternatives = new Map(
+    findUnitAlternatives(overview.yearlySnapshot).map((a) => [a.financialYear, a]),
+  );
+  const series = (
+    valueOf: (row: FinancialOverview['yearlySnapshot'][number]) => number | null,
+    likelyOf?: (alt: UnitAlternative) => number | null,
+  ): ChartPoint[] =>
+    overview.yearlySnapshot.map((row) => {
+      const alt = alternatives.get(row.financialYear);
+      return {
+        label: row.financialYear,
+        value: valueOf(row),
+        status: row.calculationStatus,
+        hasWarning: row.m1IssueIds.length > 0,
+        filingId: row.filingId,
+        note: row.m1IssueIds.length > 0 ? 'The unit on this filing needs checking' : undefined,
+        likelyValue: (alt && likelyOf?.(alt)) ?? undefined,
+      };
+    });
+
   return {
-    revenue: overview.yearlySnapshot.map((s) => ({
-      label: s.financialYear,
-      value: s.revenueLakhs,
-      status: s.calculationStatus,
-      hasWarning: s.m1IssueIds.length > 0,
-      filingId: s.filingId,
-      note:
-        s.m1IssueIds.length > 0
-          ? 'Requires verification (reporting-unit inconsistency)'
-          : undefined,
-    })),
-    profit: overview.yearlySnapshot.map((s) => ({
-      label: s.financialYear,
-      value: s.profitLakhs,
-      status: s.calculationStatus,
-      hasWarning: s.m1IssueIds.length > 0,
-      filingId: s.filingId,
-      note:
-        s.m1IssueIds.length > 0
-          ? 'Requires verification (reporting-unit inconsistency)'
-          : undefined,
-    })),
-    margin: overview.yearlySnapshot.map((s) => ({
-      label: s.financialYear,
-      value: s.netProfitMarginPercent,
-      status: s.calculationStatus,
-      hasWarning: s.m1IssueIds.length > 0,
-      filingId: s.filingId,
-      note:
-        s.m1IssueIds.length > 0
-          ? 'Requires verification (reporting-unit inconsistency)'
-          : undefined,
-    })),
+    revenue: series(
+      (r) => r.revenueLakhs,
+      (a) => a.revenueLakhsIfCorrected,
+    ),
+    profit: series(
+      (r) => r.profitLakhs,
+      (a) => a.profitLakhsIfCorrected,
+    ),
+    // A ratio is the same in any unit, so there is no alternative to show.
+    margin: series((r) => r.netProfitMarginPercent),
   };
+}
+
+/** One decimal below 100, none above, so labels stay short enough for a phone. */
+export function shortNumber(value: number): string {
+  return value.toLocaleString('en-IN', {
+    maximumFractionDigits: Math.abs(value) < 100 ? 1 : 0,
+  });
 }

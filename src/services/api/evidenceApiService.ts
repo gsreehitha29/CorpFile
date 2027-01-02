@@ -1,10 +1,10 @@
 import { ApiError } from '../../api/middleware/error.middleware.ts';
 import { paginate } from '../../api/middleware/response.helper.ts';
 import type { EvidenceFilterParams } from '../../api/types/api.types.ts';
-import type { DataAccessService } from './dataAccessService.ts';
+import type { CompanyDataSource } from './companyDataSource.ts';
 
 export class EvidenceApiService {
-  constructor(private readonly dataAccess: DataAccessService) {}
+  constructor(private readonly dataAccess: CompanyDataSource) {}
 
   public async listEvidence(filters: EvidenceFilterParams) {
     const report = await this.dataAccess.getCompanyReport();

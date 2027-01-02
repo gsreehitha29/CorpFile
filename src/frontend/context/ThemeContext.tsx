@@ -1,11 +1,4 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from 'react';
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 
 export type ThemeMode = 'dark' | 'light';
 
@@ -18,22 +11,21 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: 'dark',
+  theme: 'light',
   setTheme: () => undefined,
   toggleTheme: () => undefined,
 });
 
-/** Read persisted theme safely (defaults to dark theme when unavailable or unset). */
+/** Saved choice first, then the device setting. Light when neither is known. */
 export function readStoredTheme(): ThemeMode {
+  if (typeof window === 'undefined') return 'light';
   try {
-    if (typeof window === 'undefined' || !window.localStorage) {
-      return 'dark';
-    }
     const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
-    return stored === 'light' || stored === 'dark' ? stored : 'dark';
+    if (stored === 'light' || stored === 'dark') return stored;
   } catch {
-    return 'dark';
+    // Storage can be blocked in private windows; fall through to the device setting.
   }
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
 export function persistTheme(mode: ThemeMode): void {
@@ -52,24 +44,22 @@ interface ThemeProviderProps {
 }
 
 export function ThemeProvider({ children, initialTheme }: ThemeProviderProps) {
-  const [theme, setThemeState] = useState<ThemeMode>(
-    () => initialTheme ?? readStoredTheme(),
-  );
+  const [theme, setThemeState] = useState<ThemeMode>(() => initialTheme ?? readStoredTheme());
 
   useEffect(() => {
     if (typeof document !== 'undefined') {
       document.documentElement.setAttribute('data-theme', theme);
     }
-    persistTheme(theme);
   }, [theme]);
 
   const setTheme = useCallback((mode: ThemeMode) => {
+    persistTheme(mode);
     setThemeState(mode);
   }, []);
 
   const toggleTheme = useCallback(() => {
-    setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  }, []);
+    setTheme(theme === 'dark' ? 'light' : 'dark');
+  }, [theme, setTheme]);
 
   return (
     <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>

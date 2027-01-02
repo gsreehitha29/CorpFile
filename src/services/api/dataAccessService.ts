@@ -11,6 +11,7 @@ import type { FinancialIntelligenceOutput } from '../../types/financialIntellige
 import type { FinancialRiskAssessmentOutput } from '../../types/financialRisk.types.ts';
 import type { DataQualityReport } from '../../types/quality.types.ts';
 import type { CompanyIntelligenceReport } from '../companyIntelligence/companyIntelligence.types.ts';
+import type { CompanyDataSource } from './companyDataSource.ts';
 
 type LogicalKey =
   | 'normalizedFilings'
@@ -120,7 +121,7 @@ const DATA_SOURCES: readonly DataSourceDescriptor[] = [
  * - Exposes `invalidateCache()` for explicit manual cache resets.
  * - Never constructs paths from user input and never leaks filesystem paths in errors.
  */
-export class DataAccessService {
+export class DataAccessService implements CompanyDataSource {
   private readonly rootDir: string;
   private readonly fileOverrides: NonNullable<DataAccessConfig['fileOverrides']>;
   private readonly cache = new Map<LogicalKey, CacheEntry<unknown>>();

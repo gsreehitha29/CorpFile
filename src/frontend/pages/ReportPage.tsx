@@ -8,16 +8,15 @@ import { ErrorState, LoadingState } from '../components/StatePanels.tsx';
 import { StatusBadge } from '../components/StatusBadge.tsx';
 import { TrendLineChart } from '../components/TrendLineChart.tsx';
 import { DivergingBarChart } from '../components/charts/DivergingBarChart.tsx';
-import { DonutChart } from '../components/charts/DonutChart.tsx';
-import { HorizontalRiskBarChart } from '../components/charts/HorizontalRiskBarChart.tsx';
+import { RiskRatingList } from '../components/RiskRatingList.tsx';
 import {
   buildOverviewChartSeries,
-  extractEvidenceOriginDistribution,
-  extractEvidenceRoleDistribution,
-  extractRiskDistribution,
+  countEvidenceByOrigin,
+  countEvidenceByRole,
+  shortNumber,
 } from '../components/charts/chartUtils.ts';
 import { useApiResource } from '../hooks/useApiResource.ts';
-import { apiClient } from '../services/apiClient.ts';
+import { apiClient } from '../services/client.ts';
 import type {
   CompanyIntelligenceReport,
   ReportSection,
@@ -25,12 +24,22 @@ import type {
 } from '../types/frontend.types.ts';
 import {
   formatHealthLabel,
+  getRiskCategoryDisplayName,
   sanitizeBusinessText,
 } from '../utils/businessCopy.ts';
 import { formatLabel, formatLakhs, formatMarginPercent } from '../utils/formatters.ts';
 
-function toConciseFinding(rawItem: string): string {
-  const item = sanitizeBusinessText(rawItem);
+/** Risk items start with an internal key such as "revenue_stability:". Show its name instead. */
+function toReadableItem(raw: string): string {
+  const key = /^([a-z]+(?:_[a-z]+)*):/.exec(raw)?.[1];
+  const named = key ? raw.replace(key, getRiskCategoryDisplayName(key)) : raw;
+  return sanitizeBusinessText(named);
+}
+
+/** Sections whose cards already say everything the short findings list would repeat. */
+const SECTIONS_WITHOUT_PREVIEW = new Set(['financial-risk-assessment']);
+
+function toConciseFinding(item: string): string {
   const firstColon = item.indexOf(':');
   if (firstColon > 0 && firstColon <= 28) {
     const tag = item.slice(0, firstColon).trim();
@@ -43,7 +52,7 @@ function toConciseFinding(rawItem: string): string {
     if (firstSentenceEnd > 0 && firstSentenceEnd <= 130) {
       return `${tag}: ${afterTag.slice(0, firstSentenceEnd + 1)}`;
     }
-    return afterTag.length > 130 ? `${tag}: ${afterTag.slice(0, 127)}...` : `${tag}: ${afterTag}`;
+    return `${tag}: ${afterTag}`;
   }
   if (firstColon > 0 && firstColon <= 96) {
     const head = item.slice(0, firstColon).trim();
@@ -61,18 +70,7 @@ function toConciseFinding(rawItem: string): string {
   if (firstSentenceEnd > 0 && firstSentenceEnd <= 150) {
     return item.slice(0, firstSentenceEnd + 1);
   }
-  return item.length > 150 ? `${item.slice(0, 147)}...` : item;
-}
-
-function getRecoveryYearsFromReport(report: CompanyIntelligenceReport): Set<string> {
-  const years = new Set<string>();
-  const obsList = report.performanceNarrative?.recoveryAndDeterioration ?? [];
-  for (const obs of obsList) {
-    if (obs.title.toLowerCase().includes('recovery') && obs.financialYears.length > 0) {
-      years.add(obs.financialYears[obs.financialYears.length - 1]);
-    }
-  }
-  return years;
+  return item;
 }
 
 interface ReportViewerProps {
@@ -98,7 +96,6 @@ export function ReportViewer({
   onDismissPdfError,
 }: ReportViewerProps) {
   const chartSeries = buildOverviewChartSeries(report.financialOverview);
-  const recoveryYears = getRecoveryYearsFromReport(report);
   const riskCategoryItems: RiskCategoryItem[] = report.riskNarrative.categories.map((c) => ({
     category: c.category,
     classification: c.classification,
@@ -113,7 +110,7 @@ export function ReportViewer({
     limitations: c.limitations,
   }));
 
-  const sanitizedItems = activeSection.contentItems.map((item) => sanitizeBusinessText(item));
+  const sanitizedItems = activeSection.contentItems.map(toReadableItem);
   const sanitizedLimitations = activeSection.limitations.map((item) => sanitizeBusinessText(item));
   const concisePreview = sanitizedItems.slice(0, 5).map(toConciseFinding);
   const remainingCount = Math.max(sanitizedItems.length - concisePreview.length, 0);
@@ -148,12 +145,10 @@ export function ReportViewer({
         return (
           <div style={{ marginBottom: '1rem' }}>
             <TrendLineChart
-              title="Revenue Performance (INR Lakhs)"
-              subtitle="Line breaks across missing FY 2020-21; amber indicates a figure requiring data verification."
-              unitLabel="INR Lakhs"
+              title="Revenue (₹ lakh)"
               points={chartSeries.revenue}
-              strokeColor="var(--chart-rev)"
               valueFormatter={formatLakhs}
+              compactFormatter={shortNumber}
             />
           </div>
         );
@@ -163,21 +158,17 @@ export function ReportViewer({
         return (
           <div className="grid-2" style={{ marginBottom: '1rem' }}>
             <DivergingBarChart
-              title="Net Profit & Loss (INR Lakhs)"
-              unitLabel="INR Lakhs"
+              title="Net profit or loss (₹ lakh)"
               points={chartSeries.profit.map((p) => ({
                 ...p,
-                isRecovery: recoveryYears.has(p.label),
+                displayLabel: p.value === null ? undefined : shortNumber(p.value),
               }))}
               valueFormatter={formatLakhs}
             />
             <TrendLineChart
-              title="Net Profit Margin (%)"
-              unitLabel="Percent (%)"
+              title="Net profit margin (%)"
               points={chartSeries.margin}
               strokeColor="var(--chart-margin)"
-              showZeroLine
-              highlightLosses
               valueFormatter={formatMarginPercent}
               compactFormatter={(v) => `${v.toFixed(1)}%`}
             />
@@ -186,15 +177,8 @@ export function ReportViewer({
 
       case 'financial-risk-assessment':
         return (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '1rem' }}>
-            <div className="grid-2">
-              <HorizontalRiskBarChart categories={riskCategoryItems} />
-              <DonutChart
-                title="Risk Rating Distribution"
-                centerLabel="Categories"
-                slices={extractRiskDistribution(riskCategoryItems)}
-              />
-            </div>
+          <div style={{ marginBottom: '1rem' }}>
+            <RiskRatingList categories={riskCategoryItems} />
           </div>
         );
 
@@ -228,13 +212,20 @@ export function ReportViewer({
             <MetricCard
               label="Missing Reporting Years"
               value={report.dataReliability.missingFinancialYears.length}
-              subtext={report.dataReliability.missingFinancialYears.map((m) => m.financialYear).join(', ') || 'None'}
+              subtext={
+                report.dataReliability.missingFinancialYears
+                  .map((m) => m.financialYear)
+                  .join(', ') || 'None'
+              }
               badge={<StatusBadge label="Missing" tone="missing" />}
             />
             <MetricCard
               label="Reporting-Unit Inconsistencies"
               value={report.dataReliability.unresolvedUnitAnomalies.length}
-              subtext={report.dataReliability.unresolvedUnitAnomalies.map((u) => u.filingId).join(', ') || 'None'}
+              subtext={
+                report.dataReliability.unresolvedUnitAnomalies.map((u) => u.filingId).join(', ') ||
+                'None'
+              }
               badge={<StatusBadge label="Requires verification" tone="warning" />}
             />
             <MetricCard
@@ -254,17 +245,13 @@ export function ReportViewer({
 
       case 'filing-level-evidence-references':
         return (
-          <div className="grid-2" style={{ marginBottom: '1rem' }}>
-            <DonutChart
-              title="Evidence Verification Breakdown"
-              centerLabel="Evidence"
-              slices={extractEvidenceRoleDistribution(report.evidenceReferences)}
-            />
-            <DonutChart
-              title="Source Type Breakdown"
-              centerLabel="Origins"
-              slices={extractEvidenceOriginDistribution(report.evidenceReferences)}
-            />
+          <div className="status-mini-grid">
+            {[
+              ...countEvidenceByRole(report.evidenceReferences),
+              ...countEvidenceByOrigin(report.evidenceReferences),
+            ].map(({ label, count }) => (
+              <MetricCard key={label} label={label} value={count} subtext="records" />
+            ))}
           </div>
         );
 
@@ -325,7 +312,6 @@ export function ReportViewer({
             </h2>
           </div>
           <div className="pill-row">
-            <StatusBadge label="Verified Filing Report" tone="neutral" />
             {onDownloadPdf ? (
               <button
                 type="button"
@@ -373,29 +359,32 @@ export function ReportViewer({
         {renderSectionVisuals()}
 
         {/* Concise Key Findings */}
-        <div style={{ marginBottom: '0.75rem' }}>
-          <div
-            style={{
-              fontSize: '0.74rem',
-              fontWeight: 700,
-              textTransform: 'uppercase',
-              letterSpacing: '0.05em',
-              color: 'var(--accent-text)',
-              marginBottom: '0.5rem',
-            }}
-          >
-            Key Findings
+        {SECTIONS_WITHOUT_PREVIEW.has(activeSection.sectionId) ? null : (
+          <div style={{ marginBottom: '0.75rem' }}>
+            <div
+              style={{
+                fontSize: '0.74rem',
+                fontWeight: 700,
+                textTransform: 'uppercase',
+                letterSpacing: '0.05em',
+                color: 'var(--accent-text)',
+                marginBottom: '0.5rem',
+              }}
+            >
+              Key Findings
+            </div>
+            <KeyFindingsList
+              items={concisePreview}
+              emptyMessage="No additional findings listed in this section."
+            />
+            {remainingCount > 0 ? (
+              <p style={{ margin: '0.45rem 0 0', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                + {remainingCount} additional item(s) available inside the detailed explanation
+                below.
+              </p>
+            ) : null}
           </div>
-          <KeyFindingsList
-            items={concisePreview}
-            emptyMessage="No additional findings listed in this section."
-          />
-          {remainingCount > 0 ? (
-            <p style={{ margin: '0.45rem 0 0', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-              + {remainingCount} additional item(s) available inside the detailed explanation below.
-            </p>
-          ) : null}
-        </div>
+        )}
 
         {/* Complete Original Report Content preserved inside expandable disclosure */}
         {sanitizedItems.length > 0 ? (
@@ -455,9 +444,7 @@ export function ReportPage() {
   const reportState = useApiResource(() => apiClient.getReport(), []);
   const sectionState = useApiResource(
     () =>
-      selectedSectionId
-        ? apiClient.getReportSection(selectedSectionId)
-        : Promise.resolve(null),
+      selectedSectionId ? apiClient.getReportSection(selectedSectionId) : Promise.resolve(null),
     [selectedSectionId],
   );
 

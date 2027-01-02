@@ -3,15 +3,10 @@ import { ThemeToggle } from '../components/ThemeToggle.tsx';
 
 interface TopHeaderProps {
   companyName?: string;
-  reportingPeriod?: string;
   onToggleMenu: () => void;
 }
 
-export function TopHeader({
-  companyName,
-  reportingPeriod,
-  onToggleMenu,
-}: TopHeaderProps) {
+export function TopHeader({ companyName, onToggleMenu }: TopHeaderProps) {
   return (
     <header className="topbar">
       <div className="topbar-left">
@@ -27,11 +22,10 @@ export function TopHeader({
         <div className="topbar-company-wrap">
           <div className="topbar-eyebrow">
             <BuildingIcon size={12} />
-            <span>CorpFile Intelligence</span>
-            {reportingPeriod ? <span>· {reportingPeriod}</span> : null}
+            <span>Company</span>
           </div>
           <div className="topbar-company-name" data-testid="header-company-name">
-            {companyName ?? 'Loading company profile...'}
+            {companyName ?? 'Loading...'}
           </div>
         </div>
       </div>

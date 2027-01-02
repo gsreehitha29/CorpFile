@@ -1,6 +1,6 @@
 # CorpFile — Complete Antigravity Development Conversation Archive
 
-> **Academic Project Submission Archive**  
+> **Development chat archive**  
 > This document archives the complete persisted development conversation between the user and the Antigravity AI coding assistant for the **CorpFile** corporate filing intelligence platform (`Tarangini Packaging Private Limited`, synthetic dataset).
 
 ## Archive Metadata
@@ -21,7 +21,7 @@
 
 - All user prompts are preserved **verbatim in their original wording** in exact chronological order (only XML wrapper tags such as `<USER_REQUEST>` / `<ADDITIONAL_METADATA>` were stripped for readability).
 - All visible agent text responses are preserved **verbatim** in exact chronological order.
-- Internal model reasoning blocks (`thinking`), raw bulky tool outputs (full file dumps, search dumps, base64 images), and transient UI progress updates (`update_steps`, `update_focus`) are omitted to keep this archive readable and suitable for academic review. Concise tool-call summaries (tool names, target file paths, commands, and subagent roles) are retained inline so every action remains auditable.
+- Internal model reasoning blocks (`thinking`), raw bulky tool outputs (full file dumps, search dumps, base64 images), and transient UI progress updates (`update_steps`, `update_focus`) are omitted to keep this archive readable. Concise tool-call summaries (tool names, target file paths, commands, and subagent roles) are retained inline so every action remains auditable.
 - No missing messages were invented or reconstructed. Any command failure or error recorded in the source log is documented in Section 3 below.
 - Note: During long sessions, the assistant occasionally paused for user review or received asynchronous task/subagent completion notifications (`SYSTEM_MESSAGE`). Those completion events are summarized inline only when relevant to errors or verification results.
 

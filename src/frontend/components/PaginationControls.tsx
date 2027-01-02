@@ -21,7 +21,7 @@ export function PaginationControls({
     <div className="pagination">
       <span>
         Showing <strong>{start}</strong>–<strong>{end}</strong> of{' '}
-        <strong>{totalMatchingRecords}</strong> record(s)
+        <strong>{totalMatchingRecords}</strong> records
       </span>
       <div className="pagination-controls">
         <button

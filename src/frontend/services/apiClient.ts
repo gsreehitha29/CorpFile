@@ -75,8 +75,8 @@ export function parseContentDispositionFilename(
 }
 
 /**
- * Centralized read-only HTTP client for the M5 CorpFile Company Intelligence API.
- * Never fabricates fallback data when requests fail or the backend is offline.
+ * Read-only HTTP client for the CorpFile API. It only reports failures; deciding what to do
+ * when the API is unreachable is resilientClient.ts's job.
  */
 export function createCorpFileApiClient(options: ApiClientOptions = {}) {
   const baseUrl = resolveApiBaseUrl(options.baseUrl);
@@ -222,12 +222,10 @@ export function createCorpFileApiClient(options: ApiClientOptions = {}) {
       }
 
       const blob = await response.blob();
-      const filename = parseContentDispositionFilename(
-        response.headers.get('content-disposition'),
-      );
+      const filename = parseContentDispositionFilename(response.headers.get('content-disposition'));
       return { blob, filename };
     },
   };
 }
 
-export const apiClient = createCorpFileApiClient();
+export type CorpFileApiClient = ReturnType<typeof createCorpFileApiClient>;
